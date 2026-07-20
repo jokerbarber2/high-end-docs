@@ -1,64 +1,70 @@
+---
+title: Signup
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Signup
 
-## Ruta
+## Route
 
 `/authenticate/signup`
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario público para que un dueño de barbería cree su cuenta en Barberlytics. Recoge datos personales, de la compañía, país y timezone; al enviarlo se dispara el flujo OTP con el número que ingresó.
+### Description
+Public form for a barbershop owner to create their Barberlytics account. It collects personal data, company details, country, and timezone; on submit it triggers the OTP flow with the number they entered.
 
-### Flujos
-1. Usuario navega a `/authenticate/signup` desde el botón "Start Now" del Login.
-2. Al montar, se hace `GET /signup` para cargar `timezones` y `countries` en los selects.
-3. Usuario completa: `name`, `lastname`, `company_name`, `email`, `username` (teléfono), `howManyBarbers`, `country`, `timezone`.
-4. Al enviar, se hace `POST /signup` con todo el body.
-5. Si `success: true`, guarda `phone` (el `username`) en `localStorage` y navega a `/authenticate/verifyotp`.
-6. Si falla, muestra `Alert` con mensaje traducido.
+### Flows
+1. The user navigates to `/authenticate/signup` from the Login's "Start Now" button.
+2. On mount, a `GET /signup` is made to load `timezones` and `countries` into the selects.
+3. The user fills in: `name`, `lastname`, `company_name`, `email`, `username` (phone), `howManyBarbers`, `country`, `timezone`.
+4. On submit, a `POST /signup` is made with the whole body.
+5. If `success: true`, it stores `phone` (the `username`) in `localStorage` and navigates to `/authenticate/verifyotp`.
+6. If it fails, it shows an `Alert` with the translated message.
 
-**Flujos alternativos / edge cases**
-- Si `GET /signup` falla, no se pueden cargar países/zonas y el formulario queda inutilizable (no hay retry).
-- Botón "back" regresa a `/authenticate`.
-- Botón flotante de ayuda → `/authenticate/contact`.
+**Alternative flows / edge cases**
+- If `GET /signup` fails, countries/zones cannot be loaded and the form becomes unusable (there is no retry).
+- "back" button returns to `/authenticate`.
+- Floating help button → `/authenticate/contact`.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí (público, crea la cuenta del owner).
+### Roles with access
+- **Owner** (profile 1) — yes (public, creates the owner's account).
 - **Admin** (profile 2) — no
 - **Manager** (profile 3) — no
 - **Receptionist** (profile 4) — no
 - **Barber** (profile 5) — no
 - **Barber (self-employed)** (profile 6) — no
 
-### Sub-funcionalidades / acciones
-- Cambio de idioma ES/EN.
-- Cargar catálogos de país y timezone.
-- Enviar solicitud de registro y disparar OTP.
+### Sub-features / actions
+- ES/EN language switch.
+- Load country and timezone catalogs.
+- Submit the registration request and trigger OTP.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET   | `{urlBackend}/signup` | On mount | Trae `timezones` y `countries` para los selects. |
-| POST  | `{urlBackend}/signup` | Al enviar | Body: `{ name, lastname, company_name, email, username, howManyBarbers, country, timezone }`. |
+| GET   | `{urlBackend}/signup` | On mount | Fetches `timezones` and `countries` for the selects. |
+| POST  | `{urlBackend}/signup` | On submit | Body: `{ name, lastname, company_name, email, username, howManyBarbers, country, timezone }`. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/SignUp.jsx` — formulario completo.
-- `InputTextValidate`, `InputEmail`, `InputPhone`, `InputSelect` de `src/components/Migrar/componentes/Inputs/*`.
-- `ButtonPrimary`, `ButtonLink` de `src/components/atoms/Buttons/*`.
+### Components
+- `src/components/pages/SignUp.jsx` — complete form.
+- `InputTextValidate`, `InputEmail`, `InputPhone`, `InputSelect` from `src/components/Migrar/componentes/Inputs/*`.
+- `ButtonPrimary`, `ButtonLink` from `src/components/atoms/Buttons/*`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `loader`, `error`, `timezones`, `countries`, `language`.
-- `useForm` (react-hook-form) — validaciones: nombres solo letras + acentos, email formato, teléfono via `InputPhone`, `howManyBarbers >= 0`.
-- No consume contextos propios; sólo `useTranslation`.
+- `useForm` (react-hook-form) — validations: names letters + accents only, email format, phone via `InputPhone`, `howManyBarbers >= 0`.
+- Does not consume its own contexts; only `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-hook-form`, `react-i18next`, MUI (`Alert`, `CircularProgress`).
 
-### Notas de implementación
-- **Bug**: en el `.then` con `success === false`, se referencia `error.response.data.message` pero `error` no existe en ese scope (sólo en el `.catch`). Genera `ReferenceError`.
-- Se usa el mismo endpoint `POST /signup` para el flujo de trial (ver [[Buy Subscription]]) — la pantalla `BuySubscriptionScreen` reutiliza campos idénticos.
-- Enlaces cruzados: [[Login]], [[OTP Verification]], [[Buy Subscription]].
+### Implementation notes
+- **Bug**: in the `.then` with `success === false`, it references `error.response.data.message` but `error` does not exist in that scope (only in the `.catch`). It throws a `ReferenceError`.
+- The same `POST /signup` endpoint is used for the trial flow (see [[Buy Subscription]]) — the `BuySubscriptionScreen` reuses identical fields.
+- Cross-links: [[Login]], [[OTP Verification]], [[Buy Subscription]].

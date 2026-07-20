@@ -1,72 +1,78 @@
+---
+title: Buy Subscription
+tags: [barberlytics, frontend, subscription-billing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Buy Subscription
 
-## Ruta
+## Route
 
 `/buy-subscription`
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario público de compra del plan seleccionado. Es el "paso 1 de 2" del onboarding de pago: recoge datos de la cuenta (mismos campos que Signup) más aceptación de políticas y calcula un resumen de pago. Según sea trial gratuito o pago, dispara distintos endpoints.
+### Description
+Public purchase form for the selected plan. It is "step 1 of 2" of the payment onboarding: it collects account data (same fields as Signup) plus policy acceptance and computes a payment summary. Depending on whether it is a free trial or a paid purchase, it triggers different endpoints.
 
-### Flujos
-1. Usuario llega desde [[Plans]] con `state: { subscription, planType, free? }`.
-2. Al montar: `GET /signup` (catálogos de países/timezones) y luego `GET /subscriptions/plan={uuid}` para cargar los detalles del plan seleccionado (`subscription_price`, `subscription_duration`, `subscription_discount`, etc.).
-3. Usuario completa: `name`, `lastname`, `company_name`, `email`, `username` (teléfono), `howManyBarbers`, `country`, `timezone` y marca "acepto políticas".
-4. Panel derecho muestra el resumen: precio del plan, stores adicionales (si `storesQuantity > 1`, cada uno suma `$100`), y total calculado por `calcTotal()`.
-5. Botón "Continue":
-   - Si `subscriptionFree === true` → `POST /subscriptions/payment/free` con el body y navega a `/download-app`.
-   - Si es pago → `POST /subscriptions/payment/link` con el body y abre el link devuelto (`response.data.data.link`) en nueva pestaña — la pasarela redirige luego a `/payment-aproved` o `/payment-declined` con los query params de la transacción.
+### Flows
+1. The user arrives from [[Plans]] with `state: { subscription, planType, free? }`.
+2. On mount: `GET /signup` (country/timezone catalogs) and then `GET /subscriptions/plan={uuid}` to load the details of the selected plan (`subscription_price`, `subscription_duration`, `subscription_discount`, etc.).
+3. The user fills in: `name`, `lastname`, `company_name`, `email`, `username` (phone), `howManyBarbers`, `country`, `timezone`, and checks "I accept the policies".
+4. The right-hand panel shows the summary: plan price, additional stores (if `storesQuantity > 1`, each adds `$100`), and the total computed by `calcTotal()`.
+5. "Continue" button:
+   - If `subscriptionFree === true` → `POST /subscriptions/payment/free` with the body and navigates to `/download-app`.
+   - If paid → `POST /subscriptions/payment/link` with the body and opens the returned link (`response.data.data.link`) in a new tab — the gateway then redirects to `/payment-aproved` or `/payment-declined` with the transaction's query params.
 
-**Flujos alternativos / edge cases**
-- Botón flecha atrás (`href="/"`) — hace navegación completa al home.
-- Modal `PolicyAndTerms` (`PolicyAndTermsModal.jsx`) para leer políticas. Al aceptar setea `user_policy_acceptance = 1` en el form.
-- Cambio de idioma ES/EN.
-- Si falta aceptar políticas, se muestra mensaje debajo del checkbox.
+**Alternative flows / edge cases**
+- Back arrow button (`href="/"`) — performs a full navigation to home.
+- `PolicyAndTerms` modal (`PolicyAndTermsModal.jsx`) to read the policies. On acceptance it sets `user_policy_acceptance = 1` on the form.
+- ES/EN language switch.
+- If the policies are not accepted, a message is shown below the checkbox.
 
-### Roles con acceso
-- Público sin cuenta — sí (flujo principal)
-- **Owner** (profile 1) — sí (para renovar plan si viene desde el flujo)
-- Otros roles — no aplican.
+### Roles with access
+- Public without an account — yes (main flow)
+- **Owner** (profile 1) — yes (to renew a plan if arriving from the flow)
+- Other roles — not applicable.
 
-### Sub-funcionalidades / acciones
-- Cargar catálogos país/timezone y detalle del plan.
-- Modal de políticas.
-- Cálculo dinámico de total (`calcTotal`) — plan × duración − descuento + stores adicionales.
-- Enviar solicitud de pago (free vs paid).
+### Sub-features / actions
+- Load country/timezone catalogs and the plan detail.
+- Policies modal.
+- Dynamic total calculation (`calcTotal`) — plan × duration − discount + additional stores.
+- Submit the payment request (free vs paid).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET   | `{urlBackend}/signup` | On mount | Trae `timezones` y `countries`. |
-| GET   | `{urlBackend}/subscriptions/plan={uuid}` | On mount (tras `/signup`) | Detalle del plan. `uuid` viene del `state`. |
-| GET   | `{urlBackend}/configuration/public-policies` | Al abrir `PolicyAndTermsModal` | Trae políticas (usa la de tipo distinto a "Terms and Conditions"). |
-| POST  | `{urlBackend}/subscriptions/payment/free` | "Continue" con `free: true` | Body con datos del form + `subscription_uuid` + `subscription_total_paid` + `subscription_price`. En éxito → `/download-app`. |
-| POST  | `{urlBackend}/subscriptions/payment/link` | "Continue" con pago | Mismo body. Respuesta trae `data.link` para abrir en nueva pestaña (checkout externo, probablemente Bold). |
+| GET   | `{urlBackend}/signup` | On mount | Fetches `timezones` and `countries`. |
+| GET   | `{urlBackend}/subscriptions/plan={uuid}` | On mount (after `/signup`) | Plan detail. `uuid` comes from `state`. |
+| GET   | `{urlBackend}/configuration/public-policies` | On opening `PolicyAndTermsModal` | Fetches the policies (uses the one whose type is different from "Terms and Conditions"). |
+| POST  | `{urlBackend}/subscriptions/payment/free` | "Continue" with `free: true` | Body with form data + `subscription_uuid` + `subscription_total_paid` + `subscription_price`. On success → `/download-app`. |
+| POST  | `{urlBackend}/subscriptions/payment/link` | "Continue" with payment | Same body. The response returns `data.link` to open in a new tab (external checkout, probably Bold). |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Subscriptions/BuySubscriptionScreen.jsx` — pantalla completa.
-- `src/components/Migrar/screens/Subscriptions/PolicyAndTermsModal.jsx` — modal de aceptación de políticas.
+### Components
+- `src/components/Migrar/screens/Subscriptions/BuySubscriptionScreen.jsx` — complete screen.
+- `src/components/Migrar/screens/Subscriptions/PolicyAndTermsModal.jsx` — policy acceptance modal.
 - `InputTextValidate`, `InputEmail`, `InputPhone`, `InputSelect`.
 - `ButtonPrimary`.
 
-### Estado y contextos
-- `useState`: `openPolicies`, `data`, `totalStores`, `totalBill` (no se usa), `loader`, `error`, `timezones`, `countries`, `messageError` (no se usa), `signup` (obsoleto, no se lee).
-- `useForm` + `useWatch` para reaccionar a cambios (`storesQuantity`, `form`).
-- `useLocation` para leer `state.subscription.subscription_uuid` y `state.free`.
+### State & contexts
+- `useState`: `openPolicies`, `data`, `totalStores`, `totalBill` (unused), `loader`, `error`, `timezones`, `countries`, `messageError` (unused), `signup` (obsolete, never read).
+- `useForm` + `useWatch` to react to changes (`storesQuantity`, `form`).
+- `useLocation` to read `state.subscription.subscription_uuid` and `state.free`.
 - `useTranslation`.
 
-### Dependencias externas
-- `axios`, `react-hook-form`, `react-i18next`, MUI, SweetAlert2 (dentro del modal de políticas).
-- Pasarela de pago: apertura del `link` devuelto por backend en nueva pestaña (integración externa; posiblemente Bold u otra procesadora — el link viene generado desde el backend).
+### External dependencies
+- `axios`, `react-hook-form`, `react-i18next`, MUI, SweetAlert2 (inside the policies modal).
+- Payment gateway: opening the `link` returned by the backend in a new tab (external integration; possibly Bold or another processor — the link is generated by the backend).
 
-### Notas de implementación
-- **Deuda técnica**: `priceAdditionalStore = 100` está hardcodeado en el componente.
-- **Deuda técnica**: variables `totalBill`, `messageError`, `signup` declaradas y nunca usadas.
-- La sección "Additional stores" y campo `storesQuantity` están en el JSX comentados con `TODO:Release 2`.
-- El modal `PolicyAndTermsModal` sólo carga la política que **no** es "Terms and Conditions" (por lógica actual del backend). Muestra HTML embebido con `dangerouslySetInnerHTML`.
-- Enlaces cruzados: [[Plans]], [[Payment Approved]], [[Payment Declined]], [[Download App]].
+### Implementation notes
+- **Technical debt**: `priceAdditionalStore = 100` is hardcoded in the component.
+- **Technical debt**: the `totalBill`, `messageError`, and `signup` variables are declared and never used.
+- The "Additional stores" section and the `storesQuantity` field are commented out in the JSX with `TODO:Release 2`.
+- The `PolicyAndTermsModal` modal only loads the policy that is **not** "Terms and Conditions" (per the current backend logic). It renders embedded HTML with `dangerouslySetInnerHTML`.
+- Cross-links: [[Plans]], [[Payment Approved]], [[Payment Declined]], [[Download App]].

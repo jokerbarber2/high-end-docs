@@ -1,59 +1,65 @@
+---
+title: Blocked User
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Blocked User
 
-## Ruta
+## Route
 
 `/authenticate/blocked`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla informativa a la que se redirige al usuario cuando el backend devuelve el código de error `0005` durante el login (usuario bloqueado). Le indica que su cuenta está inhabilitada y le ofrece contactar soporte.
+### Description
+Informational screen the user is redirected to when the backend returns the error code `0005` during login (blocked user). It tells them their account is disabled and offers to contact support.
 
-### Flujos
-1. El usuario intenta iniciar sesión desde `/authenticate`.
-2. El backend responde con `error.response.data.message === "0005"`.
-3. La pantalla Login navega automáticamente a `/authenticate/blocked`.
-4. El usuario ve el título y dos párrafos de explicación (`blockedUserComponent.subtitle1` y `subtitle2`).
-5. Puede presionar "Request Help" → navega a `/authenticate/contact`.
-6. Puede presionar "back" → navega a `/authenticate`.
+### Flows
+1. The user tries to sign in from `/authenticate`.
+2. The backend responds with `error.response.data.message === "0005"`.
+3. The Login screen navigates automatically to `/authenticate/blocked`.
+4. The user sees the title and two explanatory paragraphs (`blockedUserComponent.subtitle1` and `subtitle2`).
+5. They can press "Request Help" → navigates to `/authenticate/contact`.
+6. They can press "back" → navigates to `/authenticate`.
 
-**Flujos alternativos / edge cases**
-- La pantalla también es accesible directamente por URL (no hay guard).
-- Botón flotante de ayuda → `/authenticate/contact`.
+**Alternative flows / edge cases**
+- The screen is also accessible directly by URL (there is no guard).
+- Floating help button → `/authenticate/contact`.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí (si su cuenta fue bloqueada)
-- **Admin** (profile 2) — sí
-- **Manager** (profile 3) — sí
-- **Receptionist** (profile 4) — sí
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
+### Roles with access
+- **Owner** (profile 1) — yes (if their account was blocked)
+- **Admin** (profile 2) — yes
+- **Manager** (profile 3) — yes
+- **Receptionist** (profile 4) — yes
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
 
-### Sub-funcionalidades / acciones
-- Cambio de idioma ES/EN.
-- Ir a Contact.
-- Volver a Login.
+### Sub-features / actions
+- ES/EN language switch.
+- Go to Contact.
+- Return to Login.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| —     | —    | —      | Pantalla puramente informativa; no hace requests. |
+| —     | —    | —      | Purely informational screen; makes no requests. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/BlockedUser.jsx` — pantalla completa.
+### Components
+- `src/components/pages/BlockedUser.jsx` — complete screen.
 - `ButtonPrimary`, `ButtonLink`.
 
-### Estado y contextos
-- `useState`: `loader` (se declara pero nunca cambia), `language`.
+### State & contexts
+- `useState`: `loader` (declared but never changed), `language`.
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, MUI (`CircularProgress`).
 
-### Notas de implementación
-- El loader existe pero no se activa (código muerto).
-- Enlaces cruzados: [[Login]], [[Contact]].
+### Implementation notes
+- The loader exists but is never activated (dead code).
+- Cross-links: [[Login]], [[Contact]].

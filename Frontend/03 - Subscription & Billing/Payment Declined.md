@@ -1,61 +1,67 @@
+---
+title: Payment Declined
+tags: [barberlytics, frontend, subscription-billing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Payment Declined
 
-## Ruta
+## Route
 
 `/payment-declined`
 
-## Funcional
+## Functional
 
-### Descripción
-Callback público de la pasarela de pago cuando la transacción es rechazada. Recibe los parámetros de la transacción por query string, notifica al backend del fallo y muestra un resumen con la opción de volver al listado de planes o pedir ayuda.
+### Description
+Public payment-gateway callback when the transaction is declined. It receives the transaction parameters via query string, notifies the backend of the failure, and shows a summary with the option to return to the plans list or ask for help.
 
-### Flujos
-1. La pasarela redirige al usuario a `/payment-declined?responseCode=...&transactionReferenceId=...&...`.
-2. Si `responseCode` está presente, al montar dispara `handleSubmitForm()`.
-3. Se hace `POST /subscriptions/failed/payment` con los 11 campos del body (`responseCode`, `transactionReferenceId`, `transactionNumber`, `batchNumber`, `cardType`, `cardLast4Digit`, `transactionId`, `responseApprovalCode`, `RRN`, `totalAmount`, `amount`).
-4. Se limpian los query params (`replace: true`).
-5. Se muestran los datos devueltos (`name`, `lastname`, `username`, `email`, `plan`, `price`).
-6. Botón "Back to home" → `/plans-subscription` (para reintentar la compra).
-7. Link "Need help?" → `/authenticate/contact`.
+### Flows
+1. The gateway redirects the user to `/payment-declined?responseCode=...&transactionReferenceId=...&...`.
+2. If `responseCode` is present, `handleSubmitForm()` fires on mount.
+3. A `POST /subscriptions/failed/payment` is made with the 11 body fields (`responseCode`, `transactionReferenceId`, `transactionNumber`, `batchNumber`, `cardType`, `cardLast4Digit`, `transactionId`, `responseApprovalCode`, `RRN`, `totalAmount`, `amount`).
+4. The query params are cleared (`replace: true`).
+5. The returned data is shown (`name`, `lastname`, `username`, `email`, `plan`, `price`).
+6. "Back to home" button → `/plans-subscription` (to retry the purchase).
+7. "Need help?" link → `/authenticate/contact`.
 
-**Flujos alternativos / edge cases**
-- Componente `Steps` muestra step 1 como error (icono X) y step 2 activo con "Declined".
-- Cambio de idioma ES/EN.
-- Si el request falla, no se muestra el detalle (los `data.length === 0`).
+**Alternative flows / edge cases**
+- The `Steps` component shows step 1 as an error (X icon) and step 2 active with "Declined".
+- ES/EN language switch.
+- If the request fails, the detail is not shown (`data.length === 0`).
 
-### Roles con acceso
-- Público (viene desde la pasarela) — sí
-- Usuarios existentes que reintentan pago — sí
+### Roles with access
+- Public (arriving from the gateway) — yes
+- Existing users retrying a payment — yes
 
-### Sub-funcionalidades / acciones
-- Reportar el pago fallido al backend.
-- Volver a la selección de planes.
-- Contactar soporte.
-- Cambio de idioma.
+### Sub-features / actions
+- Report the failed payment to the backend.
+- Return to the plan selection.
+- Contact support.
+- Language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/subscriptions/failed/payment` | On mount (si hay `responseCode`) | Body con 11 campos de la transacción. Respuesta: `data[0]` con `name`, `lastname`, `username`, `email`, `plan`, `price`. |
+| POST  | `{urlBackend}/subscriptions/failed/payment` | On mount (if `responseCode`) | Body with 11 transaction fields. Response: `data[0]` with `name`, `lastname`, `username`, `email`, `plan`, `price`. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Subscriptions/PaymentDeclinedScreen.jsx` — pantalla completa.
-- `src/components/Migrar/componentes/steps/Steps` — indicador de pasos (con `errorStep={1}`).
+### Components
+- `src/components/pages/Subscriptions/PaymentDeclinedScreen.jsx` — complete screen.
+- `src/components/Migrar/componentes/steps/Steps` — step indicator (with `errorStep={1}`).
 - `ButtonOutline`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `loader`, `language`, `stepPosition`.
-- `useSearchParams` para leer y limpiar los query params.
+- `useSearchParams` to read and clear the query params.
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-i18next`, MUI.
-- Integración con pasarela de pago (misma que Approved).
+- Payment-gateway integration (same as Approved).
 
-### Notas de implementación
-- El body del POST tiene 11 campos vs los 13 del Approved (no envía `responseCardToken` ni `consumerId`). Sin embargo el `handleResetParams` sí borra esos dos — asimétrico.
-- Enlaces cruzados: [[Plans]], [[Buy Subscription]], [[Payment Approved]], [[Contact]].
+### Implementation notes
+- The POST body has 11 fields vs. the 13 of Approved (it does not send `responseCardToken` or `consumerId`). However, `handleResetParams` does clear those two — asymmetric.
+- Cross-links: [[Plans]], [[Buy Subscription]], [[Payment Approved]], [[Contact]].

@@ -1,47 +1,53 @@
+---
+title: Inventory
+tags: [barberlytics, frontend, inventory, index]
+updated: 2026-07-20
+type: index
+---
 # Inventory
 
-Índice del módulo de inventario. Cubre productos (retail), categorías de productos, subcategorías, marcas, proveedores, almacenes y la gestión de productos por sucursal.
+Index of the inventory module. It covers products (retail), product categories, subcategories, brands, suppliers, storages, and the management of products per location.
 
-## Pantallas
+## Screens
 
-- [[Products]] — Listado principal `/products` con tabs Productos y Categorías.
-- [[Product Form]] — Crear/editar producto (`/products/create`, `/products/edit/:id`).
-- [[Product View]] — Detalle de producto (`/products/view/:id`).
-- [[Add Products to Locations]] — Activar productos en la sucursal actual (`/products/add`).
-- [[Product Categories]] — CRUD de categorías de productos (`/categories/*`, `/addProductsCategories/:id`, `/removeProductsCategories/:id`).
-- [[Subcategories]] — Formulario de subcategorías (`/inventory/subcategories/create`, `/inventory/subcategories/edit/:id`).
-- [[Brands]] — Listado y CRUD de marcas (`/inventory/brands/*`).
-- [[Suppliers]] — Listado y CRUD de proveedores (`/inventory/suppliers/*`).
-- [[Storages]] — Listado y CRUD de almacenes (`/inventory/storages/*`).
-- [[Product Locations]] — CRUD alterno de productos por sucursal (`/configuration/locations/products/*`).
+- [[Products]] — Main listing `/products` with Products and Categories tabs.
+- [[Product Form]] — Create/edit a product (`/products/create`, `/products/edit/:id`).
+- [[Product View]] — Product detail (`/products/view/:id`).
+- [[Add Products to Locations]] — Activate products in the current location (`/products/add`).
+- [[Product Categories]] — Product category CRUD (`/categories/*`, `/addProductsCategories/:id`, `/removeProductsCategories/:id`).
+- [[Subcategories]] — Subcategories form (`/inventory/subcategories/create`, `/inventory/subcategories/edit/:id`).
+- [[Brands]] — Brands listing and CRUD (`/inventory/brands/*`).
+- [[Suppliers]] — Suppliers listing and CRUD (`/inventory/suppliers/*`).
+- [[Storages]] — Storages listing and CRUD (`/inventory/storages/*`).
+- [[Product Locations]] — Alternate per-location product CRUD (`/configuration/locations/products/*`).
 
-## Endpoints principales
+## Main endpoints
 
-| Recurso | Endpoint base |
+| Resource | Base endpoint |
 |---------|---------------|
-| Productos | `products`, `app/products` |
-| Categorías de productos | `products-categories` |
-| Categorías: agregar/quitar productos | `products-categories/add/products/:id`, `products-categories/remove/products/:id` |
-| Subcategorías | `inventory/subcategories` |
-| Marcas | `inventory/brands` |
-| Proveedores | `inventory/suppliers` |
-| Almacenes | `inventory/storages` |
-| Activación de productos por sucursal | `products-company` (GET) / `products-company/:locationId` (PUT) |
-| Productos por sucursal (alterno) | `configuration/locations/products` |
+| Products | `products`, `app/products` |
+| Product categories | `products-categories` |
+| Categories: add/remove products | `products-categories/add/products/:id`, `products-categories/remove/products/:id` |
+| Subcategories | `inventory/subcategories` |
+| Brands | `inventory/brands` |
+| Suppliers | `inventory/suppliers` |
+| Storages | `inventory/storages` |
+| Product activation per location | `products-company` (GET) / `products-company/:locationId` (PUT) |
+| Products per location (alternate) | `configuration/locations/products` |
 
-## Permisos
+## Permissions
 
-Claves en `app.permissions`:
-- `products` — CRUD principal de productos.
-- `products-categories` — CRUD de categorías + `add`/`remove` de productos.
-- `products/locations` — `active` para activar productos por sucursal.
-- `inventory/brands` — CRUD marcas.
-- `inventory/suppliers` — CRUD proveedores.
-- `inventory/storages` — CRUD almacenes.
-- `inventory/subcategories` — CRUD subcategorías.
-- `configuration/locations/products` — CRUD productos por sucursal (variante).
+Keys in `app.permissions`:
+- `products` — main product CRUD.
+- `products-categories` — category CRUD + `add`/`remove` products.
+- `products/locations` — `active` to activate products per location.
+- `inventory/brands` — brands CRUD.
+- `inventory/suppliers` — suppliers CRUD.
+- `inventory/storages` — storages CRUD.
+- `inventory/subcategories` — subcategories CRUD.
+- `configuration/locations/products` — per-location products CRUD (variant).
 
-## Notas
+## Notes
 
-- La UI usa `AppContext` para condicionar tabs y endpoints: sin sucursal (`locationId === ""`) los formularios agregan tab "Product Location".
-- Muchos listados de este módulo (marcas, proveedores, almacenes) siguen el patrón antiguo (`DataTable` + `BoldSelect`) mientras que Productos ya usa el patrón nuevo con `HeaderScreen` y `TabsNavigationsList`.
+- The UI uses `AppContext` to condition tabs and endpoints: with no location (`locationId === ""`) the forms add a "Product Location" tab.
+- Many listings in this module (brands, suppliers, storages) follow the old pattern (`DataTable` + `BoldSelect`), while Products already uses the new pattern with `HeaderScreen` and `TabsNavigationsList`.

@@ -1,64 +1,70 @@
+---
+title: Users
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Users
 
-## Rutas
+## Route
 
-- `/team/users` — listado.
-- `/team/users/view/:id` — vista.
-- `/team/users/create` — creación.
-- `/team/users/edit/:id` — edición.
+- `/team/users` — listing.
+- `/team/users/view/:id` — view.
+- `/team/users/create` — create.
+- `/team/users/edit/:id` — edit.
 
-## Funcional
+## Functional
 
-### Descripción
-Listado alterno de miembros del equipo (todos los perfiles), pensado como una tabla plana con columnas name/company/location/profile/phone/email. Sirve como pantalla clásica de mantenimiento antes de que existiera [[Barbers List]] con tabs. Actualmente convive con Barbers List.
+### Description
+Alternate listing of team members (all profiles), designed as a flat table with the columns name/company/location/profile/phone/email. It serves as the classic maintenance screen from before [[Barbers List]] with tabs existed. It currently coexists with Barbers List.
 
-### Flujos
-1. `GET team/users` → tabla con foto o iniciales, nombre, compañía, ubicación, profile, phone, email.
-2. Filtros por compañía y perfil, búsqueda por texto.
-3. Acciones CRUD estándar: create/view/update/delete/active/inactive/refresh.
-4. Formularios `UsersForm` y vista `UsersView` para create/edit/view.
+### Flows
+1. `GET team/users` → table with photo or initials, name, company, location, profile, phone, email.
+2. Filters by company and profile, plus text search.
+3. Standard CRUD actions: create/view/update/delete/active/inactive/refresh.
+4. `UsersForm` forms and `UsersView` view for create/edit/view.
 
-**Flujos alternativos / edge cases**
-- No aplica el mismo header sofisticado que Barbers List.
-- El botón "search" no ejecuta filtrado real (usa `filterText` sobre `filteredItems` client-side).
+**Alternative flows / edge cases**
+- It does not use the same sophisticated header as Barbers List.
+- The "search" button does not run real filtering (it uses `filterText` over `filteredItems` client-side).
 
-### Roles con acceso
-- Requiere `app.permissions["team/users"]` con `view`/`create`/`update`/`delete`.
+### Roles with access
+- Requires `app.permissions["team/users"]` with `view`/`create`/`update`/`delete`.
 
-### Sub-funcionalidades / acciones
-- Filtrar por perfil o compañía.
-- Buscar.
-- CRUD estándar.
+### Sub-features / actions
+- Filter by profile or company.
+- Search.
+- Standard CRUD.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/TeamMembers/Users.jsx` — listado.
-- `src/components/pages/TeamMembers/UsersForm.jsx` — form create/edit.
-- `src/components/pages/TeamMembers/UsersView.jsx` — vista.
-- `components/molecules/Header` — cabecera.
+### Components
+- `src/components/pages/TeamMembers/Users.jsx` — listing.
+- `src/components/pages/TeamMembers/UsersForm.jsx` — create/edit form.
+- `src/components/pages/TeamMembers/UsersView.jsx` — view.
+- `components/molecules/Header` — header.
 - `react-data-table-component`.
 - `utils/BoldSelect`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `permissions`, `menus`, `filters` (company, profile), `filterText`, `resetPaginationToggle`.
 - `useContext(AppContext)`.
 - `useFetch`, `HandlerApp` (`actions2`, `tableRowEditProps`, `getFiltersFromData`).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `team/users` | On mount | Lista de usuarios. |
-| GET | `team/users/:id` | On mount view/edit | Detalle. |
+| GET | `team/users` | On mount | User list. |
+| GET | `team/users/:id` | On mount view/edit | Detail. |
 | POST | `team/users` | Submit create | — |
-| PUT | `team/users/:id` | Submit edit / active / inactive | Body `{action, status}` para status. |
+| PUT | `team/users/:id` | Submit edit / active / inactive | Body `{action, status}` for status. |
 | DELETE | `team/users/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`.
 
-### Notas de implementación
-- Convive con [[Barbers List]]. En proyectos migrados podría deprecarse.
-- Enlaces cruzados: [[Barbers List]], [[Barber Users (permissions & services)]].
+### Implementation notes
+- Coexists with [[Barbers List]]. In migrated projects it could be deprecated.
+- Cross-links: [[Barbers List]], [[Barber Users (permissions & services)]].

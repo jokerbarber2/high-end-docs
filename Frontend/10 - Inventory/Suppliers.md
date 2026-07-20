@@ -1,63 +1,69 @@
+---
+title: Suppliers
+tags: [barberlytics, frontend, inventory, feature]
+updated: 2026-07-20
+type: feature
+---
 # Suppliers
 
-## Ruta
+## Route
 
-`/inventory/suppliers` — listado
-`/inventory/suppliers/view/:id` — vista
-`/inventory/suppliers/create` — crear
-`/inventory/suppliers/edit/:id` — editar
+`/inventory/suppliers` — listing
+`/inventory/suppliers/view/:id` — view
+`/inventory/suppliers/create` — create
+`/inventory/suppliers/edit/:id` — edit
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD de proveedores de productos. Los proveedores incluyen datos fiscales, ubicación, contacto y tiempo de entrega.
+### Description
+CRUD of product suppliers. Suppliers include tax data, location, contact, and delivery time.
 
-### Flujos
-1. Listado: `GET inventory/suppliers`.
-2. Acciones: view/update/delete/active/inactive/refresh (patrón estándar).
-3. Formulario: nombre, tipo de identificación, número, teléfono/ext, website, dirección, país/estado/ciudad, tiempo de entrega, empresa vinculada.
+### Flows
+1. Listing: `GET inventory/suppliers`.
+2. Actions: view/update/delete/active/inactive/refresh (standard pattern).
+3. Form: name, identification type, number, phone/ext, website, address, country/state/city, delivery time, linked company.
 4. `POST inventory/suppliers` / `PUT inventory/suppliers/:id`.
 
-**Flujos alternativos / edge cases**
-- Params dinámicos (`?action=getParamsUpdate`): tipos de identificación, países.
-- Cascada country → states → cities (usa `HandlerCountriesStatesCities`).
+**Alternative flows / edge cases**
+- Dynamic params (`?action=getParamsUpdate`): identification types, countries.
+- Cascade country → states → cities (uses `HandlerCountriesStatesCities`).
 
-### Roles con acceso
-- `inventory/suppliers` en `app.permissions`.
+### Roles with access
+- `inventory/suppliers` in `app.permissions`.
 
-### Sub-funcionalidades / acciones
-- CRUD proveedor, activar/desactivar.
+### Sub-features / actions
+- Supplier CRUD, activate/deactivate.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Suppliers/Suppliers.jsx` — listado.
+### Components
+- `src/components/pages/Suppliers/Suppliers.jsx` — listing.
 - `src/components/pages/Suppliers/SuppliersForms.jsx` — create/edit.
-- `src/components/pages/Suppliers/SuppliersView.jsx` — detalle.
+- `src/components/pages/Suppliers/SuppliersView.jsx` — detail.
 - `src/utils/BoldSelect.jsx`, `src/utils/BoldSelectValidated.jsx`.
 - `react-data-table-component`.
 
-### Estado y contextos
-- `useState`: `data`, `formData` (company_id, supplier_name, tipo id, número, teléfono, website, dirección, delivery_time, country/state/city_code), params, `permissions`, `menus`.
+### State & contexts
+- `useState`: `data`, `formData` (company_id, supplier_name, id type, number, phone, website, address, delivery_time, country/state/city_code), params, `permissions`, `menus`.
 - `useContext(AppContext)` — `app.permissions`, `app.menus`.
 - `react-hook-form`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `inventory/suppliers` | Listado | — |
+| GET | `inventory/suppliers` | Listing | — |
 | GET | `inventory/suppliers/:id` | View / Edit | — |
-| GET | `inventory/suppliers?action=getParamsUpdate` | Al abrir form | Params. |
-| POST | `inventory/suppliers` | Crear | — |
-| PUT | `inventory/suppliers/:id` | Editar / active / inactive | Toggle body `{action:'updateStatus', status}`. |
+| GET | `inventory/suppliers?action=getParamsUpdate` | On opening the form | Params. |
+| POST | `inventory/suppliers` | Create | — |
+| PUT | `inventory/suppliers/:id` | Edit / active / inactive | Toggle body `{action:'updateStatus', status}`. |
 | DELETE | `inventory/suppliers/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - MUI (`TextField`), `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- `parent = "Services"` en el estado — copy-paste heredado.
-- Enlaces cruzados: [[Products]], [[Product Form]].
+### Implementation notes
+- `parent = "Services"` in the state — inherited copy-paste.
+- Cross-links: [[Products]], [[Product Form]].

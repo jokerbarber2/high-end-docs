@@ -1,58 +1,64 @@
+---
+title: Locations
+tags: [barberlytics, frontend, companies-locations, feature]
+updated: 2026-07-20
+type: feature
+---
 # Locations
 
-## Ruta
+## Route
 
 `/companies/locations`
 
-## Funcional
+## Functional
 
-### Descripción
-Listado de sucursales (locations) del negocio. Cada sucursal se asocia a una empresa y almacena datos de dirección, contacto, idioma, moneda, zona horaria y galería.
+### Description
+Listing of the business's locations. Each location is associated with a company and stores address, contact, language, currency, timezone, and gallery data.
 
-### Flujos
-1. Al entrar carga `GET companies/locations` y renderiza `TableLocations`.
-2. `HeaderScreen` con botón "Create location" (visible si el usuario tiene `create` en `companies/locations`).
-3. Acciones por fila: view, update, delete, active/inactive, refresh.
-4. Búsqueda por id, nombre, empresa, país o dirección.
+### Flows
+1. On entry it loads `GET companies/locations` and renders `TableLocations`.
+2. `HeaderScreen` with a "Create location" button (visible if the user has `create` on `companies/locations`).
+3. Per-row actions: view, update, delete, active/inactive, refresh.
+4. Search by id, name, company, country, or address.
 
-**Flujos alternativos / edge cases**
-- Los filtros por empresa y país se calculan pero no se aplican por defecto en el UI actual.
-- Delete requiere confirmación en la propia lógica del handler.
+**Alternative flows / edge cases**
+- The company and country filters are computed but not applied by default in the current UI.
+- Delete requires confirmation in the handler's own logic.
 
-### Roles con acceso
-- `companies/locations` en `app.permissions`.
+### Roles with access
+- `companies/locations` in `app.permissions`.
 
-### Sub-funcionalidades / acciones
-- Crear sucursal → [[Location Form]].
-- Ver → [[Location View]].
-- Editar → [[Location Form]].
-- Activar / Desactivar (endpoint dedicado).
-- Eliminar.
+### Sub-features / actions
+- Create location → [[Location Form]].
+- View → [[Location View]].
+- Edit → [[Location Form]].
+- Activate / Deactivate (dedicated endpoint).
+- Delete.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Locations/NewLocations.jsx` — pantalla principal.
-- `src/components/Migrar/screens/Locations/TableLocations.jsx` — tabla.
+### Components
+- `src/components/Migrar/screens/Locations/NewLocations.jsx` — main screen.
+- `src/components/Migrar/screens/Locations/TableLocations.jsx` — table.
 - `src/components/Migrar/HeaderScreen/HeaderScreen.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `permissions`, `menus`, `filters` (country/company), `internData`, `filterText`.
 - `useContext(AppContext)` — `app.permissions`, `app.menus`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET | `companies/locations` | On mount | — |
-| PUT | `companies/locations/:id` | Active/inactive (desde la tabla) | Body `{action:'updateStatus', status}`. |
+| PUT | `companies/locations/:id` | Active/inactive (from the table) | Body `{action:'updateStatus', status}`. |
 | DELETE | `companies/locations/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`, `react-i18next`.
 
-### Notas de implementación
-- La pantalla se llama `NewLocations` (versión iterada). El archivo original quedó reemplazado.
-- Enlaces cruzados: [[Location Form]], [[Location View]], [[Companies]].
+### Implementation notes
+- The screen is named `NewLocations` (iterated version). The original file was replaced.
+- Cross-links: [[Location Form]], [[Location View]], [[Companies]].

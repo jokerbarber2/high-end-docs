@@ -1,65 +1,71 @@
+---
+title: Transaction Bill
+tags: [barberlytics, frontend, subscription-billing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Transaction Bill
 
-## Ruta
+## Route
 
 `/transaction-bill/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla pública (accedida usualmente por link compartido al cliente) que muestra el detalle completo de una factura del POS: información del cliente, ítems facturados con hora y descuentos, propina, cargos, subtotal, impuestos y total. Permite descargar la factura en PDF.
+### Description
+Public screen (usually accessed via a link shared with the customer) that shows the complete detail of a POS invoice: customer information, billed items with time and discounts, tip, charges, subtotal, taxes, and total. It allows downloading the invoice as a PDF.
 
-### Flujos
-1. El usuario abre `/transaction-bill/:id` (típicamente desde un link enviado por email/SMS al cliente).
-2. Al montar, `GET /transaction/:id` carga los datos (`data[0]`).
-3. Se renderiza el recibo con:
-   - Header: nombre del cliente, teléfono, email.
-   - Encabezado de factura: `bill_payment_reference`, fecha.
-   - Lista de `details` (concepto, hora, monto, descuento).
-   - Filas de propina (`bill_tip_total`), cargo por tarjeta (`bill_fee_total`), subtotal (`bill_subtotal`).
-   - Iteración de `bill_taxes_object` (nombre e importe de cada impuesto).
-   - Total (`bill_total_paid`) y método de pago (`bill_payment_method`).
-4. Botón "Download" → `GET /transaction/download/:id` con `responseType: 'blob'`; se genera un blob URL y se dispara la descarga como `Invoice_${id}.pdf`.
+### Flows
+1. The user opens `/transaction-bill/:id` (typically from a link sent to the customer by email/SMS).
+2. On mount, `GET /transaction/:id` loads the data (`data[0]`).
+3. The receipt is rendered with:
+   - Header: customer name, phone, email.
+   - Invoice heading: `bill_payment_reference`, date.
+   - List of `details` (concept, time, amount, discount).
+   - Tip rows (`bill_tip_total`), card charge (`bill_fee_total`), subtotal (`bill_subtotal`).
+   - Iteration over `bill_taxes_object` (name and amount of each tax).
+   - Total (`bill_total_paid`) and payment method (`bill_payment_method`).
+4. "Download" button → `GET /transaction/download/:id` with `responseType: 'blob'`; a blob URL is generated and the download is triggered as `Invoice_${id}.pdf`.
 
-**Flujos alternativos / edge cases**
-- Cambio de idioma ES/EN.
-- Botón flotante de ayuda → nav relativa a `contact` (probablemente rota — no existe `/transaction-bill/:id/contact`; ver notas).
-- Si el request GET falla, la pantalla queda con datos vacíos y sin mensaje de error.
+**Alternative flows / edge cases**
+- ES/EN language switch.
+- Floating help button → relative nav to `contact` (probably broken — `/transaction-bill/:id/contact` does not exist; see notes).
+- If the GET request fails, the screen is left with empty data and no error message.
 
-### Roles con acceso
-- Público (con `:id` válido) — sí
-- Clientes finales de la barbería — sí
-- No hay verificación de sesión.
+### Roles with access
+- Public (with a valid `:id`) — yes
+- End customers of the barbershop — yes
+- There is no session check.
 
-### Sub-funcionalidades / acciones
-- Ver factura completa.
-- Descargar PDF de la factura.
-- Cambio de idioma.
+### Sub-features / actions
+- View the full invoice.
+- Download the invoice PDF.
+- Language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET   | `{urlBackend}/transaction/:id` | On mount | Devuelve `data[0]` con la estructura completa de la factura (cliente, `details`, taxes, totales, fechas). |
-| GET   | `{urlBackend}/transaction/download/:id` | Botón "Download" | `responseType: 'blob'`. Se descarga como `Invoice_${id}.pdf`. |
+| GET   | `{urlBackend}/transaction/:id` | On mount | Returns `data[0]` with the complete invoice structure (customer, `details`, taxes, totals, dates). |
+| GET   | `{urlBackend}/transaction/download/:id` | "Download" button | `responseType: 'blob'`. Downloaded as `Invoice_${id}.pdf`. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/TransactionBill/TransactionBillScreen.jsx` — pantalla completa.
+### Components
+- `src/components/pages/TransactionBill/TransactionBillScreen.jsx` — complete screen.
 - `ButtonPrimary`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `loader`, `language`, `data`.
-- `useParams` para `:id`.
+- `useParams` for `:id`.
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-i18next`, MUI.
 
-### Notas de implementación
-- **Bug**: el botón flotante de ayuda hace `nav('contact')` — como esta ruta no está anidada bajo `/authenticate`, resolvería a `/transaction-bill/contact` que no existe. **[verificar]** intención del comportamiento.
-- La descarga usa `document.createElement('a')` sin `link.remove()` — el nodo queda huérfano en el DOM.
-- Sin manejo de error visible al usuario cuando falla la carga o descarga (solo `console.error`).
-- Enlaces cruzados: relacionado con [[POS Checkout]] (en carpeta 06 - POS & Payroll).
+### Implementation notes
+- **Bug**: the floating help button calls `nav('contact')` — since this route is not nested under `/authenticate`, it would resolve to `/transaction-bill/contact`, which does not exist. **[verify]** the intended behavior.
+- The download uses `document.createElement('a')` without `link.remove()` — the node is left orphaned in the DOM.
+- No error handling visible to the user when the load or download fails (only `console.error`).
+- Cross-links: related to [[POS Checkout]] (in folder 06 - POS & Payroll).

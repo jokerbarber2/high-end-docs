@@ -1,68 +1,74 @@
+---
+title: Customer Form
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer Form
 
-## Ruta
+## Route
 
-`/customers/create` — creación.
-`/customers/edit/:id` — edición (mismo componente).
+`/customers/create` — creation.
+`/customers/edit/:id` — editing (same component).
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario único (dual create/edit) para dar de alta o modificar un cliente. Captura información personal, contacto, dirección y preferencia de pago solo online.
+### Description
+Single form (dual create/edit) to register or modify a customer. It captures personal information, contact, address, and an online-only payment preference.
 
-### Flujos
-1. On mount se llama `GET /customers/params` para cargar el catálogo de países.
-2. Si hay `id` (edición), tras cargar params se llama `GET customers/:id` y se rellena el formulario.
-3. Usuario carga imagen opcional, ingresa nombre, apellido, teléfono, email, país → estado → ciudad, dirección, zipcode, cumpleaños y toggle "Payment only online".
-4. Al hacer submit:
-   - Sin id: `POST customers` con los datos.
-   - Con id: `PUT customers/:id` (si el teléfono contiene `*`, indica enmascaramiento y no se envía).
-5. Al éxito, navega a `/customers`.
+### Flows
+1. On mount, `GET /customers/params` is called to load the country catalog.
+2. If there is an `id` (edit), after loading params, `GET customers/:id` is called and the form is filled in.
+3. The user uploads an optional image, enters first name, last name, phone, email, country → state → city, address, zipcode, birthday, and the "Payment only online" toggle.
+4. On submit:
+   - Without id: `POST customers` with the data.
+   - With id: `PUT customers/:id` (if the phone contains `*`, it indicates masking and is not sent).
+5. On success, it navigates to `/customers`.
 
-**Flujos alternativos / edge cases**
-- Selección de país recarga estados; selección de estado recarga ciudades vía `HandlerCountriesStatesCities`.
-- Cancelar dispara `HeaderEditScreen` con modal de confirmación (traducción distinta para create/edit).
-- Validaciones: firstName y lastName requeridos (1–40 chars), teléfono y email requeridos, zipcode 5–8 chars, dirección máx 120.
+**Alternative flows / edge cases**
+- Selecting a country reloads states; selecting a state reloads cities via `HandlerCountriesStatesCities`.
+- Cancel triggers `HeaderEditScreen` with a confirmation modal (different translation for create/edit).
+- Validations: firstName and lastName required (1–40 chars), phone and email required, zipcode 5–8 chars, address max 120.
 
-### Roles con acceso
-- **Owner / Admin / Manager / Receptionist** — sí (usuarios administrativos).
-- **Barber** — según `app.permissions["customers"]` incluya `create`/`update`.
+### Roles with access
+- **Owner / Admin / Manager / Receptionist** — yes (administrative users).
+- **Barber** — based on `app.permissions["customers"]` including `create`/`update`.
 
-### Sub-funcionalidades / acciones
-- Upload de imagen (`BoldUploadImage`).
-- Selects encadenados país → estado → ciudad.
-- Toggle "Payment only online".
+### Sub-features / actions
+- Image upload (`BoldUploadImage`).
+- Chained selects country → state → city.
+- "Payment only online" toggle.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Customers/CustomersForm.jsx` — pantalla.
-- `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` — cabecera con cancelación.
-- `src/components/Migrar/BoldUploadImage/BoldUploadImage.jsx` — imagen del cliente.
+### Components
+- `src/components/Migrar/screens/Customers/CustomersForm.jsx` — screen.
+- `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` — header with cancellation.
+- `src/components/Migrar/BoldUploadImage/BoldUploadImage.jsx` — customer image.
 - `Inputs/InputTextValidate`, `InputPhone`, `InputEmail`, `InputSelect`, `InputCalendar`, `InputSwitch`.
 
-### Estado y contextos
-- `react-hook-form` `useForm()` — validación y submit.
+### State & contexts
+- `react-hook-form` `useForm()` — validation and submit.
 - `useState`: `formData`, `country`, `state`, `city`, `countries`, `states`, `cities`.
 - `useContext(AppContext)` — `app.timezone`.
 - `useFetch`, `HandlerApp`, `HandlerCountriesStatesCities` (getStates, getCities).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `/customers/params` | On mount | Trae países. |
-| GET | `customers/:id` | On mount si hay id | Datos del cliente. |
-| POST | `customers` | Submit create | Cuerpo = formData. |
-| PUT | `customers/:id` | Submit update | Elimina `customer_phone` si contiene `*` (enmascarado). |
+| GET | `/customers/params` | On mount | Fetches countries. |
+| GET | `customers/:id` | On mount if there is an id | Customer data. |
+| POST | `customers` | Create submit | Body = formData. |
+| PUT | `customers/:id` | Update submit | Removes `customer_phone` if it contains `*` (masked). |
 
-### Dependencias externas
+### External dependencies
 - `@mui/material` (`Divider`).
-- `react-hook-form` para control y validaciones.
+- `react-hook-form` for control and validations.
 - `react-i18next`.
 
-### Notas de implementación
-- `customer_origin_create: "INTERNAL"` se envía por defecto.
-- Al editar, `filterData` copia solo los campos que existen en `formData` inicial.
-- Enlaces cruzados: [[Customers List]], [[Customer View (Tabs)]].
+### Implementation notes
+- `customer_origin_create: "INTERNAL"` is sent by default.
+- On edit, `filterData` copies only the fields that exist in the initial `formData`.
+- Cross-links: [[Customers List]], [[Customer View (Tabs)]].

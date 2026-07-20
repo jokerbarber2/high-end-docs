@@ -1,68 +1,74 @@
+---
+title: Delete Account
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Delete Account
 
-## Ruta
+## Route
 
-`interno` — no es una ruta independiente; es un modal dentro de `/settings` (`SettingsScreen`).
+`internal` — not a standalone route; it is a modal inside `/settings` (`SettingsScreen`).
 
-## Funcional
+## Functional
 
-### Descripción
-Permite al usuario eliminar permanentemente su cuenta de Barberlytics. Es una acción irreversible que requiere confirmación por texto (`delete account` en inglés o `eliminar cuenta` en español). Para el owner (`profile === 3`), el modal muestra advertencias extra sobre la suscripción y la imposibilidad de re-registrarse.
+### Description
+Allows the user to permanently delete their Barberlytics account. It is an irreversible action that requires text confirmation (`delete account` in English or `eliminar cuenta` in Spanish). For the owner (`profile === 3`), the modal shows extra warnings about the subscription and the impossibility of re-registering.
 
-### Flujos
-1. Usuario (barbero, receptionist, manager u owner) entra a `/settings`.
-2. Ve el bloque "Delete Account" con borde rojo.
-3. Click → se abre `CentralModal` con:
-   - Título distinto según `app.profile === 3` (owner) o no.
-   - Advertencias (irreversible, pérdida de suscripción, imposibilidad de reregistro para owner).
-   - Input `InputTextValidate` con placeholder según idioma.
-4. Usuario escribe la frase de confirmación exacta.
+### Flows
+1. The user (barber, receptionist, manager, or owner) goes to `/settings`.
+2. They see the "Delete Account" block with a red border.
+3. Click → a `CentralModal` opens with:
+   - A different title depending on whether `app.profile === 3` (owner) or not.
+   - Warnings (irreversible, loss of subscription, impossibility of re-registration for owner).
+   - An `InputTextValidate` input with a placeholder depending on the language.
+4. The user types the exact confirmation phrase.
 5. Click "Delete permanently":
-   - Valida `isDeleteTextValid(value)` — case-insensitive contra `"delete account"` o `"eliminar cuenta"`.
-   - Si no coincide → toast error `settings.deleteLabel`.
-   - Si coincide → `DELETE unsuscribe-users/:userId` con body `{ confirmation_text: <texto> }`.
-6. Al éxito → `window.location.href = '/authenticate'` (logout duro).
+   - Validates `isDeleteTextValid(value)` — case-insensitive against `"delete account"` or `"eliminar cuenta"`.
+   - If it does not match → error toast `settings.deleteLabel`.
+   - If it matches → `DELETE unsuscribe-users/:userId` with body `{ confirmation_text: <text> }`.
+6. On success → `window.location.href = '/authenticate'` (hard logout).
 
-**Flujos alternativos / edge cases**
-- El helper `getDeleteConfirmText()` mira `i18n.language?.startsWith('es')` para elegir el placeholder.
-- El botón "Delete" tiene estilo custom rojo (`var(--light-secondary-red)`).
-- El modal se cierra sin borrar si el usuario cancela.
+**Alternative flows / edge cases**
+- The helper `getDeleteConfirmText()` looks at `i18n.language?.startsWith('es')` to choose the placeholder.
+- The "Delete" button has a custom red style (`var(--light-secondary-red)`).
+- The modal closes without deleting if the user cancels.
 
-### Roles con acceso
-- **Manager (3)** — sí, con copy especial "OwnerTitle".
-- **Receptionist (4)** — sí (bloque visible en la vista `profile === 3 || 4`).
-- **Barbers (5, 6)** — sí (bloque visible en la vista `profile > 4`).
-- **Owner (1) y Admin (2)** — **no** (el bloque no está en su rama del `SettingsScreen`).
+### Roles with access
+- **Manager (3)** — yes, with special "OwnerTitle" copy.
+- **Receptionist (4)** — yes (block visible in the `profile === 3 || 4` view).
+- **Barbers (5, 6)** — yes (block visible in the `profile > 4` view).
+- **Owner (1) and Admin (2)** — **no** (the block is not in their branch of `SettingsScreen`).
 
-### Sub-funcionalidades / acciones
-- Confirmar texto y borrar.
-- Cancelar.
+### Sub-features / actions
+- Confirm text and delete.
+- Cancel.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Settings/SettingsScreen.jsx` — contiene el modal (líneas ~547-641).
+### Components
+- `src/components/Migrar/screens/Settings/SettingsScreen.jsx` — contains the modal (lines ~547-641).
 - `src/components/atoms/CentralModal/CentralModal.jsx`.
 - `src/components/Migrar/componentes/Inputs/InputText/InputTextValidate`.
 - `ButtonOutline`, `ButtonPrimary`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.profile`, `app.company`.
-- `useForm` — para el input de confirmación (con `validate` custom).
-- Estado local: `showDeleteModal`, `deleteConfirmationText`.
+- `useForm` — for the confirmation input (with custom `validate`).
+- Local state: `showDeleteModal`, `deleteConfirmationText`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| DELETE| `unsuscribe-users/:userId` | Al confirmar | Envía `{ confirmation_text }`. |
+| DELETE| `unsuscribe-users/:userId` | On confirm | Sends `{ confirmation_text }`. |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, `react-hook-form`.
 
-### Notas de implementación
-- El endpoint tiene typo backend: `unsuscribe-users` (correcto sería `unsubscribe-users`).
-- Al éxito hace `window.location.href` para forzar full reload (evita estado stale en `AppContext`).
-- No hay pantalla dedicada — todo vive en `SettingsScreen`. Si en el futuro se separa, va en su propia ruta.
-- Enlaces cruzados: [[Settings Root]], `02 - Auth` (para el retorno a login).
+### Implementation notes
+- The endpoint has a backend typo: `unsuscribe-users` (the correct spelling would be `unsubscribe-users`).
+- On success it does `window.location.href` to force a full reload (avoids stale state in `AppContext`).
+- There is no dedicated screen — everything lives in `SettingsScreen`. If it is split out in the future, it goes in its own route.
+- Cross-links: [[Settings Root]], `02 - Auth` (for the return to login).

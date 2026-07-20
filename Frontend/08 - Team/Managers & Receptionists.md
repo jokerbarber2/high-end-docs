@@ -1,88 +1,94 @@
+---
+title: Managers & Receptionists
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Managers & Receptionists
 
-## Rutas
+## Route
 
-- `/team/managers/create/business` — crear owner (profile 3).
-- `/team/managers/create/manager` — crear local admin (profile 4).
-- `/team/managers/create/receptionist` — crear receptionist (profile 7).
+- `/team/managers/create/business` — create owner (profile 3).
+- `/team/managers/create/manager` — create local admin (profile 4).
+- `/team/managers/create/receptionist` — create receptionist (profile 7).
 - `/team/managers/edit/business/:id`
 - `/team/managers/edit/manager/:id`
 - `/team/managers/edit/receptionist/:id`
-- `/team/managers/view/:id` — detalle (usa [[Barber View]] / `TeamViewTabs`).
+- `/team/managers/view/:id` — detail (uses [[Barber View]] / `TeamViewTabs`).
 
-## Funcional
+## Functional
 
-### Descripción
-Flujo unificado de creación/edición para los perfiles administrativos (owner, local admin, receptionist), montado sobre `TeamFormTabs` (el mismo componente usado por [[Barber Commission Form]] y [[Barber Rent Form]]). El profile se recibe por `state.profile` desde [[Barbers List]].
+### Description
+Unified create/edit flow for the administrative profiles (owner, local admin, receptionist), built on `TeamFormTabs` (the same component used by [[Barber Commission Form]] and [[Barber Rent Form]]). The profile is received via `state.profile` from [[Barbers List]].
 
-### Sub-tabs (según profile y locationId)
+### Sub-tabs (based on profile and locationId)
 - **Profile 3 (Owner/Business)**: Profile → Permissions.
 - **Profile 4 (Local Admin/Manager)**:
-  - Con locationId: Profile → Permissions.
-  - Sin locationId: Profile → Locations → Permissions.
+  - With locationId: Profile → Permissions.
+  - Without locationId: Profile → Locations → Permissions.
 - **Profile 7 (Receptionist)**:
-  - Con locationId: Profile → Permissions.
-  - Sin locationId: Profile → Locations → Permissions.
+  - With locationId: Profile → Permissions.
+  - Without locationId: Profile → Locations → Permissions.
 
-Cuando el usuario acepta ser también barbero (dual profile), aparece el tab `SelectBarberTypeScreen` (Commission/Rent) y a partir de ahí el flujo continúa como [[Barber Commission Form]] o [[Barber Rent Form]].
+When the user agrees to also be a barber (dual profile), the `SelectBarberTypeScreen` tab (Commission/Rent) appears and from there the flow continues as [[Barber Commission Form]] or [[Barber Rent Form]].
 
-### Flujos
-1. Se lee `profile` desde `state.profile` (viene de [[Barbers List]]) y `id` de la URL.
-2. Tab Profile usa `ManagerProfileFormScreen`.
-3. Tab Permissions usa el screen correspondiente:
+### Flows
+1. `profile` is read from `state.profile` (comes from [[Barbers List]]) and `id` from the URL.
+2. The Profile tab uses `ManagerProfileFormScreen`.
+3. The Permissions tab uses the matching screen:
    - profile 3 → `OwnerPermissionFormScreen`.
    - profile 4 → `ManagerPermissionFormScreen`.
    - profile 7 → `FrontDeskPermissionFormScreen`.
-4. Submit final: `POST app/team` o `PUT app/team/:id`. Body:
+4. Final submit: `POST app/team` or `PUT app/team/:id`. Body:
    ```
    {
      team_form: profileForm,
-     team_locations_form: locationForm,  // solo si no hay locationId
+     team_locations_form: locationForm,  // only if there is no locationId
      team_schedule_form: scheduleForm,
      team_permissions_form: permissionsForm
    }
    ```
 
-**Flujos alternativos / edge cases**
-- Dual profile: agrega `team_permissions_barber_form` y otros campos de barbero al body.
-- El botón "Save" está oculto en pantallas intermedias del dual profile hasta llegar al último tab.
+**Alternative flows / edge cases**
+- Dual profile: adds `team_permissions_barber_form` and other barber fields to the body.
+- The "Save" button is hidden on the dual profile's intermediate screens until the last tab is reached.
 
-### Roles con acceso
-- Requiere `app.permissions["team/managers"].includes("create")` o `update`.
+### Roles with access
+- Requires `app.permissions["team/managers"].includes("create")` or `update`.
 
-### Sub-funcionalidades / acciones
-- Definir perfil (nombre, email, teléfono, imagen, etc.).
-- Asignar locations (multi-ubicación).
-- Configurar permisos por endpoint.
-- Aceptar dual profile → añadir capa de barbero.
+### Sub-features / actions
+- Define profile (name, email, phone, image, etc.).
+- Assign locations (multi-location).
+- Configure permissions per endpoint.
+- Accept dual profile → add a barber layer.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/TeamFormTabs.jsx` — orquestador compartido.
-- `Managers/Form/ManagerProfileFormScreen.jsx` — form de perfil.
-- `Managers/Form/OwnerPermissionFormScreen.jsx`, `ManagerPermissionFormScreen.jsx`, `FrontDeskPermissionFormScreen.jsx` — matrices de permisos por profile.
-- `Managers/Form/SelectBarberTypeScreen.jsx` — selector dual profile.
-- `Managers/Form/OwnerBarberPermissionFormScreen.jsx` — permisos combinados owner+barbero.
-- `Users/Form/UserLocationFormScreen.jsx` — asignación de sucursales.
-- Vista: se usa `TeamViewTabs` (ver [[Barber View]]).
+### Components
+- `src/components/Migrar/screens/Team/TeamFormTabs.jsx` — shared orchestrator.
+- `Managers/Form/ManagerProfileFormScreen.jsx` — profile form.
+- `Managers/Form/OwnerPermissionFormScreen.jsx`, `ManagerPermissionFormScreen.jsx`, `FrontDeskPermissionFormScreen.jsx` — permission matrices per profile.
+- `Managers/Form/SelectBarberTypeScreen.jsx` — dual profile selector.
+- `Managers/Form/OwnerBarberPermissionFormScreen.jsx` — combined owner+barber permissions.
+- `Users/Form/UserLocationFormScreen.jsx` — branch assignment.
+- View: uses `TeamViewTabs` (see [[Barber View]]).
 
-### Estado y contextos
-Ver [[Barber Commission Form]] — comparten `TeamFormTabs`.
+### State & contexts
+See [[Barber Commission Form]] — they share `TeamFormTabs`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST | `app/team` | Submit create | Body varía según profile y `locationId`. |
-| PUT | `app/team/:id` | Submit update | Igual. |
+| POST | `app/team` | Submit create | Body varies by profile and `locationId`. |
+| PUT | `app/team/:id` | Submit update | Same. |
 
-Los sub-forms hacen `GET` sobre catálogos (`team/params`, `configuration/permissions`, locations, etc.).
+The sub-forms `GET` catalogs (`team/params`, `configuration/permissions`, locations, etc.).
 
-### Dependencias externas
+### External dependencies
 - `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- Las rutas usan el "type" (`business|manager|receptionist`) como discriminador visual/routing pero el profile numérico se pasa por `state.profile`.
-- Enlaces cruzados: [[Barbers List]], [[Barber Commission Form]], [[Barber Rent Form]], [[Barber View]].
+### Implementation notes
+- The routes use the "type" (`business|manager|receptionist`) as a visual/routing discriminator, but the numeric profile is passed via `state.profile`.
+- Cross-links: [[Barbers List]], [[Barber Commission Form]], [[Barber Rent Form]], [[Barber View]].

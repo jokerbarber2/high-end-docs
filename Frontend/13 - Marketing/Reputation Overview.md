@@ -1,63 +1,69 @@
+---
+title: Reputation Overview
+tags: [barberlytics, frontend, marketing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Reputation Overview
 
-## Ruta
+## Route
 
-`interno` — módulo agrupador; la pantalla operativa vive en [[Customer Reputation]] (`/customer/reputation`).
+`internal` — grouping module; the operational screen lives in [[Customer Reputation]] (`/customer/reputation`).
 
-## Funcional
+## Functional
 
-### Descripción
-Reputation es la estrategia de Barberlytics para capturar, medir y responder a la satisfacción del cliente. Se traduce en tres capas:
+### Description
+Reputation is Barberlytics's strategy for capturing, measuring, and responding to customer satisfaction. It translates into three layers:
 
-1. **Encuestas post-cita** — el cliente recibe un mail/push cuando su cita termina (configurable en `Settings > Client Satisfaction` — enlace en `/client-satisfaction`, sin pantalla en este release).
-2. **Registro manual de feedback** — el equipo puede crear entradas de reputación por cliente (positivo/negativo, comentario, categoría). Ver [[Customer Reputation]].
-3. **Dashboard de reputación** — indicadores de NPS y frecuencia de reseñas dentro del dashboard general.
+1. **Post-appointment surveys** — the customer receives an email/push when their appointment ends (configurable in `Settings > Client Satisfaction` — linked at `/client-satisfaction`, no screen in this release).
+2. **Manual feedback logging** — the team can create reputation entries per customer (positive/negative, comment, category). See [[Customer Reputation]].
+3. **Reputation dashboard** — NPS indicators and review frequency within the general dashboard.
 
-### Estrategia
-- **Owner y managers** revisan el listado de reseñas para detectar barberos con score bajo o comentarios recurrentes.
-- Se usa como insumo de retención junto a los KPIs de `Health Score` y `Client Risk Alerts` del dashboard AI.
-- La reputación **no** se publica automáticamente a Google/Facebook; es interna hasta que el equipo decide qué hacer con ella (responder, contactar al cliente, ofrecer descuento).
+### Strategy
+- **Owners and managers** review the review listing to spot barbers with low scores or recurring comments.
+- It is used as retention input alongside the `Health Score` and `Client Risk Alerts` KPIs of the AI dashboard.
+- Reputation is **not** automatically published to Google/Facebook; it is internal until the team decides what to do with it (respond, contact the customer, offer a discount).
 
-### Flujos
-1. Cliente termina cita → notificación (email/push) le pide calificar.
-2. Cliente responde (canal externo, si es implementado en móvil) o el recepcionista captura la respuesta en `/customer/reputation/create`.
-3. Owner entra a `/customer/reputation` a revisar histórico.
-4. Datos alimentan métricas del dashboard.
+### Flows
+1. Customer finishes appointment → notification (email/push) asks them to rate.
+2. Customer responds (external channel, if implemented in mobile) or the receptionist captures the response in `/customer/reputation/create`.
+3. Owner goes to `/customer/reputation` to review history.
+4. The data feeds dashboard metrics.
 
-### Roles con acceso
-- **Owner / Admin / Manager** — sí (crear, ver, editar).
-- **Receptionist** — sí, según permisos (capturar respuestas).
-- **Barbers** — pueden ver su propia reputación (según el rol y filtros aplicados).
+### Roles with access
+- **Owner / Admin / Manager** — yes (create, view, edit).
+- **Receptionist** — yes, per permissions (capture responses).
+- **Barbers** — can view their own reputation (depending on the role and applied filters).
 
-### Sub-funcionalidades / acciones
-- Ver listado de reseñas.
-- Crear/editar reseñas manuales.
-- Filtrar por barbero, período, tipo (positiva / negativa).
+### Sub-features / actions
+- View the review listing.
+- Create/edit manual reviews.
+- Filter by barber, period, type (positive / negative).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/CustomerReputation/CustomerReputation.jsx` — listado.
-- `src/components/pages/CustomerReputation/CustomerReputationForms.jsx` — formulario.
-- `src/components/pages/CustomerReputation/CustomerReputationView.jsx` — detalle.
-- Widgets del dashboard (`Home.jsx`) — Health Score / Client Risk Alerts.
+### Components
+- `src/components/pages/CustomerReputation/CustomerReputation.jsx` — listing.
+- `src/components/pages/CustomerReputation/CustomerReputationForms.jsx` — form.
+- `src/components/pages/CustomerReputation/CustomerReputationView.jsx` — detail.
+- Dashboard widgets (`Home.jsx`) — Health Score / Client Risk Alerts.
 
-### Estado y contextos
-- Estándar: `AppContext`, `useFetch`, `HandlerApp`.
+### State & contexts
+- Standard: `AppContext`, `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `customer/reputation` | Al listar | — |
-| POST  | `customer/reputation` | Al crear | — |
-| PUT   | `customer/reputation/:id` | Al editar | — |
-| DELETE| `customer/reputation/:id` | Al borrar | — |
+| GET   | `customer/reputation` | On listing | — |
+| POST  | `customer/reputation` | On create | — |
+| PUT   | `customer/reputation/:id` | On edit | — |
+| DELETE| `customer/reputation/:id` | On delete | — |
 
-### Dependencias externas
-- Ninguna integración externa activa. Los emails de satisfacción los envía el backend con su propia plantilla (sin SendGrid/Mailchimp visible desde el frontend).
+### External dependencies
+- No active external integration. The satisfaction emails are sent by the backend with its own template (no SendGrid/Mailchimp visible from the frontend).
 
-### Notas de implementación
-- El enlace `/client-satisfaction` en `SettingsScreen` no tiene ruta configurada en `Router.jsx` — pendiente de implementación.
-- Enlaces cruzados: [[Customer Reputation]], [[Channels]], [[Notifications Center]].
+### Implementation notes
+- The `/client-satisfaction` link in `SettingsScreen` has no route configured in `Router.jsx` — pending implementation.
+- Cross-links: [[Customer Reputation]], [[Channels]], [[Notifications Center]].

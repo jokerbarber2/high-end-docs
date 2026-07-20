@@ -1,61 +1,67 @@
+---
+title: Import Customer Onboarding
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Import Customer Onboarding
 
-## Ruta
+## Route
 
 `/authenticate/import-customer`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de onboarding para barberos (perfiles 5/6) que se muestra tras el login cuando el backend indica `showUploadClients === true`. Invita al barbero a importar su base de clientes existente al sistema o posponer la tarea para más tarde.
+### Description
+Onboarding screen for barbers (profiles 5/6) shown after login when the backend indicates `showUploadClients === true`. It invites the barber to import their existing customer base into the system or postpone the task for later.
 
-### Flujos
-1. Tras verificar el OTP con éxito (ver [[OTP Verification]]) y con `profile ∈ {5,6}` y `showUpload === "true"`, se redirige aquí.
-2. El usuario ve el título de bienvenida, un ícono ilustrativo (`importCustomers.svg`) y dos textos motivacionales.
-3. Opción A: presiona "Import Clients" → `window.location.href = "/customers/import"` (recarga completa al importador dentro de la app autenticada).
-4. Opción B: presiona "Do it later" → `POST /charge-customer/user-update` con `Authorization` header. En éxito, navega a `/calendar`.
+### Flows
+1. After verifying the OTP successfully (see [[OTP Verification]]) and with `profile ∈ {5,6}` and `showUpload === "true"`, the user is redirected here.
+2. The user sees the welcome title, an illustrative icon (`importCustomers.svg`), and two motivational texts.
+3. Option A: presses "Import Clients" → `window.location.href = "/customers/import"` (full reload to the importer inside the authenticated app).
+4. Option B: presses "Do it later" → `POST /charge-customer/user-update` with an `Authorization` header. On success, navigates to `/calendar`.
 
-**Flujos alternativos / edge cases**
-- Si no hay `token` en `localStorage`, el `Authorization` se envía como string vacío — el backend rechazará.
-- Botón flotante de ayuda → `/authenticate/contact` (ruta relativa `contact`).
-- Si el `POST` falla, se muestra `Alert` con el mensaje traducido.
+**Alternative flows / edge cases**
+- If there is no `token` in `localStorage`, `Authorization` is sent as an empty string — the backend will reject it.
+- Floating help button → `/authenticate/contact` (relative route `contact`).
+- If the `POST` fails, an `Alert` is shown with the translated message.
 
-### Roles con acceso
-- **Owner** (profile 1) — no (nunca se llega por el flujo del OTP)
+### Roles with access
+- **Owner** (profile 1) — no (never reached through the OTP flow)
 - **Admin** (profile 2) — no
 - **Manager** (profile 3) — no
-- **Receptionist** (profile 4) — depende de `showUpload` (poco común)
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
+- **Receptionist** (profile 4) — depends on `showUpload` (uncommon)
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
 
-### Sub-funcionalidades / acciones
-- Importar clientes (redirige al importer interno).
-- Marcar "do it later" (llama al backend para no volver a mostrar el onboarding).
-- Cambio de idioma ES/EN.
+### Sub-features / actions
+- Import customers (redirects to the internal importer).
+- Mark "do it later" (calls the backend so the onboarding is not shown again).
+- ES/EN language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/charge-customer/user-update` | Al hacer "Do it later" | Body vacío `{}`. Header `Authorization: <token>`. En éxito navega a `/calendar`. |
+| POST  | `{urlBackend}/charge-customer/user-update` | On "Do it later" | Empty body `{}`. Header `Authorization: <token>`. On success navigates to `/calendar`. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Customers/ImportCustomerI.jsx` — pantalla completa.
+### Components
+- `src/components/pages/Customers/ImportCustomerI.jsx` — complete screen.
 - `ButtonPrimary`, `ButtonLink` (atoms).
-- Asset SVG `src/assets/img/icons/actions/importCustomers.svg` importado como componente.
+- SVG asset `src/assets/img/icons/actions/importCustomers.svg` imported as a component.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `loader`, `language`, `error`.
-- `useTranslation` para i18n.
-- No consume contextos propios.
+- `useTranslation` for i18n.
+- Does not consume its own contexts.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-i18next`, MUI.
 
-### Notas de implementación
-- **Bug UX**: `importClient` hace `window.location.href` en vez de `nav()`, provocando reload completo — probablemente intencional para forzar re-init del `App` autenticado.
-- **Bug**: en `doItLater`, si `success === true` la función no setea `setLoader(true)` antes del request (arranca en `false` y pasa a `false` al final) — el spinner nunca se muestra durante la petición.
-- Enlaces cruzados: [[OTP Verification]], [[Customers Import]] (pendiente, en carpeta 07 - Customers).
+### Implementation notes
+- **UX bug**: `importClient` uses `window.location.href` instead of `nav()`, causing a full reload — probably intentional to force a re-init of the authenticated `App`.
+- **Bug**: in `doItLater`, when `success === true` the function does not set `setLoader(true)` before the request (it starts at `false` and ends at `false`) — the spinner is never shown during the request.
+- Cross-links: [[OTP Verification]], [[Customers Import]] (pending, in folder 07 - Customers).

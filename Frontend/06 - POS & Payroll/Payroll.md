@@ -1,79 +1,85 @@
+---
+title: Payroll
+tags: [barberlytics, frontend, pos-payroll, feature]
+updated: 2026-07-20
+type: feature
+---
 # Payroll
 
-## Ruta
+## Route
 
-`/payroll` — nómina y reporte de pagos al equipo.
+`/payroll` — payroll and team payment report.
 
-## Funcional
+## Functional
 
-### Descripción
-Reporte de nómina del equipo dividido en 3 tabs según el modelo de pago del barbero: Commission (por comisión sobre ventas), Rent (por alquiler/silla), Salary (salario fijo). Cada tab lista los barberos con sus totales por período (semanal / quincenal / mensual / custom) y permite descargar en CSV, Excel o PDF.
+### Description
+Team payroll report split into 3 tabs according to the barber's payment model: Commission (commission on sales), Rent (chair/rental), Salary (fixed salary). Each tab lists the barbers with their totals per period (weekly / biweekly / monthly / custom) and allows downloading as CSV, Excel, or PDF.
 
-### Flujos
-1. Al montar `PayrollTabs`, se construyen 3 tabs con `PayrollCommissionScreen`, `PayrollRentScreen`, `PayrollSalaryScreen`.
-2. Cada screen ejecuta:
-   - `sendRequest` → `GET payroll?type={COMMISSION|RENT|SALARY}` (sin fechas, backend devuelve el período por defecto).
-   - Setea `periodRange` (`WEEKLY | BIWEEKLY | MONTHLY | CUSTOM`) y `startDayOfPeriod` desde la respuesta.
-   - `getRangeDate` calcula el rango de fechas basado en el `periodRange` y `startDayOfPeriod`.
-3. El usuario puede filtrar por location y por rango de fechas custom.
-4. Al cambiar filtros → `sendRequestWithFilters` con `startDate`/`endDate` explícitos.
-5. Descarga → `downloadReport(mode)` → `GET payroll/export?mode=...` con headers manuales (Authorization, Profile, Company, Location, Timezone).
+### Flows
+1. On mounting `PayrollTabs`, 3 tabs are built with `PayrollCommissionScreen`, `PayrollRentScreen`, `PayrollSalaryScreen`.
+2. Each screen runs:
+   - `sendRequest` → `GET payroll?type={COMMISSION|RENT|SALARY}` (no dates; the backend returns the default period).
+   - Sets `periodRange` (`WEEKLY | BIWEEKLY | MONTHLY | CUSTOM`) and `startDayOfPeriod` from the response.
+   - `getRangeDate` computes the date range based on `periodRange` and `startDayOfPeriod`.
+3. The user can filter by location and by a custom date range.
+4. When filters change → `sendRequestWithFilters` with explicit `startDate`/`endDate`.
+5. Download → `downloadReport(mode)` → `GET payroll/export?mode=...` with manual headers (Authorization, Profile, Company, Location, Timezone).
 
-**Flujos alternativos / edge cases**
-- Ver `TODO.md` en la carpeta: la pantalla necesita ajustes de API para las opciones de descarga (ticket BAR-908, 2025-08-04, Vicente Bolivar).
-- `PayrollSalaryScreen` — verifica con `null && undefined` en un condicional (línea 76-79) que probablemente no es lo que se buscaba.
-- El header `HeaderScreen` de `PayrollTabs` recibe `actions={exportActions}` — se setea desde cada sub-screen vía `setExportActions` para que la barra superior tenga los botones de descarga contextualizados al tab activo.
+**Alternative flows / edge cases**
+- See `TODO.md` in the folder: the screen needs API adjustments for the download options (ticket BAR-908, 2025-08-04, Vicente Bolivar).
+- `PayrollSalaryScreen` — checks with `null && undefined` in a conditional (lines 76-79), which is probably not what was intended.
+- The `HeaderScreen` of `PayrollTabs` receives `actions={exportActions}` — set from each sub-screen via `setExportActions` so that the top bar has the download buttons contextualized to the active tab.
 
-### Roles con acceso
-- No hay checks explícitos de perfil en los componentes. Depende del acceso al item en el sidebar (backend controla via permissions).
+### Roles with access
+- There are no explicit profile checks in the components. It depends on access to the sidebar item (the backend controls it via permissions).
 
-### Sub-funcionalidades / acciones
-- Cambiar de tab (Commission / Rent / Salary).
-- Filtrar por location.
-- Cambiar rango de fechas.
-- Descargar CSV / Excel / PDF.
-- Seleccionar rows para (posiblemente) descargar sólo esos — hay `selectedRows` state pero no se ve el consumo en el código truncado.
+### Sub-features / actions
+- Switch tab (Commission / Rent / Salary).
+- Filter by location.
+- Change the date range.
+- Download CSV / Excel / PDF.
+- Select rows to (possibly) download only those — there is a `selectedRows` state but its use is not visible in the truncated code.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Payroll/PayrollTabs.jsx` (48 líneas) — orquestador. Setea `actions` con los 3 tabs.
-- `src/components/pages/Payroll/PayrollCommissionScreen.jsx` (515 líneas).
-- `src/components/pages/Payroll/PayrollRentScreen.jsx` (510 líneas).
-- `src/components/pages/Payroll/PayrollSalaryScreen.jsx` (490 líneas).
-- `src/components/pages/Payroll/DateRangePicker.jsx` (55 líneas) — date range picker específico.
-- `src/components/Migrar/componentes/Inputs/InputRangeDate/InputRangeDate.jsx` — input compartido.
-- `src/components/Migrar/componentes/Inputs/InputSelect/InputSelectNoValidated.jsx` — select de location.
+### Components
+- `src/components/pages/Payroll/PayrollTabs.jsx` (48 lines) — orchestrator. Sets `actions` with the 3 tabs.
+- `src/components/pages/Payroll/PayrollCommissionScreen.jsx` (515 lines).
+- `src/components/pages/Payroll/PayrollRentScreen.jsx` (510 lines).
+- `src/components/pages/Payroll/PayrollSalaryScreen.jsx` (490 lines).
+- `src/components/pages/Payroll/DateRangePicker.jsx` (55 lines) — specific date range picker.
+- `src/components/Migrar/componentes/Inputs/InputRangeDate/InputRangeDate.jsx` — shared input.
+- `src/components/Migrar/componentes/Inputs/InputSelect/InputSelectNoValidated.jsx` — location select.
 
-### Columnas de la tabla (Commission)
+### Table columns (Commission)
 - Member (`fullname` + `user_photo`).
 - Services (`services_sold`).
 - Services Sales, Products Sales.
 - Services Commissions, Products Commissions.
-- Total Commission (calculado en frontend: `service_commission + product_commission`).
+- Total Commission (computed in the frontend: `service_commission + product_commission`).
 - Taxes, Tips, Net Pay (`payment`).
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `timezone`, `locations`, `profile`.
-- Estado local: `data`, `filteredData`, `startDate`, `endDate`, `changedDates`, `locations`, `selectLocationId`, `resetPaginationToggle`, `initCharge`, `periodRange`, `startDayOfPeriod`, `rangeDates`, `selectedRows`, `resetInputDates`, `dayOfPeriod`, `customDates`.
+- Local state: `data`, `filteredData`, `startDate`, `endDate`, `changedDates`, `locations`, `selectLocationId`, `resetPaginationToggle`, `initCharge`, `periodRange`, `startDayOfPeriod`, `rangeDates`, `selectedRows`, `resetInputDates`, `dayOfPeriod`, `customDates`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `payroll?locationId=&startDate=null&endDate=null&type=COMMISSION|RENT|SALARY` | On mount por tab | Devuelve `data[]`, `range`, `startDate`, y en cada row `days_for_range`. |
-| GET | `payroll?locationId=&startDate=&endDate=&type=...` | Al cambiar filtros | Fetch con fechas. |
-| GET | `${env.urlBackend}/payroll/export?mode=csv|excel|pdf&locationId=&startDate=&endDate=` | Descarga | Usa `fetch` nativo (no `useFecth`) con headers Auth, Profile, Company, Location, Timezone leídos de `localStorage`. |
+| GET | `payroll?locationId=&startDate=null&endDate=null&type=COMMISSION|RENT|SALARY` | On mount per tab | Returns `data[]`, `range`, `startDate`, and `days_for_range` on each row. |
+| GET | `payroll?locationId=&startDate=&endDate=&type=...` | On filter change | Fetch with dates. |
+| GET | `${env.urlBackend}/payroll/export?mode=csv|excel|pdf&locationId=&startDate=&endDate=` | Download | Uses native `fetch` (not `useFecth`) with Auth, Profile, Company, Location, Timezone headers read from `localStorage`. |
 
-### Dependencias externas
+### External dependencies
 - `moment-timezone`.
 - `react-data-table-component`.
 - `react-i18next`.
-- `env-local` (para `env.urlBackend`).
+- `env-local` (for `env.urlBackend`).
 
-### Notas de implementación
-- Los 3 sub-screens son casi idénticos: mismo layout, mismo estado, misma lógica de fechas — sólo cambia el `type` y las columnas. Deuda técnica clara: extraer un hook `usePayroll(type)` y un componente base.
-- Autenticación en descarga: los headers se leen manualmente de `localStorage` en vez de usar el interceptor del `useFecth` hook — cualquier cambio en el mecanismo de auth requiere tocar 3 lugares.
-- `TODO.md` (Vicente Bolivar, 2025-08-04, BAR-908): validar 100% funcionalidad de descargas PDF/CSV/Excel una vez arregle backend.
-- Enlaces cruzados: [[Team Commission]], [[Transactions]].
+### Implementation notes
+- The 3 sub-screens are nearly identical: same layout, same state, same date logic — only the `type` and the columns differ. Clear technical debt: extract a `usePayroll(type)` hook and a base component.
+- Download authentication: the headers are read manually from `localStorage` instead of using the interceptor of the `useFecth` hook — any change to the auth mechanism requires touching 3 places.
+- `TODO.md` (Vicente Bolivar, 2025-08-04, BAR-908): validate 100% of the PDF/CSV/Excel download functionality once the backend is fixed.
+- Cross-links: [[Team Commission]], [[Transactions]].

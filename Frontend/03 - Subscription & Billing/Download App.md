@@ -1,57 +1,63 @@
+---
+title: Download App
+tags: [barberlytics, frontend, subscription-billing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Download App
 
-## Ruta
+## Route
 
 `/download-app`
 
-## Funcional
+## Functional
 
-### Descripción
-Última pantalla del onboarding de compra. Invita al usuario a descargar la app móvil (App Store / Play Store) o iniciar sesión desde la web. Es puramente informativa.
+### Description
+Last screen of the purchase onboarding. It invites the user to download the mobile app (App Store / Play Store) or sign in from the web. It is purely informational.
 
-### Flujos
-1. Se llega desde [[Buy Subscription]] (flujo free) o desde [[Payment Approved]].
-2. Se muestra el `Steps` con los pasos 1 y 2 completados y el step 3 (Download App) activo.
-3. Botón "Login" → `/` (home autenticado).
-4. Enlaces a App Store y Play Store abren la ficha (URLs placeholder actuales — ver notas).
-5. Link inferior a `https://www.barbelytics.com`.
+### Flows
+1. The user arrives from [[Buy Subscription]] (free flow) or from [[Payment Approved]].
+2. The `Steps` component is shown with steps 1 and 2 completed and step 3 (Download App) active.
+3. "Login" button → `/` (authenticated home).
+4. App Store and Play Store links open the listing (currently placeholder URLs — see notes).
+5. Bottom link to `https://www.barbelytics.com`.
 
-**Flujos alternativos / edge cases**
-- Cambio de idioma ES/EN.
-- No hay guard — cualquiera puede aterrizar por URL directa.
+**Alternative flows / edge cases**
+- ES/EN language switch.
+- There is no guard — anyone can land here via a direct URL.
 
-### Roles con acceso
-- Público (finaliza onboarding de compra) — sí
+### Roles with access
+- Public (finishes the purchase onboarding) — yes
 
-### Sub-funcionalidades / acciones
-- Descargar app en tiendas.
-- Ir al login web.
-- Cambio de idioma.
+### Sub-features / actions
+- Download the app from the stores.
+- Go to the web login.
+- Language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| —     | —    | —      | Pantalla informativa; no hace requests. |
+| —     | —    | —      | Informational screen; makes no requests. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Subscriptions/DownloadAppScreen.jsx` — pantalla completa.
-- `src/components/Migrar/componentes/steps/Steps` — indicador de pasos.
+### Components
+- `src/components/pages/Subscriptions/DownloadAppScreen.jsx` — complete screen.
+- `src/components/Migrar/componentes/steps/Steps` — step indicator.
 - `ButtonPrimary`.
 - Assets: `src/assets/img/EN - appStore.jpg`, `src/assets/img/EN - playStore.jpg`.
 
-### Estado y contextos
-- `useState`: `loader` (nunca cambia), `language`, `stepPosition`.
+### State & contexts
+- `useState`: `loader` (never changes), `language`, `stepPosition`.
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, MUI.
 
-### Notas de implementación
-- **Deuda técnica / TODO**: URLs de las tiendas son placeholders (`apps.apple.com/app/idXXXXXXXXX` y `play.google.com/.../com.tuapp`). **[verificar]** URLs oficiales antes de release.
-- **Bug de texto**: el link inferior apunta a `https://www.barbelytics.com` (falta la `r` — dominio equivocado).
-- Las imágenes son únicas para inglés (`EN - appStore.jpg` / `EN - playStore.jpg`); no hay variante ES.
-- Enlaces cruzados: [[Payment Approved]], [[Buy Subscription]], [[Login]].
+### Implementation notes
+- **Technical debt / TODO**: the store URLs are placeholders (`apps.apple.com/app/idXXXXXXXXX` and `play.google.com/.../com.tuapp`). **[verify]** the official URLs before release.
+- **Text bug**: the bottom link points to `https://www.barbelytics.com` (missing the `r` — wrong domain).
+- The images are English-only (`EN - appStore.jpg` / `EN - playStore.jpg`); there is no ES variant.
+- Cross-links: [[Payment Approved]], [[Buy Subscription]], [[Login]].

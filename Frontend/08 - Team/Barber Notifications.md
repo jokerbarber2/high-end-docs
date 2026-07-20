@@ -1,59 +1,65 @@
+---
+title: Barber Notifications
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barber Notifications
 
-## Rutas
+## Route
 
-- `/notificaciones/barbers/:id` — edición de preferencias.
-- `/notificaciones/barbers/create` — creación (mismo componente `NotificacionesBarbers`).
-- `/notificaciones/barbers/view/:id` — vista de solo lectura.
+- `/notificaciones/barbers/:id` — edit preferences.
+- `/notificaciones/barbers/create` — create (same `NotificacionesBarbers` component).
+- `/notificaciones/barbers/view/:id` — read-only view.
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración de preferencias de notificaciones del barbero (por Email, SMS y Push): reprogramaciones, cancelaciones, recordatorio para el barbero (con offset en horas), primer recordatorio al cliente, segundo recordatorio, arrival, missed appointment, stock (inventario) y walkin.
+### Description
+Configuration of the barber's notification preferences (by Email, SMS, and Push): reschedules, cancellations, barber reminder (with an offset in hours), first customer reminder, second reminder, arrival, missed appointment, stock (inventory), and walkin.
 
-### Flujos
-1. On mount se llama `GET /team/usersnotifications/:id`.
-2. `handleDependencies` filtra el response contra el `formData` (que declara las claves esperadas: `usernotification_*`) y se rellena.
-3. Usuario toggle-a checkboxes por canal y ajusta offsets.
-4. Submit: `PUT /team/usersnotifications/:id` (update) o `POST` para create (según flag).
-5. Éxito → recarga con `window.location.href = '/notificaciones/barbers/:id'`.
+### Flows
+1. On mount, `GET /team/usersnotifications/:id` is called.
+2. `handleDependencies` filters the response against `formData` (which declares the expected keys: `usernotification_*`) and populates it.
+3. The user toggles checkboxes per channel and adjusts offsets.
+4. Submit: `PUT /team/usersnotifications/:id` (update) or `POST` for create (based on a flag).
+5. On success → reloads with `window.location.href = '/notificaciones/barbers/:id'`.
 
-**Flujos alternativos / edge cases**
-- La pantalla de vista (`NotificacionesBarberView`) muestra los checkboxes deshabilitados y datos de auditoría (createdBy, createdAt, modifiedBy, modifiedAt).
-- Push notifications aparecen como flags (`_push`) — pendiente su conexión completa.
+**Alternative flows / edge cases**
+- The view screen (`NotificacionesBarberView`) shows the checkboxes disabled and audit data (createdBy, createdAt, modifiedBy, modifiedAt).
+- Push notifications appear as flags (`_push`) — their full wiring is still pending.
 
-### Roles con acceso
-- Depende de permisos configurados por endpoint; se lanza desde la vista de barbero.
+### Roles with access
+- Depends on the permissions configured per endpoint; launched from the barber view.
 
-### Sub-funcionalidades / acciones
-- Toggle por canal (email/sms/push) por tipo de evento.
-- Configurar offsets en horas.
+### Sub-features / actions
+- Toggle per channel (email/sms/push) per event type.
+- Configure offsets in hours.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/pages/Barbers (users)/NotificacionesBarbers.jsx` — form.
-- `src/components/pages/Barbers (users)/NotificacionesBarberView.jsx` — vista.
-- `src/components/pages/Barbers (users)/NavbarBarbers.jsx`, `NavbarEditBarbers.jsx` — nav secundaria.
+- `src/components/pages/Barbers (users)/NotificacionesBarberView.jsx` — view.
+- `src/components/pages/Barbers (users)/NavbarBarbers.jsx`, `NavbarEditBarbers.jsx` — secondary nav.
 - `@mui/material` `Checkbox`, `TextField`.
 
-### Estado y contextos
-- `useState`: `data`, `title`, `formData` (~30 flags booleanos + offsets).
+### State & contexts
+- `useState`: `data`, `title`, `formData` (~30 boolean flags + offsets).
 - `useFetch`, `HandlerApp`.
 - `useParams` — `id`, `user_id`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `/team/usersnotifications/:id` | On mount | Preferencias actuales del barbero. |
-| PUT | `/team/usersnotifications/:id` | Submit update | Actualiza formData. |
+| GET | `/team/usersnotifications/:id` | On mount | Current barber preferences. |
+| PUT | `/team/usersnotifications/:id` | Submit update | Updates formData. |
 
-### Dependencias externas
+### External dependencies
 - `@mui/material`.
 
-### Notas de implementación
-- Usa `window.location.href` para recargar en vez de `useNavigate` — deuda técnica.
-- Muy similar en estructura a [[Customer Notifications]] pero con más flags (incluye push, stock y walkin).
-- Enlaces cruzados: [[Barber View]], [[Barber Users (permissions & services)]], [[Customer Notifications]].
+### Implementation notes
+- Uses `window.location.href` to reload instead of `useNavigate` — technical debt.
+- Very similar in structure to [[Customer Notifications]] but with more flags (includes push, stock, and walkin).
+- Cross-links: [[Barber View]], [[Barber Users (permissions & services)]], [[Customer Notifications]].

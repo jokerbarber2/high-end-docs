@@ -1,62 +1,68 @@
+---
+title: Checkout Appointment
+tags: [barberlytics, frontend, calendar-appointments, feature]
+updated: 2026-07-20
+type: feature
+---
 # Checkout Appointment
 
-## Ruta
+## Route
 
-`/checkout-appointment` — pantalla de cobro de una cita (bill).
+`/checkout-appointment` — payment screen for an appointment (bill).
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de POS. Se navega hasta acá desde el [[Calendar]] (menú "checkout" del header o desde el detalle de una cita), desde un quick sale o desde un walk-in. Muestra los items del bill (servicios, productos, walk-ins combinados), permite editar cantidades y precios, agregar más servicios/productos, dividir el bill, combinar bills, y cobrar por CASH / STRIPE (payment link) / MIXED / GIFT_CARD.
+### Description
+POS screen. It is reached from the [[Calendar]] (the header's "checkout" menu or from an appointment detail), from a quick sale, or from a walk-in. It shows the bill items (services, products, combined walk-ins), allows editing quantities and prices, adding more services/products, splitting the bill, combining bills, and collecting payment via CASH / STRIPE (payment link) / MIXED / GIFT_CARD.
 
-### Flujos
-1. Se llega con `location.state.data` (array de bills) o `location.state.quickSale` (id).
-2. `id` se setea al `bill_id`.
-3. `getPaymentMethods` → `GET /settings/pos-payment-methods` — filtra `CARD` y elimina `MIXED` si no hay `GIFT_CARD`/`STRIPE`.
-4. `sendRequest` → `GET bills/:id` — trae el detalle completo del bill (`bills_details`, `bill_subtotal`, `bill_total`, etc.).
-5. El usuario ve el resumen a la derecha, los métodos de pago a la izquierda.
-6. Puede modificar cantidades (`increaseAndDecreaseQuantity`), precios (`updatePriceInBackend` → `PUT pos/update/pricing/:id`), eliminar items (`deleteMethod`), agregar productos/servicios/walk-ins, combinar bills (`BodyAppointmentCombine`) o dividir (`BodySplitPayment`).
-7. Al seleccionar método de pago (`updateBill(type)`):
+### Flows
+1. Arrives with `location.state.data` (array of bills) or `location.state.quickSale` (id).
+2. `id` is set to the `bill_id`.
+3. `getPaymentMethods` → `GET /settings/pos-payment-methods` — filters out `CARD` and removes `MIXED` if there is no `GIFT_CARD`/`STRIPE`.
+4. `sendRequest` → `GET bills/:id` — fetches the full bill detail (`bills_details`, `bill_subtotal`, `bill_total`, etc.).
+5. The user sees the summary on the right, the payment methods on the left.
+6. Can modify quantities (`increaseAndDecreaseQuantity`), prices (`updatePriceInBackend` → `PUT pos/update/pricing/:id`), delete items (`deleteMethod`), add products/services/walk-ins, combine bills (`BodyAppointmentCombine`), or split (`BodySplitPayment`).
+7. On selecting a payment method (`updateBill(type)`):
    - CASH → `CashPaymentModal`.
-   - STRIPE → `handlePaymentLink` → `POST bills/payment/link/:id` → muestra link para compartir.
+   - STRIPE → `handlePaymentLink` → `POST bills/payment/link/:id` → shows a link to share.
    - MIXED → `BodyPaymentMixedModal` (multiple methods combined).
-   - Otro → `BodyCheckoutTipsModal` para agregar tips y confirmar.
-8. Al confirmar pago → `BodyPaymentConfirmedModal` o `BodyPaymentPendingModal` según respuesta.
-9. Redirección a `SendReceiptModal` para enviar recibo por email/SMS.
+   - Other → `BodyCheckoutTipsModal` to add tips and confirm.
+8. On confirming payment → `BodyPaymentConfirmedModal` or `BodyPaymentPendingModal` depending on the response.
+9. Redirect to `SendReceiptModal` to send the receipt via email/SMS.
 
-**Flujos alternativos / edge cases**
-- Si `bill_status === 'PAID'`, muchos handlers cambian: no permite editar items, sólo permite ver o enviar recibo.
-- Si no hay booking asociado (`bills_details.some(item => item.booking_id !== null)` es false), la lógica de payment link calcula el fee de credit card en frontend a partir de `settingfeecreditcard_type`/`rate`.
-- `deleteMethod('bills/:id')` — elimina el bill completo si borra el único item.
+**Alternative flows / edge cases**
+- If `bill_status === 'PAID'`, many handlers change: editing items is not allowed, only viewing or sending the receipt.
+- If there is no associated booking (`bills_details.some(item => item.booking_id !== null)` is false), the payment link logic computes the credit card fee on the frontend from `settingfeecreditcard_type`/`rate`.
+- `deleteMethod('bills/:id')` — deletes the whole bill if it removes the only item.
 
-### Roles con acceso
-- Cualquier perfil con permission `pos.view` (heredado del menú). Botones internos limitados por:
-  - `pos.create` — agregar productos.
-  - `pos.update` — editar cantidad, combinar, split.
-  - `pos.delete` — eliminar items.
-  - `pos.price` — editar precio.
-  - `booking.create` — agregar servicios o walkins.
-  - `booking.update` — combinar bookings.
+### Roles with access
+- Any profile with the `pos.view` permission (inherited from the menu). Internal buttons limited by:
+  - `pos.create` — add products.
+  - `pos.update` — edit quantity, combine, split.
+  - `pos.delete` — delete items.
+  - `pos.price` — edit price.
+  - `booking.create` — add services or walkins.
+  - `booking.update` — combine bookings.
 
-### Sub-funcionalidades / acciones
-- Agregar productos (`BodyCheckoutQuickSaleModal`).
-- Agregar servicios (`ModalCreateAppointment` en modo `addService`).
-- Combinar appointments (`BodyAppointmentCombine`).
-- Agregar walk-in (`BodyAddWalkingModal`).
-- Split del bill (`BodySplitPayment`).
-- Editar item (`BodyCheckoutEditAppointmentModal`).
-- Editar precio inline (formato es-CO con puntos como miles y coma como decimal).
-- Cambiar cantidad (recalcula subtotal/taxes en frontend).
-- Cobrar con múltiples métodos.
-- Enviar recibo.
+### Sub-features / actions
+- Add products (`BodyCheckoutQuickSaleModal`).
+- Add services (`ModalCreateAppointment` in `addService` mode).
+- Combine appointments (`BodyAppointmentCombine`).
+- Add walk-in (`BodyAddWalkingModal`).
+- Split the bill (`BodySplitPayment`).
+- Edit item (`BodyCheckoutEditAppointmentModal`).
+- Edit price inline (es-CO format with dots as thousands and comma as decimal).
+- Change quantity (recomputes subtotal/taxes on the frontend).
+- Collect payment with multiple methods.
+- Send receipt.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Pos/CheckoutAppointment/CheckoutAppointment.jsx` (1220 líneas).
-- Modales asociados (dentro de `src/components/Migrar/screens/Pos/`):
+### Components
+- `src/components/Migrar/screens/Pos/CheckoutAppointment/CheckoutAppointment.jsx` (1220 lines).
+- Associated modals (inside `src/components/Migrar/screens/Pos/`):
   - `CashPaymentModal/`
   - `CheckoutTips/BodyCheckoutTipsModal`
   - `BodyPaymentConfirmed/BodyPaymentConfirmedModal`
@@ -69,32 +75,32 @@ Pantalla de POS. Se navega hasta acá desde el [[Calendar]] (menú "checkout" de
 - `src/components/atoms/RightModal/BodyPaymentLinkModal.jsx`.
 - `src/components/atoms/RightModal/CheckoutAppointment/BodyCheckoutQuickSaleModal.jsx`.
 - `src/components/atoms/RightModal/CheckoutAppointment/BodyCheckoutEditAppointmentModal.jsx`.
-- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalCreateAppointment.jsx` — modal de agregar servicio.
+- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalCreateAppointment.jsx` — add-service modal.
 - Cards: `CardWithIncrease`, `CardDetailsWithIcon`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `permissions`, `locationId`, `timezone`, `formatHour`.
-- Estado local (~30 useState): `data`, `id`, `customerId`, `tips`, `tipsType`, `paymentMethods`, `paymentResponse`, `paymentMethod`, `billDetailPaid` (objeto con `tipOption`, `tipValue`, `tipTotal`, `totalPaid`, `feeOption`, `feeValue`, `feeTotal`, `billTotal`, `billTotalCalculate`, `cashTotal`, `paymentMethod`), y una decena de flags de modales.
+- Local state (~30 useState): `data`, `id`, `customerId`, `tips`, `tipsType`, `paymentMethods`, `paymentResponse`, `paymentMethod`, `billDetailPaid` (object with `tipOption`, `tipValue`, `tipTotal`, `totalPaid`, `feeOption`, `feeValue`, `feeTotal`, `billTotal`, `billTotalCalculate`, `cashTotal`, `paymentMethod`), and a dozen modal flags.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `bills/:id` | On mount + tras cada mutación | Detalle del bill. |
-| GET | `/settings/pos-payment-methods` | On mount | Métodos disponibles. |
-| POST | `bills/payment/link/:id` | Al pagar con STRIPE | Genera link Stripe. |
-| DELETE | `bills/:billdetail_id` | Al borrar un item | Ojo: usa `endpoint + '/' + billDetailId` con `endpoint = 'bills'`. |
-| DELETE | `bills/:id` | Al eliminar bill completo (`deleteMethod`). |
-| PUT | `pos/:id` | Al iniciar cobro (`updateBill`) | Sync de cantidades. |
-| PUT | `pos/update/pricing/:id` | Al editar precio inline | Actualiza `billdetail_id`. |
+| GET | `bills/:id` | On mount + after each mutation | Bill detail. |
+| GET | `/settings/pos-payment-methods` | On mount | Available methods. |
+| POST | `bills/payment/link/:id` | On paying with STRIPE | Generates a Stripe link. |
+| DELETE | `bills/:billdetail_id` | On deleting an item | Note: uses `endpoint + '/' + billDetailId` with `endpoint = 'bills'`. |
+| DELETE | `bills/:id` | On deleting the whole bill (`deleteMethod`). |
+| PUT | `pos/:id` | On starting payment (`updateBill`) | Syncs quantities. |
+| PUT | `pos/update/pricing/:id` | On editing price inline | Updates `billdetail_id`. |
 
-### Dependencias externas
+### External dependencies
 - `moment-timezone`.
 - `react-i18next`, `react-router-dom`.
-- Stripe (indirecto vía backend con `payment/link`).
+- Stripe (indirectly via backend with `payment/link`).
 
-### Notas de implementación
-- Componente muy grande (1220 líneas) — deuda técnica para dividirlo.
-- El id del bill viene por `location.state`; si el usuario refresca la página, se pierde y el componente rompe porque `id` queda undefined.
-- Cálculo de fee de credit card se hace en frontend en `handlePaymentLink` — duplica lógica que debería estar en backend.
-- Formato de precio hardcodeado a `es-CO` (`Intl.NumberFormat('es-CO', ...)`) — no respeta el locale del usuario.
-- Enlaces cruzados: [[Calendar]], [[Search Appointment]], [[Transactions]], [[Sales Tips]].
+### Implementation notes
+- Very large component (1220 lines) — technical debt to split it up.
+- The bill id comes via `location.state`; if the user refreshes the page, it is lost and the component breaks because `id` becomes undefined.
+- The credit card fee calculation is done on the frontend in `handlePaymentLink` — duplicates logic that should live in the backend.
+- Price format hardcoded to `es-CO` (`Intl.NumberFormat('es-CO', ...)`) — does not respect the user's locale.
+- Cross-links: [[Calendar]], [[Search Appointment]], [[Transactions]], [[Sales Tips]].

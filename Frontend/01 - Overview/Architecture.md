@@ -1,18 +1,24 @@
-# Arquitectura
+---
+title: Architecture
+tags: [barberlytics, frontend, overview, overview]
+updated: 2026-07-20
+type: overview
+---
+# Architecture
 
-> Cómo se ensambla la aplicación web de Barberlytics: entry point, providers, router, tema, loader global y toasts.
+> How the Barberlytics web application is assembled: entry point, providers, router, theme, global loader and toasts.
 
-## Ruta
+## Route
 
-`interno` — no navegable.
+`internal` — not navigable.
 
-## Descripción
+## Description
 
-Aplicación **React 18** creada con **Create React App**. El bootstrap ocurre en `src/index.js`, que monta un `<RouterProvider>` de `react-router-dom` v6. El router (`src/router/Router.jsx`) define varios "shells" de layout: `Container` (layout mínimo con solo `<Outlet/>` para páginas públicas y de autenticación) y `App` (layout completo con aside, header, footer, loader y modales de onboarding para el área privada).
+A **React 18** application built with **Create React App**. Bootstrapping happens in `src/index.js`, which mounts a `<RouterProvider>` from `react-router-dom` v6. The router (`src/router/Router.jsx`) defines several layout "shells": `Container` (a minimal layout with just `<Outlet/>` for public and authentication pages) and `App` (a full layout with aside, header, footer, loader and onboarding modals for the private area).
 
-La aplicación privada envuelve toda la UI con una jerarquía de providers de contexto y utilidades: `I18nextProvider` → `ToastContainer` → `AppContextProvider` → `CalendarContextProvider` → `LoaderContextProvider` → `LocalizationProvider` (MUI x-date-pickers con `AdapterMoment`) → `<Init/>` (shell UI).
+The private application wraps the entire UI in a hierarchy of context providers and utilities: `I18nextProvider` → `ToastContainer` → `AppContextProvider` → `CalendarContextProvider` → `LoaderContextProvider` → `LocalizationProvider` (MUI x-date-pickers with `AdapterMoment`) → `<Init/>` (UI shell).
 
-## Diagrama textual
+## Text diagram
 
 ```
 index.js
@@ -30,29 +36,29 @@ index.js
    └─ /                       → App
          ├─ I18nextProvider
          ├─ ToastContainer (react-toastify, top-center, autoClose 5s)
-         ├─ AppContextProvider          (estado global del usuario/empresa)
-         │  └─ CalendarContextProvider  (estado del calendario)
-         │     └─ LoaderContextProvider (loader global)
-         │        └─ LocalizationProvider (AdapterMoment de MUI x-date-pickers)
+         ├─ AppContextProvider          (global user/company state)
+         │  └─ CalendarContextProvider  (calendar state)
+         │     └─ LoaderContextProvider (global loader)
+         │        └─ LocalizationProvider (MUI x-date-pickers AdapterMoment)
          │           └─ Init (shell)
-         │              ├─ Aside                 (menú lateral)
-         │              ├─ MainHeader            (header + notificaciones Firebase Messaging)
-         │              ├─ Loader                (spinner global, CircularProgress de MUI)
-         │              ├─ Outlet                (contenido enrutado)
+         │              ├─ Aside                 (side menu)
+         │              ├─ MainHeader            (header + Firebase Messaging notifications)
+         │              ├─ Loader                (global spinner, MUI CircularProgress)
+         │              ├─ Outlet                (routed content)
          │              ├─ Footer
-         │              ├─ OnboardingWidget      (widget flotante)
+         │              ├─ OnboardingWidget      (floating widget)
          │              └─ OnboardingWelcomeModal
 ```
 
 ## Entry point
 
-`src/index.js` importa CSS globales y monta:
+`src/index.js` imports the global CSS and mounts:
 
 ```js
 root.render(<RouterProvider router={router} />);
 ```
 
-CSS globales importados desde `index.js`:
+Global CSS imported from `index.js`:
 
 - `assets/css/Template.css`
 - `assets/css/TemplateDark.css`
@@ -60,63 +66,63 @@ CSS globales importados desde `index.js`:
 - `components/Migrar/assets/reset-styles.css`
 - `components/Migrar/assets/barber-styles.css`
 
-## Layout raíz privado (`components/App.jsx`)
+## Private root layout (`components/App.jsx`)
 
-Cuerpo del componente `App`:
+Body of the `App` component:
 
-- Configura `moment.locale()` con el idioma detectado (localStorage `language` o `navigator.language`) y personaliza `monthsShort` para ES/EN.
-- Inicializa `i18next` inline (sin `initReactI18next`), cargando `translate/es/global.json` y `translate/en/global.json` bajo namespace `global`.
-- Inicializa Firebase con `firebaseConfig` en un `useEffect` (idempotente).
-- Renderiza el árbol de providers descrito arriba.
-- Custom `CloseButton` para toasts basado en un icono FontAwesome.
+- Configures `moment.locale()` with the detected language (localStorage `language` or `navigator.language`) and customizes `monthsShort` for ES/EN.
+- Initializes `i18next` inline (without `initReactI18next`), loading `translate/es/global.json` and `translate/en/global.json` under the `global` namespace.
+- Initializes Firebase with `firebaseConfig` in a `useEffect` (idempotent).
+- Renders the provider tree described above.
+- Custom `CloseButton` for toasts based on a FontAwesome icon.
 
-## Layout raíz público (`components/theme/Barberlytics/pages/Container.jsx`)
+## Public root layout (`components/theme/Barberlytics/pages/Container.jsx`)
 
-Layout minimalista para rutas de autenticación, términos y compra de suscripción. Solo aplica:
+A minimalist layout for authentication, terms and subscription purchase routes. It only applies:
 
-- `I18nextProvider` con la misma inicialización inline de `i18next`.
-- Manejo de dark-mode (localStorage `theme` o `prefers-color-scheme`).
-- `<Outlet/>` de react-router-dom.
+- `I18nextProvider` with the same inline `i18next` initialization.
+- Dark-mode handling (localStorage `theme` or `prefers-color-scheme`).
+- react-router-dom's `<Outlet/>`.
 
-Sin `AppContext`, sin loader global, sin toaster — cada pantalla pública maneja su propio estado.
+No `AppContext`, no global loader, no toaster — each public screen manages its own state.
 
-## Shell privado (`components/theme/Barberlytics/Init.jsx`)
+## Private shell (`components/theme/Barberlytics/Init.jsx`)
 
-Responsabilidades principales:
+Main responsibilities:
 
-1. Lee credenciales de `localStorage` (`user`, `token`, `profile`, `profiles`, `company`, `locations`, `locationId`, `timezone`, etc.) en `returnInitInfo()` y las inyecta en `AppContext`.
-2. Si no hay `token`/`user` redirige a `/authenticate`.
-3. Sincroniza `moment.locale()` con el idioma actual de i18n en cada render.
-4. Solicita el menú con `POST /menu` (usando `useFetch`) y procesa la respuesta a un árbol `menu` + mapa de `permissions` que guarda en `AppContext`.
-5. Muestra `<Aside>` (menú), `<MainHeader>`, el `<Loader>` global cuando `LoaderContext.loader === true`, `<Outlet/>` con el contenido enrutado y `<Footer>`.
-6. Maneja responsive (`mobile` toggle) y dark-mode (`html.className = "dark"` en base a `localStorage.theme` o `prefers-color-scheme`).
-7. Refresca el onboarding (`useOnboarding`) al cambiar `app.token`, `app.company`, `app.locationId` o `location.pathname` — sólo para perfiles 2 (Company) y 3 (Business).
-8. Muestra `OnboardingWidget` y `OnboardingWelcomeModal` según flags de localStorage (`onboarding_closed_<companyId>`, `onboarding_welcomed_<companyId>`).
+1. Reads credentials from `localStorage` (`user`, `token`, `profile`, `profiles`, `company`, `locations`, `locationId`, `timezone`, etc.) in `returnInitInfo()` and injects them into `AppContext`.
+2. If there is no `token`/`user`, redirects to `/authenticate`.
+3. Syncs `moment.locale()` with the current i18n language on every render.
+4. Requests the menu with `POST /menu` (using `useFetch`) and processes the response into a `menu` tree plus a `permissions` map, both stored in `AppContext`.
+5. Renders `<Aside>` (menu), `<MainHeader>`, the global `<Loader>` when `LoaderContext.loader === true`, `<Outlet/>` with the routed content, and `<Footer>`.
+6. Handles responsive behavior (`mobile` toggle) and dark-mode (`html.className = "dark"` based on `localStorage.theme` or `prefers-color-scheme`).
+7. Refreshes onboarding (`useOnboarding`) when `app.token`, `app.company`, `app.locationId` or `location.pathname` change — only for profiles 2 (Company) and 3 (Business).
+8. Shows `OnboardingWidget` and `OnboardingWelcomeModal` based on localStorage flags (`onboarding_closed_<companyId>`, `onboarding_welcomed_<companyId>`).
 
-## Tema de MUI
+## MUI theme
 
-No existe `createTheme` ni `ThemeProvider` en el árbol. La app usa el tema **default** de MUI en modo light; el dark-mode se aplica cambiando la clase del `<html>` (`""` vs `"dark"`) y las variables CSS definidas en `assets/css-generated/variables.css` (ver `Design System.md`).
+There is no `createTheme` or `ThemeProvider` in the tree. The app uses MUI's **default** theme in light mode; dark-mode is applied by changing the `<html>` class (`""` vs `"dark"`) and the CSS variables defined in `assets/css-generated/variables.css` (see `Design System.md`).
 
-`LocalizationProvider dateAdapter={AdapterMoment}` provee el adapter de fechas para `@mui/x-date-pickers`.
+`LocalizationProvider dateAdapter={AdapterMoment}` provides the date adapter for `@mui/x-date-pickers`.
 
-## Toaster global (`ToastContainer`)
+## Global toaster (`ToastContainer`)
 
-Configurado en `App.jsx`:
+Configured in `App.jsx`:
 
 - `position="top-center"`
 - `autoClose={5000}`
 - `style={{ width: "100%" }}`
-- `closeButton` custom con icono FontAwesome (`fa-xmark`).
+- Custom `closeButton` with a FontAwesome icon (`fa-xmark`).
 
-Consumido en `handlerApp.jsx` con `showOk`, `showError`, `handlerResponse`.
+Consumed in `handlerApp.jsx` via `showOk`, `showError`, `handlerResponse`.
 
-## Loader global (`components/theme/Loader.jsx`)
+## Global loader (`components/theme/Loader.jsx`)
 
-Componente simple que envuelve `<CircularProgress/>` de MUI en un `<div className="loader">`. Se muestra desde `Init.jsx` cuando `LoaderContext.loader === true`. Se controla desde cualquier componente vía `HandlerApp().setLoader(bool)`.
+A simple component that wraps MUI's `<CircularProgress/>` in a `<div className="loader">`. It is shown from `Init.jsx` when `LoaderContext.loader === true`. It is controlled from any component via `HandlerApp().setLoader(bool)`.
 
-## Enlaces
+## Links
 
-- Ver `[[Routing]]` para el detalle de rutas.
-- Ver `[[Global State & Contexts]]` para los providers.
-- Ver `[[Design System]]` para variables CSS.
-- Ver `[[Firebase]]` para inicialización de Firebase.
+- See `[[Routing]]` for route details.
+- See `[[Global State & Contexts]]` for the providers.
+- See `[[Design System]]` for CSS variables.
+- See `[[Firebase]]` for Firebase initialization.

@@ -1,64 +1,70 @@
+---
+title: Change Number
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Change Number
 
-## Ruta
+## Route
 
 `/change-number/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla pública a la que aterriza el usuario desde el correo enviado por [[Forgot Number]]. Permite ingresar el nuevo número de teléfono para actualizar la cuenta identificada por el `:id` de la URL, y luego continúa con el flujo OTP.
+### Description
+Public screen the user lands on from the email sent by [[Forgot Number]]. It lets them enter the new phone number to update the account identified by the `:id` in the URL, and then continues with the OTP flow.
 
-### Flujos
-1. Usuario abre el link recibido por correo → `/change-number/:id`.
-2. Ve el título "Change phone" y un `InputPhone`.
-3. Ingresa el nuevo número y presiona "Save".
-4. Se hace `POST /change-number/:id` con `{ fuser }`.
-5. Si `success: true`, guarda `phone` en `localStorage` y navega a `/authenticate/verifyotp` con `state: { sendCode: true }` (para que OTP muestre el banner "código reenviado").
+### Flows
+1. The user opens the link received by email → `/change-number/:id`.
+2. They see the "Change phone" title and an `InputPhone`.
+3. They enter the new number and press "Save".
+4. A `POST /change-number/:id` is made with `{ fuser }`.
+5. If `success: true`, it stores `phone` in `localStorage` and navigates to `/authenticate/verifyotp` with `state: { sendCode: true }` (so OTP shows the "code resent" banner).
 
-**Flujos alternativos / edge cases**
-- Error != 500 → muestra el mensaje traducido.
-- Error 500 → muestra el mensaje raw sin traducir.
-- Botón "Go to login" → `/authenticate`.
-- Botón flotante de ayuda → `/authenticate/contact`.
+**Alternative flows / edge cases**
+- Error != 500 → shows the translated message.
+- Error 500 → shows the raw message untranslated.
+- "Go to login" button → `/authenticate`.
+- Floating help button → `/authenticate/contact`.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí
-- **Admin** (profile 2) — sí
-- **Manager** (profile 3) — sí
-- **Receptionist** (profile 4) — sí
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
-- Público (con link válido) — sí
+### Roles with access
+- **Owner** (profile 1) — yes
+- **Admin** (profile 2) — yes
+- **Manager** (profile 3) — yes
+- **Receptionist** (profile 4) — yes
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
+- Public (with a valid link) — yes
 
-### Sub-funcionalidades / acciones
-- Cambiar número asociado a una cuenta.
-- Cambio de idioma ES/EN.
-- Navegar a login.
+### Sub-features / actions
+- Change the number associated with an account.
+- ES/EN language switch.
+- Navigate to login.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/change-number/:id` | Al enviar | Body: `{ fuser }`. El `:id` viene por URL (probablemente token/hash del correo). |
+| POST  | `{urlBackend}/change-number/:id` | On submit | Body: `{ fuser }`. The `:id` comes from the URL (probably a token/hash from the email). |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/ChangeNumberScreen.jsx` — pantalla completa.
+### Components
+- `src/components/pages/ChangeNumberScreen.jsx` — complete screen.
 - `InputPhone`, `ButtonPrimary`, `ButtonLink`.
 
-### Estado y contextos
-- `useState`: `loginForm` (no se usa, obsoleto), `loader`, `error`, `language`.
-- `useParams` para `:id`.
-- `useForm` para capturar `fuser`.
+### State & contexts
+- `useState`: `loginForm` (unused, obsolete), `loader`, `error`, `language`.
+- `useParams` for `:id`.
+- `useForm` to capture `fuser`.
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-hook-form`, `react-i18next`, MUI.
 
-### Notas de implementación
-- El estado `loginForm` se declara y no se usa.
-- El `error.response.data.message` en el `.catch` puede fallar si no hay `response` (network error). No hay guard.
-- Enlaces cruzados: [[Forgot Number]], [[OTP Verification]], [[Login]].
+### Implementation notes
+- The `loginForm` state is declared and unused.
+- `error.response.data.message` in the `.catch` can fail if there is no `response` (network error). No guard.
+- Cross-links: [[Forgot Number]], [[OTP Verification]], [[Login]].

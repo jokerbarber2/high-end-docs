@@ -1,58 +1,64 @@
+---
+title: Categories Booking Lineup
+tags: [barberlytics, frontend, services, feature]
+updated: 2026-07-20
+type: feature
+---
 # Categories Booking Lineup
 
-## Ruta
+## Route
 
 `/services/categories/booking/lineup`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla que permite reordenar categorías de servicios y sus servicios internos vía drag & drop. Este orden es el que ve el cliente en el flujo de online booking.
+### Description
+Screen that allows reordering service categories and their inner services via drag & drop. This order is what the customer sees in the online booking flow.
 
-### Flujos
-1. Al entrar se carga `GET services/categories`, que devuelve categorías con sus servicios anidados.
-2. Se renderiza un `DragAndDropChildren` con las categorías como items padre y los servicios como hijos.
-3. El usuario arrastra para reordenar categorías y servicios dentro de cada categoría.
-4. Al pulsar Save se envía `PUT services/categories/booking_line_up` con el array actualizado.
-5. Botón X abre un `CentralModal` de confirmación de cancelación.
+### Flows
+1. On entry, `GET services/categories` is loaded, returning categories with their nested services.
+2. A `DragAndDropChildren` is rendered with categories as parent items and services as children.
+3. The user drags to reorder categories and services within each category.
+4. On Save, `PUT services/categories/booking_line_up` is sent with the updated array.
+5. The X button opens a `CentralModal` to confirm cancellation.
 
-**Flujos alternativos / edge cases**
-- Sin datos no renderiza items (silencioso).
-- Servicios movidos entre categorías: la UI acepta la operación (el hijo cambia de padre en el estado local).
+**Alternative flows / edge cases**
+- With no data it renders no items (silent).
+- Services moved between categories: the UI accepts the operation (the child changes parent in the local state).
 
-### Roles con acceso
-- Requiere `update` en `app.permissions["services/categories"]` para acceder desde el header de [[Services List]] (acción "Booking line up").
+### Roles with access
+- Requires `update` in `app.permissions["services/categories"]` to access it from the header of [[Services List]] ("Booking line up" action).
 
-### Sub-funcionalidades / acciones
-- Reordenar categorías (drag).
-- Reordenar servicios dentro de una categoría (drag).
-- Guardar / Cancelar.
+### Sub-features / actions
+- Reorder categories (drag).
+- Reorder services within a category (drag).
+- Save / Cancel.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Services/LineUp/BookingLineUpCategoriesScreen.jsx` — pantalla principal.
-- `src/components/atoms/LineUp/DragAndDropChildren.jsx` — drag & drop jerárquico.
-- `src/components/atoms/CentralModal/CentralModal.jsx` — confirmación de cancel.
+### Components
+- `src/components/Migrar/screens/Services/LineUp/BookingLineUpCategoriesScreen.jsx` — main screen.
+- `src/components/atoms/LineUp/DragAndDropChildren.jsx` — hierarchical drag & drop.
+- `src/components/atoms/CentralModal/CentralModal.jsx` — cancel confirmation.
 - `src/components/atoms/Buttons/ButtonPrimary.jsx` / `ButtonOutline.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `optionsVisible`.
 - Hooks: `useFetch` (`api.get`, `api.put`), `HandlerApp` (loader + toasts).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `services/categories` | On mount | Categorías con servicios anidados. |
-| PUT | `services/categories/booking_line_up` | Al guardar | Envía el array completo. |
+| GET | `services/categories` | On mount | Categories with nested services. |
+| PUT | `services/categories/booking_line_up` | On save | Sends the full array. |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, MUI (`Divider`).
 
-### Notas de implementación
-- El componente tiene un comentario `TODO:AQUI VA UN NAVBAR` — el navbar dentro del stepper aún no está implementado.
-- El endpoint usa snake_case en la ruta (`booking_line_up`).
-- La pantalla comparte concepto con [[Services Lineup]] pero opera a nivel categorías.
-- Enlaces cruzados: [[Services List]], [[Services Categories]], [[Services Lineup]].
+### Implementation notes
+- The component has a `TODO:AQUI VA UN NAVBAR` comment — the navbar inside the stepper is not yet implemented.
+- The endpoint uses snake_case in the path (`booking_line_up`).
+- This screen shares the concept with [[Services Lineup]] but operates at the category level.
+- Cross-links: [[Services List]], [[Services Categories]], [[Services Lineup]].

@@ -1,62 +1,68 @@
+---
+title: Team Permission
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Team Permission
 
-## Ruta
+## Route
 
 `/team-permission`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración de permisos por rol (barbero comisión, barbero renta, recepción, admin de sucursal, owner). Se organiza en tabs y cada tab presenta una matriz de checkboxes por módulo → acción (view/create/update/delete). Cada rol tiene su propia pantalla.
+### Description
+Configuration of permissions per role (commission barber, rent barber, reception, location admin, owner). It is organized into tabs, and each tab presents a matrix of checkboxes by module → action (view/create/update/delete). Each role has its own screen.
 
-### Flujos
-1. Owner o Admin entra a `/team-permission`.
-2. Se renderizan tabs según `app.profile`:
-   - Si `app.profile === 3` (Owner): 5 tabs (Admin, Comisión, Renta, Recepción, Owner).
-   - Si no: 3 tabs (Comisión, Renta, Recepción).
-3. Cada sub-screen carga sus permisos vía `GET` propio (patrón `PermissionScreen*`).
-4. El usuario marca/desmarca checkboxes. `setHasChange(true)` habilita el guardado.
-5. Click en "Save" del footer global → `setSendForm(randomNumber())` que dispara el submit del sub-screen activo.
-6. Cada sub-screen escucha `sendForm` y hace `POST` con su matriz.
+### Flows
+1. Owner or Admin goes to `/team-permission`.
+2. Tabs are rendered based on `app.profile`:
+   - If `app.profile === 3` (Owner): 5 tabs (Admin, Commission, Rent, Reception, Owner).
+   - Otherwise: 3 tabs (Commission, Rent, Reception).
+3. Each sub-screen loads its permissions via its own `GET` (pattern `PermissionScreen*`).
+4. The user checks/unchecks checkboxes. `setHasChange(true)` enables saving.
+5. Click on the global footer's "Save" → `setSendForm(randomNumber())`, which triggers the active sub-screen's submit.
+6. Each sub-screen listens for `sendForm` and does a `POST` with its matrix.
 
-**Flujos alternativos / edge cases**
-- Si no hay cambios, el botón save no dispara nada.
-- El tab activo se pasa por URL param `:screen` (si viene).
+**Alternative flows / edge cases**
+- If there are no changes, the save button triggers nothing.
+- The active tab is passed via the URL param `:screen` (if provided).
 
-### Roles con acceso
-- **Owner** (profile 3 según lógica) — sí, todos los tabs.
-- **Admin** (profile 2) — sí, tabs limitados.
-- **Manager** — según `app.permissions["settings/permissions/company"]?.includes("update")`.
+### Roles with access
+- **Owner** (profile 3 per the logic) — yes, all tabs.
+- **Admin** (profile 2) — yes, limited tabs.
+- **Manager** — per `app.permissions["settings/permissions/company"]?.includes("update")`.
 - **Receptionist / Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Toggle permisos por módulo por rol.
-- Guardar cambios (footer global).
+### Sub-features / actions
+- Toggle permissions per module per role.
+- Save changes (global footer).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Settings/PermissionsForm/PermissionsFormTabs.jsx` — contenedor con tabs.
+### Components
+- `src/components/Migrar/screens/Settings/PermissionsForm/PermissionsFormTabs.jsx` — container with tabs.
 - `PermissionScreenAdmin.jsx`, `PermissionScreenCommission.jsx`, `PermissionScreenRent.jsx`, `PermissionScreenReception.jsx`, `PermissionScreenOwner.jsx`.
-- `PermissionsForm/dict.js` — diccionario de módulos/acciones.
+- `PermissionsForm/dict.js` — module/action dictionary.
 - `TabsNavigationsList`, `HeaderViewScreen`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.profile`.
 - `useParams` — `id`, `screen`.
-- Estado local: `sendForm`, `hasChange`.
+- Local state: `sendForm`, `hasChange`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/permissions/...` | On mount de cada sub-screen | El endpoint exacto varía por rol. |
-| POST  | `settings/permissions/...` | Al guardar | Envía la matriz completa. |
+| GET   | `settings/permissions/...` | On mount of each sub-screen | The exact endpoint varies by role. |
+| POST  | `settings/permissions/...` | On save | Sends the full matrix. |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, `react-router-dom` `useParams`.
 
-### Notas de implementación
-- El patrón de "submit remoto" (`sendForm` como random number, `hasChange` como flag) es propio del proyecto.
-- Enlaces cruzados: [[Settings Root]], módulo `08 - Team`.
+### Implementation notes
+- The "remote submit" pattern (`sendForm` as a random number, `hasChange` as a flag) is specific to the project.
+- Cross-links: [[Settings Root]], `08 - Team` module.

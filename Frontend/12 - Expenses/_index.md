@@ -1,27 +1,33 @@
+---
+title: Expenses
+tags: [barberlytics, frontend, expenses, index]
+updated: 2026-07-20
+type: index
+---
 # Expenses
 
-Índice del módulo de gastos. Barberlytics distingue entre gastos fijos (recurrentes: renta, servicios, etc.) y variables (compras puntuales). Se listan y gestionan por sucursal.
+Index of the expenses module. Barberlytics distinguishes between fixed expenses (recurring: rent, utilities, etc.) and variable ones (one-off purchases). They are listed and managed per location.
 
-## Pantallas
+## Screens
 
-- [[Expenses List]] — Listado principal `/expenses` con tabs Fixed y Variable.
-- [[Expenses Fixed]] — Crear/editar/ver gasto fijo (`/expenses/fixed/*`).
-- [[Expenses Variable]] — Crear/editar/ver gasto variable (`/expenses/variable/*`).
+- [[Expenses List]] — Main listing `/expenses` with Fixed and Variable tabs.
+- [[Expenses Fixed]] — Create/edit/view a fixed expense (`/expenses/fixed/*`).
+- [[Expenses Variable]] — Create/edit/view a variable expense (`/expenses/variable/*`).
 
-## Endpoints principales
+## Main endpoints
 
-| Recurso | Endpoint base |
+| Resource | Base endpoint |
 |---------|---------------|
-| Gastos fijos | `expenses/fixed` |
-| Params gastos fijos | `expenses/fixed/params` (`expensefixed_frequencies`) |
-| Gastos variables | `expenses/variable` |
+| Fixed expenses | `expenses/fixed` |
+| Fixed expenses params | `expenses/fixed/params` (`expensefixed_frequencies`) |
+| Variable expenses | `expenses/variable` |
 
-## Permisos
+## Permissions
 
-Claves en `app.permissions`:
-- `expenses` — CRUD unificado (view/create/update/delete). Nota: los sub-tipos usan la misma key `expenses` en el código actual (los comentarios muestran que anteriormente se pensó en `expenses/fixed` y `expenses/variables` separados).
+Keys in `app.permissions`:
+- `expenses` — unified CRUD (view/create/update/delete). Note: the sub-types use the same `expenses` key in the current code (comments show that separate `expenses/fixed` and `expenses/variables` keys were previously considered).
 
-## Notas
+## Notes
 
-- Cada tab se carga independientemente al cambiar de perfil o sucursal.
-- Los formularios usan `react-hook-form` con validación estándar y comparten `UploadGallery` para adjuntar facturas.
+- Each tab loads independently when the profile or location changes.
+- The forms use `react-hook-form` with standard validation and share `UploadGallery` to attach receipts.

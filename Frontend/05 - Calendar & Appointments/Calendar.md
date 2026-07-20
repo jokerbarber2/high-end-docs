@@ -1,106 +1,112 @@
+---
+title: Calendar
+tags: [barberlytics, frontend, calendar-appointments, feature]
+updated: 2026-07-20
+type: feature
+---
 # Calendar
 
-## Ruta
+## Route
 
-`/calendar` — pantalla principal de gestión de agenda.
+`/calendar` — main schedule-management screen.
 
-## Funcional
+## Functional
 
-### Descripción
-Vista principal del calendario. Muestra los appointments y block-times de la barbería/barbero seleccionado en 3 vistas: `day` (columnas por barbero o individual), `agenda` (lista scrolleable), `month` (grilla mensual con nivel de ocupación por día). Permite crear appointments, walk-ins, quick sales, checkouts, block-times y ver la waitlist desde el header.
+### Description
+Main calendar view. Shows the appointments and block-times of the selected barbershop/barber across 3 views: `day` (columns per barber or individual), `agenda` (scrollable list), `month` (monthly grid with per-day occupancy level). Allows creating appointments, walk-ins, quick sales, checkouts, block-times, and viewing the waitlist from the header.
 
-### Flujos
-1. Al montar, `CalendarScreen` decide qué renderizar según `app.profile`: barberos (5, 6) → vista `barber` (solo su calendario); resto → vista `business` (equipo).
-2. `HeaderCalendar` monta selector de miembro (`MemberSelect`), botones prev/next día, `InputCalendar` (date picker), dropdown de filtros y dropdown de acciones (crear cita, quick sale, walkin, checkout).
-3. `calendar.view` (contexto) controla si se renderiza `CalendarBarber`, `CalendarTeam`, `Agenda` o `Month`.
-4. En vista `day` con `calendar.userId` seteado → `CalendarBarber` (grilla horaria de un barbero).
-5. En vista `day` con `calendar.userId === null` (equipo) → `CalendarTeam` (columnas de todos los barberos).
-6. Real-time con hooks `useCalendarGetUpdateByBarber` / `useCalendarGetUpdateByAllBarbers` para refrescar tras cambios remotos.
-7. Click en un appointment → abre `CalendarViewAppointment` en `RightModal2` con tabs (info, notes, history, payment).
-8. Drag & drop de appointments → `PUT /booking/:id`.
+### Flows
+1. On mount, `CalendarScreen` decides what to render based on `app.profile`: barbers (5, 6) → `barber` view (only their calendar); everyone else → `business` view (team).
+2. `HeaderCalendar` mounts the member selector (`MemberSelect`), prev/next day buttons, `InputCalendar` (date picker), the filters dropdown, and the actions dropdown (create appointment, quick sale, walkin, checkout).
+3. `calendar.view` (context) controls whether `CalendarBarber`, `CalendarTeam`, `Agenda`, or `Month` is rendered.
+4. In `day` view with `calendar.userId` set → `CalendarBarber` (hourly grid for one barber).
+5. In `day` view with `calendar.userId === null` (team) → `CalendarTeam` (columns for all barbers).
+6. Real-time via the `useCalendarGetUpdateByBarber` / `useCalendarGetUpdateByAllBarbers` hooks to refresh after remote changes.
+7. Clicking an appointment → opens `CalendarViewAppointment` in `RightModal2` with tabs (info, notes, history, payment).
+8. Drag & drop of appointments → `PUT /booking/:id`.
 
-**Flujos alternativos / edge cases**
-- Cambio de perfil (via `DropdownProfile`): si pasa a barber, se setea `barberSelected` con datos de localStorage; si pasa a business, se resetea y se muestra la vista de equipo.
-- `calendar.working === true`: muestra solo barberos que están trabajando en el turno actual.
-- `endHour === '24:00'` o `'00:00'` se normaliza a `'23:59:59'` para el cálculo del `end` hour.
-- Actualización automática cada 60s (`updateTime`) — si cambió el día natural y el usuario está en una fecha pasada, se autoactualiza a hoy.
+**Alternative flows / edge cases**
+- Profile change (via `DropdownProfile`): if it switches to barber, `barberSelected` is set with data from localStorage; if it switches to business, it resets and the team view is shown.
+- `calendar.working === true`: shows only the barbers working in the current shift.
+- `endHour === '24:00'` or `'00:00'` is normalized to `'23:59:59'` for computing the `end` hour.
+- Automatic refresh every 60s (`updateTime`) — if the calendar day changed and the user is on a past date, it auto-updates to today.
 
-### Roles con acceso
-- **Owner** (1) — sí, vista team + barber.
-- **Admin** (2) — sí.
-- **Manager** (3) — sí.
-- **Receptionist** (4) — sí.
-- **Barber** (5) — sí, solo su propio calendario.
-- **Barber self-employed** (6) — sí, solo su propio calendario.
+### Roles with access
+- **Owner** (1) — yes, team + barber view.
+- **Admin** (2) — yes.
+- **Manager** (3) — yes.
+- **Receptionist** (4) — yes.
+- **Barber** (5) — yes, only their own calendar.
+- **Barber self-employed** (6) — yes, only their own calendar.
 
-Acciones específicas del header limitadas por permisos:
-- `booking.create` → crear appointment, walkin, waitlist.
+Header-specific actions limited by permissions:
+- `booking.create` → create appointment, walkin, waitlist.
 - `bills.create` → quick sale.
-- `pos.view` → botón checkout.
-- `team/barbers.view` → menu working hours.
-- `calendar/blocktime.create` → crear bloques desde el menu del barbero.
+- `pos.view` → checkout button.
+- `team/barbers.view` → working hours menu.
+- `calendar/blocktime.create` → create blocks from the barber menu.
 
-### Sub-funcionalidades / acciones
-- Cambio de vista (day / agenda / month).
-- Cambio de fecha (botones prev/next o date picker).
-- Selección de barbero / all team / working.
-- Crear appointment (modal derecho `ModalCreateAppointment`).
-- Crear walk-in (`BodyAddWalkingModal`).
-- Crear quick sale (`BodyCheckoutQuickSaleModal`).
-- Ver waitlist (`BodyWaitlistModal`) + agregar a waitlist (`ModalCreateWaitList`).
-- Ver checkout pending (`BodyCheckoutListStatusModal`).
-- Crear/ver block-time por barbero.
-- Ver info del día en vista month (`BodyModalDayInformation`).
+### Sub-features / actions
+- View switching (day / agenda / month).
+- Date change (prev/next buttons or date picker).
+- Barber / all team / working selection.
+- Create appointment (right modal `ModalCreateAppointment`).
+- Create walk-in (`BodyAddWalkingModal`).
+- Create quick sale (`BodyCheckoutQuickSaleModal`).
+- View waitlist (`BodyWaitlistModal`) + add to waitlist (`ModalCreateWaitList`).
+- View pending checkout (`BodyCheckoutListStatusModal`).
+- Create/view block-time per barber.
+- View day info in month view (`BodyModalDayInformation`).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Calendar/CalendarScreen.jsx` — orquestador. Decide `render` (`barber` | `business`) y monta `HeaderCalendar` + una de las vistas.
-- `src/components/Migrar/screens/Calendar/Headers/HeaderCalendar.jsx` — barra superior con selector de miembro, fecha, vista y menú de acciones (+ 6 modales laterales).
-- `src/components/Migrar/screens/Calendar/CalendarBarber.jsx` — grilla horaria de un barbero (1075 líneas). Usa slot heights configurables, línea roja del "now", drag & drop, block-times.
-- `src/components/Migrar/screens/Calendar/CalendarTeam.jsx` — grilla con columnas por barbero (1214 líneas). Distribuye eventos, ajusta ancho por barbero.
-- `src/components/Migrar/screens/Calendar/Agenda.jsx` — lista paginada de appointments del día.
-- `src/components/Migrar/screens/Calendar/Month.jsx` — grilla mensual con occupancy heatmap por día.
-- `src/components/Migrar/screens/Calendar/CalendarViewAppointmentScreens/CalendarViewAppointment.jsx` — modal de detalle de appointment (tabs: info, notes, history, payment).
-- `src/components/Migrar/screens/Calendar/CalendarViewDayInformation/BodyModalDayInformation.jsx` — info del día en vista month (tabs: appoinments, blocks, clients).
-- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalCreateAppointment.jsx` — flow de creación de appointment (multi-step).
-- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalConfirmAppointment.jsx` — confirmación final.
-- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalCreateWaitList.jsx` — creación de entrada de waitlist.
-- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalEditBarbers.jsx`, `ModalEditClients.jsx`, `ModalEditDateAndTime.jsx`, `ModalEditServices.jsx`, `ModalSelectClients.jsx` — sub-modales del flow.
-- `src/components/Migrar/screens/Calendar/Modals/StatusAppointment.jsx`, `CancelAppointment.jsx`, `ValidationCodeCancelAppointment.jsx`, `ResultCancelAppointment.jsx` — cambio de estado y cancelación.
-- `src/components/Migrar/screens/Calendar/components/Cards/Appointments/CardAppointment10/15/30/60.jsx` — cards de citas por duración.
-- `src/components/Migrar/screens/Calendar/components/Blocks/CardBlocktime10/15/30/60.jsx` — cards de block-times.
-- `src/components/Migrar/screens/Calendar/components/MemberSelect/MemberSelect.jsx` — dropdown de barberos.
+### Components
+- `src/components/Migrar/screens/Calendar/CalendarScreen.jsx` — orchestrator. Decides `render` (`barber` | `business`) and mounts `HeaderCalendar` + one of the views.
+- `src/components/Migrar/screens/Calendar/Headers/HeaderCalendar.jsx` — top bar with the member selector, date, view, and actions menu (+ 6 side modals).
+- `src/components/Migrar/screens/Calendar/CalendarBarber.jsx` — hourly grid for one barber (1075 lines). Uses configurable slot heights, the red "now" line, drag & drop, block-times.
+- `src/components/Migrar/screens/Calendar/CalendarTeam.jsx` — grid with columns per barber (1214 lines). Distributes events, adjusts width per barber.
+- `src/components/Migrar/screens/Calendar/Agenda.jsx` — paginated list of the day's appointments.
+- `src/components/Migrar/screens/Calendar/Month.jsx` — monthly grid with a per-day occupancy heatmap.
+- `src/components/Migrar/screens/Calendar/CalendarViewAppointmentScreens/CalendarViewAppointment.jsx` — appointment detail modal (tabs: info, notes, history, payment).
+- `src/components/Migrar/screens/Calendar/CalendarViewDayInformation/BodyModalDayInformation.jsx` — day info in month view (tabs: appoinments, blocks, clients).
+- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalCreateAppointment.jsx` — appointment creation flow (multi-step).
+- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalConfirmAppointment.jsx` — final confirmation.
+- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalCreateWaitList.jsx` — creation of a waitlist entry.
+- `src/components/Migrar/screens/Calendar/CreateAppointment/ModalEditBarbers.jsx`, `ModalEditClients.jsx`, `ModalEditDateAndTime.jsx`, `ModalEditServices.jsx`, `ModalSelectClients.jsx` — sub-modals of the flow.
+- `src/components/Migrar/screens/Calendar/Modals/StatusAppointment.jsx`, `CancelAppointment.jsx`, `ValidationCodeCancelAppointment.jsx`, `ResultCancelAppointment.jsx` — status change and cancellation.
+- `src/components/Migrar/screens/Calendar/components/Cards/Appointments/CardAppointment10/15/30/60.jsx` — appointment cards by duration.
+- `src/components/Migrar/screens/Calendar/components/Blocks/CardBlocktime10/15/30/60.jsx` — block-time cards.
+- `src/components/Migrar/screens/Calendar/components/MemberSelect/MemberSelect.jsx` — barbers dropdown.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `profile`, `permissions`, `timezone`, `startHour`, `endHour`, `timeSlot`, `formatHour`, `locationId`, `company`.
 - `CalendarContext` — `date`, `view` (day/agenda/month), `userId`, `barberSelected`, `working`, `team`, `reload`.
-- Estado local abundante: modales visibles, dimensiones del canvas (`availableWidth`), posición de línea del reloj (`timelinePosition`), etc.
-- Hooks propios:
+- Abundant local state: visible modals, canvas dimensions (`availableWidth`), clock line position (`timelinePosition`), etc.
+- Custom hooks:
   - `useCalendarGetUpdateByBarber(company, locationId, date, userId)`.
   - `useCalendarGetUpdateByAllBarbers(company, locationId, date)`.
   - `useFetch`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `/calendar` | Al cambiar `date`, `userId`, `locationId` | Query: `date`, `timezone`. Fetch principal de barbero/equipo. |
-| GET | `/calendar/:bookingId` | Click en appointment | Detalle usado en `CalendarViewAppointment`. |
-| PUT | `/booking/:id` | Drag & drop | Actualización de start/end/barber. |
-| GET | `/calendar/month`, `/calendar/month/team`, `/calendar/month/:userId` | Vista month | Occupancy por día. |
-| GET | `/agenda` | Vista agenda | Paginada. |
+| GET | `/calendar` | On change of `date`, `userId`, `locationId` | Query: `date`, `timezone`. Main barber/team fetch. |
+| GET | `/calendar/:bookingId` | Click on appointment | Detail used in `CalendarViewAppointment`. |
+| PUT | `/booking/:id` | Drag & drop | Updates start/end/barber. |
+| GET | `/calendar/month`, `/calendar/month/team`, `/calendar/month/:userId` | Month view | Occupancy per day. |
+| GET | `/agenda` | Agenda view | Paginated. |
 
-### Dependencias externas
-- `moment-timezone` — manejo de horas y timezone.
+### External dependencies
+- `moment-timezone` — hour and timezone handling.
 - `react-i18next`.
-- Cards MUI (`Divider`).
-- Real-time backend (probablemente vía sockets o polling en `useCalendarUpdate`).
+- MUI cards (`Divider`).
+- Real-time backend (probably via sockets or polling in `useCalendarUpdate`).
 
-### Notas de implementación
-- `CalendarBarber` y `CalendarTeam` son componentes muy grandes (>1000 líneas cada uno) que comparten mucha lógica de grilla — candidatos claros a refactor.
-- El endpoint `/calendar` no está prefijado con `/dashboard` ni `/api` — la ruta es literal.
-- `queryParamsBarber` en `Month.jsx` sólo envía `date` y `timezone` — no envía `locationId`, revisar si backend lo infiere del header `Location`.
-- `console.log("AQUI ENTRO", calendar)` en `Month.jsx:44` — debug dejado en producción.
-- Enlaces cruzados: [[Search Appointment]], [[Checkout Appointment]], [[Customer Appointment Detail]], [[Booking (public)]].
+### Implementation notes
+- `CalendarBarber` and `CalendarTeam` are very large components (>1000 lines each) that share a lot of grid logic — clear candidates for refactoring.
+- The `/calendar` endpoint is not prefixed with `/dashboard` or `/api` — the route is literal.
+- `queryParamsBarber` in `Month.jsx` only sends `date` and `timezone` — it does not send `locationId`; check whether the backend infers it from the `Location` header.
+- `console.log("AQUI ENTRO", calendar)` in `Month.jsx:44` — debug left in production.
+- Cross-links: [[Search Appointment]], [[Checkout Appointment]], [[Customer Appointment Detail]], [[Booking (public)]].

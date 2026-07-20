@@ -1,30 +1,36 @@
+---
+title: SEO & Robots
+tags: [barberlytics, frontend, legal-public, feature]
+updated: 2026-07-20
+type: feature
+---
 # SEO & Robots
 
-## Ruta
+## Route
 
-Archivos estáticos:
+Static files:
 - `public/robots.txt`
 - `public/index.html` (meta tags)
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración explícita para que la plataforma **no sea indexada** por buscadores. Barberlytics Web está en fase pre-lanzamiento (o simplemente decide no aparecer en resultados de búsqueda), por lo que:
+### Description
+Explicit configuration so the platform is **not indexed** by search engines. Barberlytics Web is in a pre-launch phase (or simply decides not to appear in search results), so:
 
-- `robots.txt` bloquea a todos los crawlers.
-- `index.html` incluye meta tags `noindex, nofollow, noarchive, nosnippet, noimageindex` para reforzar en HTML.
+- `robots.txt` blocks all crawlers.
+- `index.html` includes `noindex, nofollow, noarchive, nosnippet, noimageindex` meta tags to reinforce it in HTML.
 
-Esto aplica a **todo** el dominio, incluyendo las páginas públicas de Terms, Privacy y Login.
+This applies to the **entire** domain, including the public Terms, Privacy, and Login pages.
 
-### Contenido de `robots.txt`
+### Content of `robots.txt`
 
 ```
 # https://www.robotstxt.org/robotstxt.html
-# La plataforma todavía no debe estar indexada — bloqueamos todo crawling.
+# The platform must not be indexed yet — we block all crawling.
 User-agent: *
 Disallow: /
 
-# Bloquear específicamente los bots más comunes por si ignoran el "*"
+# Specifically block the most common bots in case they ignore the "*"
 User-agent: Googlebot
 Disallow: /
 
@@ -44,7 +50,7 @@ User-agent: YandexBot
 Disallow: /
 ```
 
-### Meta tags en `index.html`
+### Meta tags in `index.html`
 
 ```html
 <meta name="description" content="Generic Dashboard" />
@@ -53,26 +59,26 @@ Disallow: /
 <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet" />
 ```
 
-### Roles con acceso
-No aplica — es configuración estática.
+### Roles with access
+Not applicable — it is static configuration.
 
 ---
 
-## Técnico
+## Technical
 
-### Archivos
-- `public/robots.txt` — se sirve desde la raíz del dominio.
-- `public/index.html` — template de Create React App.
-- `public/manifest.json` — PWA manifest (no analizado aquí).
+### Files
+- `public/robots.txt` — served from the domain root.
+- `public/index.html` — Create React App template.
+- `public/manifest.json` — PWA manifest (not analyzed here).
 - `public/favicon.png`, `public/img/*` — assets.
 
 ### Analytics
-- `index.html` incluye Google Tag (`gtag('config', 'G-Q68YH0RQQX')`) → hay tracking de GA aunque no haya SEO.
+- `index.html` includes Google Tag (`gtag('config', 'G-Q68YH0RQQX')`) → there is GA tracking even though there is no SEO.
 
-### Notas de implementación
-- Cuando el producto salga de beta y se quiera indexar, hay que:
-  1. Cambiar `robots.txt` a `Allow: /` selectivo.
-  2. Quitar los meta tags `noindex` del `index.html`.
-  3. Actualizar `<meta name="description">` (hoy dice `Generic Dashboard`).
-  4. Añadir `sitemap.xml` y `<title>` mejorado (hoy `Barberlytcis Dashboard` con typo).
-- Enlaces cruzados: [[Footer]], [[Terms and Conditions]], [[404]].
+### Implementation notes
+- When the product leaves beta and you want to index it, you must:
+  1. Change `robots.txt` to a selective `Allow: /`.
+  2. Remove the `noindex` meta tags from `index.html`.
+  3. Update `<meta name="description">` (today it says `Generic Dashboard`).
+  4. Add `sitemap.xml` and an improved `<title>` (today `Barberlytcis Dashboard`, with a typo).
+- Cross-links: [[Footer]], [[Terms and Conditions]], [[404]].

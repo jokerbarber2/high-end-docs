@@ -1,80 +1,86 @@
+---
+title: OTP Verification
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # OTP Verification
 
-## Ruta
+## Route
 
 `/authenticate/verifyotp`
 
-## Funcional
+## Functional
 
-### Descripción
-Segundo paso del login: el usuario ingresa el código OTP de 6 dígitos que llegó a su teléfono. Aquí se completa el login, se guardan token/usuario/ubicaciones/configuración en `localStorage` y cookies compartidas, y — según el estado del usuario — se muestran políticas o se selecciona compañía.
+### Description
+Second step of the login: the user enters the 6-digit OTP code that arrived on their phone. Here the login is completed, token/user/locations/configuration are stored in `localStorage` and shared cookies, and — depending on the user's state — policies are shown or a company is selected.
 
-### Flujos
-1. Usuario llega desde Login (o desde `/change-number/:id` con `state.sendCode` para mostrar un banner "código reenviado").
-2. Se lee `phone` de `localStorage` y se muestra la pantalla "Confirm your number".
-3. Usuario ingresa el código de 6 dígitos (`fotp`) y presiona "Confirm".
-4. Se hace `POST /verifylogin` con `{ fuser, fotp }`.
-5. Si `companies.length > 0`, se abre un modal para elegir la compañía y luego se reenvía el request con `company_id`.
-6. En caso exitoso, se guardan en `localStorage`: `token`, `user`, `username`, `userPhoto`, `numberInformation` (doble base64), `profile`, `profiles`, `locationId`, `locations`, `company`, `showUpload`, `currency`, `country`, `formatHour`, `defaultFormatHour`, `timezone`, `weekStart`, `customerNotifications`, `startHour`, `endHour`, `timeSlot`. Y en cookies (`bl_*`) para compartir con el kiosk cross-subdomain.
-7. Si `action === "ACCEPT_POLICIES"`, se muestran los términos y luego la política de privacidad; al aceptar se hace `POST /configuration/policy-acceptance` y se navega según perfil.
-8. Redirección final:
+### Flows
+1. The user arrives from Login (or from `/change-number/:id` with `state.sendCode` to show a "code resent" banner).
+2. `phone` is read from `localStorage` and the "Confirm your number" screen is shown.
+3. The user enters the 6-digit code (`fotp`) and presses "Confirm".
+4. A `POST /verifylogin` is made with `{ fuser, fotp }`.
+5. If `companies.length > 0`, a modal opens to choose the company and the request is resent with `company_id`.
+6. On success, the following are stored in `localStorage`: `token`, `user`, `username`, `userPhoto`, `numberInformation` (double base64), `profile`, `profiles`, `locationId`, `locations`, `company`, `showUpload`, `currency`, `country`, `formatHour`, `defaultFormatHour`, `timezone`, `weekStart`, `customerNotifications`, `startHour`, `endHour`, `timeSlot`. And in cookies (`bl_*`) to share with the cross-subdomain kiosk.
+7. If `action === "ACCEPT_POLICIES"`, the terms and then the privacy policy are shown; on acceptance a `POST /configuration/policy-acceptance` is made and the app navigates based on profile.
+8. Final redirect:
    - `profile <= 3` → `/`
-   - `profile 5|6` con `showUpload === true` → `/authenticate/import-customer`
-   - Resto de casos → `/calendar`
+   - `profile 5|6` with `showUpload === true` → `/authenticate/import-customer`
+   - All other cases → `/calendar`
 
-**Flujos alternativos / edge cases**
-- "Resend code" reenvía usando `POST /login` con el mismo teléfono.
-- Error `0276` → abre modal `SubscriptionExpired`; el footer del modal navega a `/plans-subscription` con `state: { isUpdatePlan: true, phone }`.
-- Botón "back" regresa a `/authenticate`.
-- Si el usuario ya tiene `user` y `token` al montar, redirige directamente (`/calendar` para perfiles 5/6, `/` para el resto).
+**Alternative flows / edge cases**
+- "Resend code" resends using `POST /login` with the same phone.
+- Error `0276` → opens the `SubscriptionExpired` modal; the modal footer navigates to `/plans-subscription` with `state: { isUpdatePlan: true, phone }`.
+- "back" button returns to `/authenticate`.
+- If the user already has `user` and `token` on mount, they are redirected directly (`/calendar` for profiles 5/6, `/` for the rest).
 
-### Roles con acceso
-- **Owner** (profile 1) — sí
-- **Admin** (profile 2) — sí
-- **Manager** (profile 3) — sí
-- **Receptionist** (profile 4) — sí
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
+### Roles with access
+- **Owner** (profile 1) — yes
+- **Admin** (profile 2) — yes
+- **Manager** (profile 3) — yes
+- **Receptionist** (profile 4) — yes
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
 
-### Sub-funcionalidades / acciones
-- Confirmar OTP (`POST /verifylogin`).
-- Reenviar OTP (`POST /login`).
-- Selección de compañía (modal con `SimpleCardSelectable`).
-- Aceptación de políticas y términos (`POST /configuration/policy-acceptance`).
-- Modal `SubscriptionExpired` para redirigir a compra de plan.
+### Sub-features / actions
+- Confirm OTP (`POST /verifylogin`).
+- Resend OTP (`POST /login`).
+- Company selection (modal with `SimpleCardSelectable`).
+- Policy and terms acceptance (`POST /configuration/policy-acceptance`).
+- `SubscriptionExpired` modal to redirect to plan purchase.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/verifylogin` | Confirmar OTP | Body: `{ fuser, fotp, company_id? }`. |
-| POST  | `{urlBackend}/login` | Reenviar código | Body: `{ fuser }`. |
-| POST  | `{urlBackend}/configuration/policy-acceptance` | Aceptar TyC + Privacidad | Body: `{ user, user_tyc_acceptance:1, user_policy_acceptance:1 }`. `user` viene del `numberInformation` decodificado (`atob(atob(...))`). |
+| POST  | `{urlBackend}/verifylogin` | Confirm OTP | Body: `{ fuser, fotp, company_id? }`. |
+| POST  | `{urlBackend}/login` | Resend code | Body: `{ fuser }`. |
+| POST  | `{urlBackend}/configuration/policy-acceptance` | Accept T&C + Privacy | Body: `{ user, user_tyc_acceptance:1, user_policy_acceptance:1 }`. `user` comes from the decoded `numberInformation` (`atob(atob(...))`). |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/VerifyOTP.jsx` — pantalla y toda la lógica.
-- `src/components/Migrar/componentes/Inputs/InputText/InputTextValidate` — input del código.
-- `src/components/atoms/CentralModal/CentralModal` — modales de selección de compañía y suscripción vencida.
-- `src/components/Migrar/screens/Subscriptions/SubscriptionExpired` — contenido del modal cuando error `0276`.
-- `src/components/Migrar/componentes/simpleCardSelectable/SimpleCardSelectable` — cada card en el modal de compañías.
+### Components
+- `src/components/pages/VerifyOTP.jsx` — screen and all the logic.
+- `src/components/Migrar/componentes/Inputs/InputText/InputTextValidate` — code input.
+- `src/components/atoms/CentralModal/CentralModal` — company selection and expired subscription modals.
+- `src/components/Migrar/screens/Subscriptions/SubscriptionExpired` — modal content when error `0276`.
+- `src/components/Migrar/componentes/simpleCardSelectable/SimpleCardSelectable` — each card in the companies modal.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `TyC`, `phone`, `error`, `loader`, `privacy`, `language`, `showPoliciesTerms`, `showPoliciesPrivacy`, `company`, `otp`, `companies`, `modalCompanies`, `modalDeleteService`.
-- `useLocation`: para leer `sendCode` (bandera de código reenviado desde ChangeNumber).
-- `useForm` para validar el OTP (`required`, `minLength: 6`, `maxLength: 6`).
-- `Logout` de `src/utils/BoldLogin` — usado si falla la aceptación de políticas.
+- `useLocation`: to read `sendCode` (code-resent flag from ChangeNumber).
+- `useForm` to validate the OTP (`required`, `minLength: 6`, `maxLength: 6`).
+- `Logout` from `src/utils/BoldLogin` — used if policy acceptance fails.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-hook-form`, `react-i18next`, MUI.
-- Cookies compartidas cross-subdomain (`.barberlytics.com`) para el kiosk.
-- Doble `btoa`/`atob` sobre `numberInformation` (no es cifrado real, sólo ofuscación).
+- Shared cross-subdomain cookies (`.barberlytics.com`) for the kiosk.
+- Double `btoa`/`atob` over `numberInformation` (not real encryption, just obfuscation).
 
-### Notas de implementación
-- **Deuda técnica**: al parsear locations con `profile <=3`, si `locations.length === 1` toma `locations[0].location_id`, pero si es 0 falla (`locations[0]` es `undefined`). Considerar guard.
-- **Deuda técnica**: `error.response.data.message` en el `.catch` puede tronar si no hay `response` (network error). No hay guard.
-- `localStorage.setItem('locations', JSON.stringify(responseData.locations))` — si `locations` viene `null` se guarda literal.
-- Se disparan dos botones de ayuda flotantes (uno en el `footer-branch` y otro suelto) — parece bug visual.
-- Enlaces cruzados: [[Login]], [[Change Number]], [[Import Customer Onboarding]], [[Plans]], [[Buy Subscription]].
+### Implementation notes
+- **Technical debt**: when parsing locations with `profile <=3`, if `locations.length === 1` it takes `locations[0].location_id`, but if it is 0 it fails (`locations[0]` is `undefined`). Consider a guard.
+- **Technical debt**: `error.response.data.message` in the `.catch` can crash if there is no `response` (network error). No guard.
+- `localStorage.setItem('locations', JSON.stringify(responseData.locations))` — if `locations` comes back `null`, it is stored literally.
+- Two floating help buttons are rendered (one in the `footer-branch` and another loose one) — appears to be a visual bug.
+- Cross-links: [[Login]], [[Change Number]], [[Import Customer Onboarding]], [[Plans]], [[Buy Subscription]].

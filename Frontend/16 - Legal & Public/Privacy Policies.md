@@ -1,53 +1,59 @@
+---
+title: Privacy Policies
+tags: [barberlytics, frontend, legal-public, feature]
+updated: 2026-07-20
+type: feature
+---
 # Privacy Policies
 
-## Ruta
+## Route
 
 `/terms/privacy-policies`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla pública con la Política de Privacidad. Muy similar a [[Terms and Conditions]] en estructura, con el mismo endpoint pero filtrando por `policy_type !== "Terms and Conditions"` (es decir, cualquier política que no sea TyC — en la práctica, `Privacy Policies`).
+### Description
+Public screen with the Privacy Policy. Very similar to [[Terms and Conditions]] in structure, with the same endpoint but filtering by `policy_type !== "Terms and Conditions"` (that is, any policy that is not T&C — in practice, `Privacy Policies`).
 
-### Flujos
-1. Usuario navega a `/terms/privacy-policies`.
-2. Lee idioma de `localStorage`.
+### Flows
+1. The user navigates to `/terms/privacy-policies`.
+2. Reads the language from `localStorage`.
 3. `GET configuration/public-policies`.
-4. Filtra el elemento cuyo `policy_type !== "Terms and Conditions"` → muestra `policy_content_spanish` o `policy_content`.
-5. Botones:
-   - "Continue" → navega a `/authenticate`.
-   - "Back" → navega a `/terms/terms-and-conditions`.
+4. Filters the element whose `policy_type !== "Terms and Conditions"` → shows `policy_content_spanish` or `policy_content`.
+5. Buttons:
+   - "Continue" → navigates to `/authenticate`.
+   - "Back" → navigates to `/terms/terms-and-conditions`.
 
-**Flujos alternativos / edge cases**
-- El filtro por `!== "Terms and Conditions"` es frágil: si el backend agrega otro tipo aparecería aquí. Debería filtrar por `=== "Privacy Policies"`.
+**Alternative flows / edge cases**
+- The `!== "Terms and Conditions"` filter is fragile: if the backend adds another type, it would appear here. It should filter by `=== "Privacy Policies"`.
 
-### Roles con acceso
-- **Público**.
+### Roles with access
+- **Public**.
 
-### Sub-funcionalidades / acciones
-- Cambiar idioma.
-- Ver privacy content.
-- Ir a terms o a authenticate.
+### Sub-features / actions
+- Change language.
+- View privacy content.
+- Go to terms or to authenticate.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/pages/PrivacyPoliciesScreen.jsx`.
-- Mismos átomos que [[Terms and Conditions]].
+- Same atoms as [[Terms and Conditions]].
 
-### Estado y contextos
-- Estado local: `loader`, `language`, `privacy`.
+### State & contexts
+- Local state: `loader`, `language`, `privacy`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `configuration/public-policies` | On mount | Endpoint público. |
+| GET   | `configuration/public-policies` | On mount | Public endpoint. |
 
-### Dependencias externas
+### External dependencies
 - `axios`, `sweetalert2`, `react-i18next`, MUI `CircularProgress`.
 
-### Notas de implementación
-- No usa `logoDark` (solo `logo`), a diferencia de TermsAndConditionsScreen.
-- Enlaces cruzados: [[Terms and Conditions]], [[Policies]], [[Footer]].
+### Implementation notes
+- Does not use `logoDark` (only `logo`), unlike TermsAndConditionsScreen.
+- Cross-links: [[Terms and Conditions]], [[Policies]], [[Footer]].

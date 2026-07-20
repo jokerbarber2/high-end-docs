@@ -1,41 +1,47 @@
+---
+title: Services
+tags: [barberlytics, frontend, services, index]
+updated: 2026-07-20
+type: index
+---
 # Services
 
-Índice del módulo de servicios. Agrupa la gestión de servicios individuales, combos, categorías, recursos, activación por sucursal y ordenamiento (line up) que aparece en el booking online.
+Index of the services module. It groups the management of individual services, combos, categories, resources, per-location activation, and ordering (line up) that appears in online booking.
 
-## Pantallas
+## Screens
 
-- [[Services List]] — Listado principal `/services` con tabs Categorías, Servicios y Combos.
-- [[Service Form]] — Crear/editar servicio individual (`/services/create`, `/services/edit/:id`).
-- [[Service View]] — Detalle del servicio (`/services/view/:id`).
-- [[Service Combos]] — Crear/editar/ver combos de servicios (`/services/combo/*`).
-- [[Services Categories]] — Crear/editar categorías (`/services/categories`, `/services/categories/create`, `/services/categories/edit/:id`).
-- [[Categories Booking Lineup]] — Orden de categorías dentro del booking (`/services/categories/booking/lineup`).
-- [[Services Lineup]] — Orden de servicios y combos dentro del booking (`/services/lineup`, `/services/lineup/combo`).
-- [[Resources]] — Recursos asociables a servicios (`/services/resources` + view/create/edit).
-- [[Activate Service (Location)]] — Activar/desactivar servicios en la sucursal actual (`/services/location/activate-service`).
+- [[Services List]] — Main listing `/services` with Categories, Services, and Combos tabs.
+- [[Service Form]] — Create/edit an individual service (`/services/create`, `/services/edit/:id`).
+- [[Service View]] — Service detail (`/services/view/:id`).
+- [[Service Combos]] — Create/edit/view service combos (`/services/combo/*`).
+- [[Services Categories]] — Create/edit categories (`/services/categories`, `/services/categories/create`, `/services/categories/edit/:id`).
+- [[Categories Booking Lineup]] — Order of categories within booking (`/services/categories/booking/lineup`).
+- [[Services Lineup]] — Order of services and combos within booking (`/services/lineup`, `/services/lineup/combo`).
+- [[Resources]] — Resources that can be linked to services (`/services/resources` + view/create/edit).
+- [[Activate Service (Location)]] — Activate/deactivate services in the current location (`/services/location/activate-service`).
 
-## Endpoints principales
+## Main endpoints
 
-| Recurso | Endpoint base |
+| Resource | Base endpoint |
 |---------|---------------|
-| Servicios | `services` |
-| Servicios (combo) | `services-combo`, `app/service` |
-| Categorías de servicios | `services/categories` |
-| Line up categorías (booking) | `services/categories/booking_line_up` |
-| Line up combos por sucursal | `services/lineup/combo/:locationId` |
-| Activación de servicios por sucursal | `services/locations/active-service` (GET / PUT `.../:locationId`) |
-| Filtro por sucursal | `services/services-locations/filter` |
-| Recursos | `services/resources` |
+| Services | `services` |
+| Services (combo) | `services-combo`, `app/service` |
+| Service categories | `services/categories` |
+| Category line up (booking) | `services/categories/booking_line_up` |
+| Combo line up per location | `services/lineup/combo/:locationId` |
+| Service activation per location | `services/locations/active-service` (GET / PUT `.../:locationId`) |
+| Filter by location | `services/services-locations/filter` |
+| Resources | `services/resources` |
 
-## Permisos
+## Permissions
 
-Claves en `app.permissions`:
-- `services` — CRUD principal (view/create/update/delete/active/inactive).
-- `services/categories` — CRUD de categorías + `update` para reordenar (line up).
-- `services/services-locations` — `update` para activar/desactivar servicios por sucursal.
-- `services/resources` — CRUD de recursos.
+Keys in `app.permissions`:
+- `services` — main CRUD (view/create/update/delete/active/inactive).
+- `services/categories` — category CRUD + `update` to reorder (line up).
+- `services/services-locations` — `update` to activate/deactivate services per location.
+- `services/resources` — resource CRUD.
 
-## Notas
+## Notes
 
-- Toda la UI depende del `AppContext` para saber si hay `locationId` (local admin vs business admin). Cuando no hay sucursal seleccionada (`locationId === ""`) los tabs cambian: aparece la pestaña "Locations" en formularios y desaparecen "Team"/"Advanced".
-- El listado hace un GET simple si no hay sucursal, y `services/services-locations/filter` si se aplica un filtro de ubicación.
+- The entire UI depends on `AppContext` to know whether there is a `locationId` (local admin vs business admin). When no location is selected (`locationId === ""`) the tabs change: the "Locations" tab appears in forms and "Team"/"Advanced" disappear.
+- The listing does a plain GET when there is no location, and `services/services-locations/filter` when a location filter is applied.

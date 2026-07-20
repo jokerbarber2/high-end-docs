@@ -1,57 +1,63 @@
+---
+title: Dashboard — AI Insights Tab
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — AI Insights Tab
 
-## Ruta
+## Route
 
 `/` (tab 4) — `<Home dashboardType="ai" />`.
 
-## Funcional
+## Functional
 
-### Descripción
-Métricas derivadas por IA / análisis predictivo. Muestra un health score general del negocio, clientes en riesgo (churn, at-risk, overdue), un heatmap de capacidad por día/hora, y una lista de smart suggestions accionables.
+### Description
+Metrics derived from AI / predictive analysis. Shows an overall business health score, at-risk customers (churn, at-risk, overdue), a capacity heatmap by day/hour, and a list of actionable smart suggestions.
 
-### Flujos
-1. Al montar el tab AI, `sendRequest` se sobre-escribe para forzar rango de 3 meses (`period='custom'`, `date_from = today - 3 months`, `date_to = today`), sin filtro de barbero.
-2. Se ejecuta `GET /dashboard/day` y por separado `GET /dashboard/suggestions` (dentro del componente lazy `<SmartSuggestions />`).
-3. El usuario ve 3 cards (health score, client risk alerts, capacity heatmap) + sección de smart suggestions agrupadas por categoría.
+### Flows
+1. When the AI tab mounts, `sendRequest` is overridden to force a 3-month range (`period='custom'`, `date_from = today - 3 months`, `date_to = today`), with no barber filter.
+2. `GET /dashboard/day` runs and, separately, `GET /dashboard/suggestions` (inside the lazy `<SmartSuggestions />` component).
+3. The user sees 3 cards (health score, client risk alerts, capacity heatmap) + a smart suggestions section grouped by category.
 
-**Flujos alternativos / edge cases**
-- Si `capacityHeatmap.cells` está vacío se muestra el mensaje `noAiData`.
-- Si `clientRiskAlerts.alerts` está vacío se muestra el mismo `noAiData`.
-- `SmartSuggestions` maneja loading spinner y estado vacío con checkmark verde (`noSuggestions`).
+**Alternative flows / edge cases**
+- If `capacityHeatmap.cells` is empty, the `noAiData` message is shown.
+- If `clientRiskAlerts.alerts` is empty, the same `noAiData` is shown.
+- `SmartSuggestions` handles a loading spinner and an empty state with a green checkmark (`noSuggestions`).
 
-### Roles con acceso
-- **Owner** (1) — sí.
-- **Admin** (2) — sí.
-- **Manager** (3) — sí.
-- **Receptionist** (4) — sí.
+### Roles with access
+- **Owner** (1) — yes.
+- **Admin** (2) — yes.
+- **Manager** (3) — yes.
+- **Receptionist** (4) — yes.
 - **Barber** (5) — no.
 - **Barber self-employed** (6) — no.
 
-### Cards visibles
+### Visible cards
 
-- **healthScore** — SVG círculo con progreso `(health_score / 100)`. Debajo, 4 mini-KPIs: `completion_rate`, `retention_rate`, `no_show_rate`, `avg_ticket`. Color del arco: verde >=70, amarillo >=40, rojo <40.
-- **clientRiskAlerts** — 3 chips resumen (churn, at_risk, overdue counts) + lista de hasta 10 alertas con nombre del cliente, foto, `days_since_last`, `fov_cycle`, badge de nivel de riesgo.
-- **capacityHeatmap** — tabla heatmap 7 días x 13 horas (7am-19pm). Intensidad basada en `booking_count / max_count`. Tooltip por celda con conteo.
+- **healthScore** — SVG circle with progress `(health_score / 100)`. Below it, 4 mini-KPIs: `completion_rate`, `retention_rate`, `no_show_rate`, `avg_ticket`. Arc color: green >=70, yellow >=40, red <40.
+- **clientRiskAlerts** — 3 summary chips (churn, at_risk, overdue counts) + a list of up to 10 alerts with the customer name, photo, `days_since_last`, `fov_cycle`, and a risk-level badge.
+- **capacityHeatmap** — heatmap table 7 days x 13 hours (7am-19pm). Intensity based on `booking_count / max_count`. Per-cell tooltip with the count.
 
-- **SmartSuggestions** (`Home.jsx:1392-1574`) — componente lazy embebido:
-  - Agrupa sugerencias por sección: `business` (capacity, revenue), `clients` (retention), `growth` (marketing).
-  - Cada sugerencia tiene `type` (critical, warning, info, success) y renderiza card con icono, badge de categoría, badge de severidad (`!!!`, `!!`, `!`), título, descripción y acción sugerida.
-  - Los `title_key`, `description_key`, `action_key` se remapean a keys locales (`titleKeyMap`, `descKeyMap`, `actionKeyMap`) para traducción con `resolveText(...)`.
+- **SmartSuggestions** (`Home.jsx:1392-1574`) — embedded lazy component:
+  - Groups suggestions by section: `business` (capacity, revenue), `clients` (retention), `growth` (marketing).
+  - Each suggestion has a `type` (critical, warning, info, success) and renders a card with an icon, category badge, severity badge (`!!!`, `!!`, `!`), title, description, and suggested action.
+  - The `title_key`, `description_key`, `action_key` are remapped to local keys (`titleKeyMap`, `descKeyMap`, `actionKeyMap`) for translation via `resolveText(...)`.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/Home.jsx` — bloque `dashboardType === "ai"` (líneas 720-883) + subcomponente `<SmartSuggestions />` (líneas 1392-1574).
+### Components
+- `src/components/Migrar/screens/Dashboard/Home.jsx` — `dashboardType === "ai"` block (lines 720-883) + the `<SmartSuggestions />` subcomponent (lines 1392-1574).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `/dashboard/day` | Al montar tab AI | Params forzados: `period='custom'`, `date_from`, `date_to`, `barber_id: null`. |
-| GET | `/dashboard/suggestions?timezone=&location_id=` | Al montar `<SmartSuggestions />` | Devuelve `data.suggestions[]`. |
+| GET | `/dashboard/day` | On mounting the AI tab | Forced params: `period='custom'`, `date_from`, `date_to`, `barber_id: null`. |
+| GET | `/dashboard/suggestions?timezone=&location_id=` | On mounting `<SmartSuggestions />` | Returns `data.suggestions[]`. |
 
-### Estructura esperada
+### Expected structure
 ```
 data.healthScore = {health_score, completion_rate, retention_rate, no_show_rate, avg_ticket}
 data.clientRiskAlerts = {
@@ -63,7 +69,7 @@ data.capacityHeatmap = {
   cells: [{day_of_week: 1-7, hour: 7-19, booking_count}]
 }
 
-// endpoint suggestions:
+// suggestions endpoint:
 {
   suggestions: [
     {
@@ -76,8 +82,8 @@ data.capacityHeatmap = {
 }
 ```
 
-### Notas de implementación
-- El `<SmartSuggestions />` está definido dentro del mismo archivo `Home.jsx` — no es lazy real (React.lazy), sino que hace su propio fetch al montar.
-- Los mapas `titleKeyMap` / `descKeyMap` / `actionKeyMap` transforman `suggestions.foo` → `dashboard.suggestionsFoo` (namespace i18n).
-- Categorías CSS hardcodeadas: `retention` (rojo), `capacity` (azul), `revenue` (amarillo), `marketing` (azul claro).
-- Enlaces cruzados: [[Overview]], [[Marketing Tab]], [[Customers Tab]].
+### Implementation notes
+- `<SmartSuggestions />` is defined inside the same `Home.jsx` file — it is not truly lazy (React.lazy); it just runs its own fetch on mount.
+- The `titleKeyMap` / `descKeyMap` / `actionKeyMap` maps transform `suggestions.foo` → `dashboard.suggestionsFoo` (i18n namespace).
+- Hardcoded CSS categories: `retention` (red), `capacity` (blue), `revenue` (yellow), `marketing` (light blue).
+- Cross-links: [[Overview]], [[Marketing Tab]], [[Customers Tab]].

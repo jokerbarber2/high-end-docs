@@ -1,33 +1,39 @@
+---
+title: Companies & Locations
+tags: [barberlytics, frontend, companies-locations, index]
+updated: 2026-07-20
+type: index
+---
 # Companies & Locations
 
-Índice del módulo administrativo que agrupa las empresas (companies) y sus sucursales (locations). La empresa es la entidad legal/corporativa; cada empresa puede tener varias sucursales con datos independientes de dirección, idioma, moneda, zona horaria y galería.
+Index of the administrative module that groups companies and their locations. The company is the legal/corporate entity; each company can have several locations with independent data for address, language, currency, timezone, and gallery.
 
-## Pantallas
+## Screens
 
-- [[Companies]] — Listado `/companies`.
-- [[Company Form]] — Crear/editar empresa (`/companies/create`, `/companies/edit/:id`).
-- [[Company View]] — Detalle empresa (`/companies/view/:id`).
-- [[Locations]] — Listado de sucursales `/companies/locations`.
-- [[Location Form]] — Crear/editar sucursal (`/companies/locations/create`, `/companies/locations/edit/:id`).
-- [[Location View]] — Detalle sucursal (`/companies/locations/view/:id`).
+- [[Companies]] — Listing `/companies`.
+- [[Company Form]] — Create/edit a company (`/companies/create`, `/companies/edit/:id`).
+- [[Company View]] — Company detail (`/companies/view/:id`).
+- [[Locations]] — Locations listing `/companies/locations`.
+- [[Location Form]] — Create/edit a location (`/companies/locations/create`, `/companies/locations/edit/:id`).
+- [[Location View]] — Location detail (`/companies/locations/view/:id`).
 
-## Endpoints principales
+## Main endpoints
 
-| Recurso | Endpoint base |
+| Resource | Base endpoint |
 |---------|---------------|
-| Empresas | `companies` |
-| Sucursales | `companies/locations` |
-| Params sucursal | `companies/locations/params` |
-| Activar/desactivar sucursal | `companies/locations/:id/active`, `companies/locations/:id/inactive` |
+| Companies | `companies` |
+| Locations | `companies/locations` |
+| Location params | `companies/locations/params` |
+| Activate/deactivate location | `companies/locations/:id/active`, `companies/locations/:id/inactive` |
 
-## Permisos
+## Permissions
 
-Claves en `app.permissions`:
-- `companies` — CRUD principal.
-- `companies/locations` — CRUD sucursales + `active` para bloquear/habilitar.
+Keys in `app.permissions`:
+- `companies` — main CRUD.
+- `companies/locations` — locations CRUD + `active` to block/enable.
 
-## Notas
+## Notes
 
-- La empresa se elige en el proceso de onboarding y afecta a todas las sucursales.
-- Las sucursales alimentan el selector global de `app.locationId`, que gobierna la mayoría de los flujos operativos (servicios, productos, calendario, etc.).
-- Cambiar el estado de una sucursal activa/inactiva se hace desde [[Location View]] con endpoint `PUT companies/locations/:id/(active|inactive)`.
+- The company is chosen during onboarding and affects all locations.
+- Locations feed the global `app.locationId` selector, which governs most operational flows (services, products, calendar, etc.).
+- Changing a location's active/inactive status is done from [[Location View]] with the `PUT companies/locations/:id/(active|inactive)` endpoint.

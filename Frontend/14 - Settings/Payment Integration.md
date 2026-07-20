@@ -1,65 +1,71 @@
+---
+title: Payment Integration
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Payment Integration
 
-## Ruta
+## Route
 
 `/payment-integration`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración de la integración con **Stripe** para procesar pagos de la sucursal. Se ingresan la Public Key y la Secret Key (en modo test), y se puede probar la conexión con la cuenta Stripe del negocio antes de guardar.
+### Description
+Configuration of the **Stripe** integration to process the location's payments. The Public Key and Secret Key (in test mode) are entered, and the connection with the business's Stripe account can be tested before saving.
 
-### Flujos
-1. Usuario entra a `/payment-integration`.
-2. Si `app.locationId` está vacío → muestra "Please select location" y no carga nada.
-3. Con sucursal: `GET settings/stripe` devuelve `stripe_public_key` y `stripe_secret_key` (si ya se configuró).
-4. El usuario pega/edita las keys y hace click en "Test connection":
-   - `POST settings/stripe/account` con las keys actuales del form (sin guardar aún).
-   - Si `success`: muestra toast "settings.connectionSuccess".
-5. Al guardar (submit) → `POST settings/stripe` con `stripe_public_key` + `stripe_secret_key`.
-6. Los iconos `fa-circle-question` junto a cada input abren un `CentralModal` con instrucciones e imagen de dónde encontrar la key en el dashboard de Stripe (`https://dashboard.stripe.com/test/apikeys`).
+### Flows
+1. The user goes to `/payment-integration`.
+2. If `app.locationId` is empty → it shows "Please select location" and loads nothing.
+3. With a location: `GET settings/stripe` returns `stripe_public_key` and `stripe_secret_key` (if already configured).
+4. The user pastes/edits the keys and clicks "Test connection":
+   - `POST settings/stripe/account` with the current form keys (not yet saved).
+   - If `success`: shows the toast "settings.connectionSuccess".
+5. On save (submit) → `POST settings/stripe` with `stripe_public_key` + `stripe_secret_key`.
+6. The `fa-circle-question` icons next to each input open a `CentralModal` with instructions and an image of where to find the key in the Stripe dashboard (`https://dashboard.stripe.com/test/apikeys`).
 
-**Flujos alternativos / edge cases**
-- Sin sucursal seleccionada: la card derecha muestra `t("selectLocation")` en rojo.
-- Solo se soporta **Stripe** en este release; no hay flow para Bold u otros gateways aquí (Bold vive en `Manage Payment Method`).
+**Alternative flows / edge cases**
+- No location selected: the right card shows `t("selectLocation")` in red.
+- Only **Stripe** is supported in this release; there is no flow for Bold or other gateways here (Bold lives in `Manage Payment Method`).
 
-### Roles con acceso
-- **Owner** (profile 1) — sí.
-- **Admin** (profile 2) — sí.
-- **Manager** (profile 3) — sí (según `SettingsScreen`).
+### Roles with access
+- **Owner** (profile 1) — yes.
+- **Admin** (profile 2) — yes.
+- **Manager** (profile 3) — yes (per `SettingsScreen`).
 - **Receptionist / Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Test connection (sin guardar).
+### Sub-features / actions
+- Test connection (without saving).
 - Save connection.
-- Ver ayuda con imagen para encontrar cada key.
+- View help with an image to find each key.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Settings/PaymentIntegration.jsx`.
 - `InputTextValidate`, `CentralModal`, `ButtonOutline`, `ButtonPrimary`, `HeaderViewScreen`.
-- Imágenes: `assets/img/publicKeyStripe.png`, `secretKeyStripe.png`, `stripe.png`.
+- Images: `assets/img/publicKeyStripe.png`, `secretKeyStripe.png`, `stripe.png`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.locationId`.
-- `useForm` con `getValues` para leer sin submit.
-- Estado local: `optionsVisible`, `modalTitle`, `modalDescription`, `formData`.
+- `useForm` with `getValues` to read without submitting.
+- Local state: `optionsVisible`, `modalTitle`, `modalDescription`, `formData`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/stripe` | On mount con locationId | Devuelve `data[0]` con las keys. |
-| POST  | `settings/stripe/account` | Al hacer "Test connection" | Valida contra API de Stripe. |
-| POST  | `settings/stripe` | Al guardar | Persiste las keys. |
+| GET   | `settings/stripe` | On mount with locationId | Returns `data[0]` with the keys. |
+| POST  | `settings/stripe/account` | On "Test connection" | Validates against the Stripe API. |
+| POST  | `settings/stripe` | On save | Persists the keys. |
 
-### Dependencias externas
-- **Stripe** — solo credenciales; no se usa SDK de Stripe en el frontend, todo va por backend.
+### External dependencies
+- **Stripe** — credentials only; the Stripe SDK is not used in the frontend, everything goes through the backend.
 - `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- Las keys se envían al backend en claro; el backend debe encriptarlas.
-- Solo modo test (los enlaces apuntan a `dashboard.stripe.com/test/apikeys`).
-- Enlaces cruzados: [[Settings Root]], [[Payment Gateways]], [[Credit Card]], [[Manage Payment Method]].
+### Implementation notes
+- The keys are sent to the backend in plaintext; the backend must encrypt them.
+- Test mode only (the links point to `dashboard.stripe.com/test/apikeys`).
+- Cross-links: [[Settings Root]], [[Payment Gateways]], [[Credit Card]], [[Manage Payment Method]].

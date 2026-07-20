@@ -1,60 +1,66 @@
+---
+title: Policies
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Policies
 
-## Ruta
+## Route
 
 `/configuration/policies`
 
-## Funcional
+## Functional
 
-### Descripción
-Editor global de las políticas públicas de la plataforma: Términos y Condiciones y Políticas de Privacidad, en español e inglés. Estos textos se muestran en las pantallas públicas `/terms/terms-and-conditions` y `/terms/privacy-policies` y en el flujo de aceptación de políticas del login.
+### Description
+Global editor for the platform's public policies: Terms and Conditions and Privacy Policies, in Spanish and English. These texts are shown on the public screens `/terms/terms-and-conditions` and `/terms/privacy-policies` and in the login policy acceptance flow.
 
-### Flujos
-1. Usuario con permiso entra a `/configuration/policies`.
-2. `GET configuration/policies?action=getCurrenciesPolicies` devuelve dos registros:
-   - `policy_type === "Terms and Conditions"` — con `policy_content` (EN) y `policy_content_spanish` (ES).
-   - `policy_type === "Privacy Policies"` — idem.
-3. Se renderizan cuatro editores CKEditor4 (uno por combinación de tipo + idioma).
-4. Botón "Submit" bajo cada bloque:
-   - "Terms and Conditions" → `POST configuration/policies` con `policy_type: "Terms and Conditions"`.
-   - "Privacy Policies" → mismo endpoint con `policy_type: "Privacy Policies"`.
+### Flows
+1. A user with permission goes to `/configuration/policies`.
+2. `GET configuration/policies?action=getCurrenciesPolicies` returns two records:
+   - `policy_type === "Terms and Conditions"` — with `policy_content` (EN) and `policy_content_spanish` (ES).
+   - `policy_type === "Privacy Policies"` — same.
+3. Four CKEditor4 editors are rendered (one per type + language combination).
+4. A "Submit" button below each block:
+   - "Terms and Conditions" → `POST configuration/policies` with `policy_type: "Terms and Conditions"`.
+   - "Privacy Policies" → same endpoint with `policy_type: "Privacy Policies"`.
 
-**Flujos alternativos / edge cases**
-- Los editores solo se renderizan cuando `CKEditorLoad === true` para evitar cargar sin contenido inicial.
-- El copy pega en la vista "En esta sección podrás tener todo el control de tus Policies..." está en español mixto.
+**Alternative flows / edge cases**
+- The editors only render when `CKEditorLoad === true` to avoid loading without initial content.
+- The copy on the view "In this section you can have full control of your Policies..." is in mixed Spanish.
 
-### Roles con acceso
-- Depende de `app.permissions["configuration/policies"]`. Típicamente solo super-admin/owner.
+### Roles with access
+- Depends on `app.permissions["configuration/policies"]`. Typically only super-admin/owner.
 
-### Sub-funcionalidades / acciones
-- Editar TyC EN.
-- Editar TyC ES.
-- Editar Privacy EN.
-- Editar Privacy ES.
-- Guardar cada bloque independiente.
+### Sub-features / actions
+- Edit T&C EN.
+- Edit T&C ES.
+- Edit Privacy EN.
+- Edit Privacy ES.
+- Save each block independently.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/pages/Policies/Policies.jsx`.
 - `ckeditor4-react` — `CKEditor` component.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.permissions`, `app.menus`.
-- Estado local: `editorContent`, `editorContentSpanish`, `editorContentPrivacy`, `editorContentPrivacySpanish`, `CKEditorLoad`.
+- Local state: `editorContent`, `editorContentSpanish`, `editorContentPrivacy`, `editorContentPrivacySpanish`, `CKEditorLoad`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `configuration/policies?action=getCurrenciesPolicies` | On mount | Devuelve ambos tipos. |
-| POST  | `configuration/policies` | Al submit por bloque | Envía `policy_type`, `policy_content`, `policy_content_spanish`, `policy_active: 1`. |
+| GET   | `configuration/policies?action=getCurrenciesPolicies` | On mount | Returns both types. |
+| POST  | `configuration/policies` | On submit per block | Sends `policy_type`, `policy_content`, `policy_content_spanish`, `policy_active: 1`. |
 
-### Dependencias externas
-- `ckeditor4-react` — editor WYSIWYG.
+### External dependencies
+- `ckeditor4-react` — WYSIWYG editor.
 - `react-i18next`.
 
-### Notas de implementación
-- Los métodos `handleEditorChange` reciben `(event, editor)` de CKEditor4.
-- Enlaces cruzados: [[Terms and Conditions]], [[Privacy Policies]], [[Settings Root]].
+### Implementation notes
+- The `handleEditorChange` methods receive `(event, editor)` from CKEditor4.
+- Cross-links: [[Terms and Conditions]], [[Privacy Policies]], [[Settings Root]].

@@ -1,39 +1,45 @@
+---
+title: Footer
+tags: [barberlytics, frontend, legal-public, feature]
+updated: 2026-07-20
+type: feature
+---
 # Footer
 
-## Ruta
+## Route
 
-`interno` — componente compartido. Se renderiza embebido en cada pantalla pública que lo necesita (no está centralizado en el layout).
+`internal` — shared component. It is rendered embedded in each public screen that needs it (it is not centralized in the layout).
 
-## Funcional
+## Functional
 
-### Descripción
-Label de branding "Developed by Webtronick LLC © \<año\>" que aparece en el pie de todas las pantallas públicas (Login, VerifyOTP, ForgotNumber, SignUp, Contact, Terms, Privacy, 404). Incluye un botón flotante `?` que navega a la pantalla de contacto.
+### Description
+Branding label "Developed by Webtronick LLC © \<year\>" that appears in the footer of all public screens (Login, VerifyOTP, ForgotNumber, SignUp, Contact, Terms, Privacy, 404). It includes a floating `?` button that navigates to the contact screen.
 
-### Estructura visual
+### Visual structure
 ```
 Developed by Webtronick LLC © 2025          [ Company link  |  Help ? ]
 ```
 
-- **Izquierda**: texto con link a `https://webtronick.com`.
-- **Derecha**: link "Company" a Webtronick y/o botón flotante `?` a `/authenticate/contact`.
+- **Left**: text with a link to `https://webtronick.com`.
+- **Right**: "Company" link to Webtronick and/or a floating `?` button to `/authenticate/contact`.
 
-### Flujos
-1. Cualquier pantalla pública renderiza el footer directamente (no vía layout).
-2. Click en "Webtronick LLC" → abre `https://webtronick.com` en nueva pestaña.
-3. Click en `?` → navega a `/authenticate/contact`.
+### Flows
+1. Any public screen renders the footer directly (not via a layout).
+2. Click on "Webtronick LLC" → opens `https://webtronick.com` in a new tab.
+3. Click on `?` → navigates to `/authenticate/contact`.
 
-**Flujos alternativos / edge cases**
-- El componente `src/components/organisms/Footer.jsx` existe pero **no siempre se importa**: las pantallas públicas duplican el bloque `<div className="footer-branch">...</div>` inline. Deuda técnica clara.
+**Alternative flows / edge cases**
+- The `src/components/organisms/Footer.jsx` component exists but is **not always imported**: public screens duplicate the `<div className="footer-branch">...</div>` block inline. Clear technical debt.
 
-### Roles con acceso
-- **Todos** (público).
+### Roles with access
+- **All** (public).
 
 ---
 
-## Técnico
+## Technical
 
-### Componente
-- `src/components/organisms/Footer.jsx` — versión "canónica" pero poco usada. Contenido:
+### Component
+- `src/components/organisms/Footer.jsx` — the "canonical" but little-used version. Content:
   ```jsx
   <div className="footer-branch">
       <div className="d-flex justify-content-between">
@@ -47,8 +53,8 @@ Developed by Webtronick LLC © 2025          [ Company link  |  Help ? ]
   </div>
   ```
 
-### Usos inline (bloque duplicado)
-Cada uno de estos archivos repite el markup manualmente (con leves variaciones — algunos añaden el botón `?` flotante):
+### Inline uses (duplicated block)
+Each of these files manually repeats the markup (with slight variations — some add the floating `?` button):
 - `src/components/pages/Error404.jsx`
 - `src/components/pages/ForgotNumber.jsx`
 - `src/components/pages/TermsAndConditionsScreen.jsx`
@@ -58,16 +64,16 @@ Cada uno de estos archivos repite el markup manualmente (con leves variaciones �
 - `src/components/pages/VerifyOTP.jsx`
 - `src/components/pages/Contact.jsx`
 
-### Estado y contextos
-- Ninguno (componente estático).
+### State & contexts
+- None (static component).
 
-### Endpoints consumidos
-- Ninguno.
+### Endpoints consumed
+- None.
 
-### Dependencias externas
-- Font Awesome (icono `fa-regular fa-circle-question` para el `?`).
+### External dependencies
+- Font Awesome (icon `fa-regular fa-circle-question` for the `?`).
 
-### Notas de implementación
-- **Deuda técnica**: consolidar todos los usos inline al componente `<Footer />`.
-- El "branch label" (Webtronick LLC) es un requisito de licencia/acuerdo con el proveedor del template base.
-- Enlaces cruzados: [[Terms and Conditions]], [[Privacy Policies]], [[404]].
+### Implementation notes
+- **Technical debt**: consolidate all the inline uses into the `<Footer />` component.
+- The "branch label" (Webtronick LLC) is a licensing/agreement requirement with the base template provider.
+- Cross-links: [[Terms and Conditions]], [[Privacy Policies]], [[404]].

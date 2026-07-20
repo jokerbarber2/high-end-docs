@@ -1,62 +1,68 @@
+---
+title: Forgot Number
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Forgot Number
 
-## Ruta
+## Route
 
 `/authenticate/forgot-number`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla para recuperar el número asociado a una cuenta cuando el usuario ya no tiene acceso al teléfono. Envía un correo al email registrado con el link/instrucciones para cambiar el número.
+### Description
+Screen to recover the number associated with an account when the user no longer has access to the phone. It sends an email to the registered address with the link/instructions to change the number.
 
-### Flujos
-1. Usuario navega desde el Login (link "Forgot Number?").
-2. Ingresa su email en el `TextField` (patrón email + max 80 caracteres).
-3. Presiona "Send Mail" — se hace `POST /forgot-number`.
-4. Si `success: true`, la pantalla cambia a la vista "Check your email" con un `Alert` de éxito.
-5. Desde esa vista puede reenviar el correo con el mismo botón o pedir ayuda directa.
+### Flows
+1. The user navigates from the Login ("Forgot Number?" link).
+2. They enter their email in the `TextField` (email pattern + max 80 characters).
+3. They press "Send Mail" — a `POST /forgot-number` is made.
+4. If `success: true`, the screen switches to the "Check your email" view with a success `Alert`.
+5. From that view they can resend the email with the same button or ask for direct help.
 
-**Flujos alternativos / edge cases**
-- Botón "I can't get the email" → `/authenticate/contact`.
-- Botón "back" → `/authenticate`.
-- El backend puede devolver un correo asociado a la cuenta con el link para cambiar el número, que aterriza en `/change-number/:id` (ver [[Change Number]]).
+**Alternative flows / edge cases**
+- "I can't get the email" button → `/authenticate/contact`.
+- "back" button → `/authenticate`.
+- The backend may send an email associated with the account containing the link to change the number, which lands on `/change-number/:id` (see [[Change Number]]).
 
-### Roles con acceso
-- **Owner** (profile 1) — sí
-- **Admin** (profile 2) — sí
-- **Manager** (profile 3) — sí
-- **Receptionist** (profile 4) — sí
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
+### Roles with access
+- **Owner** (profile 1) — yes
+- **Admin** (profile 2) — yes
+- **Manager** (profile 3) — yes
+- **Receptionist** (profile 4) — yes
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
 
-### Sub-funcionalidades / acciones
-- Enviar correo con instrucciones.
-- Reenviar (submit del mismo form desde la vista posterior).
-- Ir a contacto si no llega el correo.
+### Sub-features / actions
+- Send email with instructions.
+- Resend (submit the same form from the follow-up view).
+- Go to contact if the email does not arrive.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/forgot-number` | Al enviar | Body: `{ email }`. |
+| POST  | `{urlBackend}/forgot-number` | On submit | Body: `{ email }`. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/ForgotNumber.jsx` — pantalla completa.
-- MUI `TextField` (no usa `InputEmail`), con `register` de `react-hook-form`.
+### Components
+- `src/components/pages/ForgotNumber.jsx` — complete screen.
+- MUI `TextField` (does not use `InputEmail`), with `register` from `react-hook-form`.
 - `ButtonPrimary`, `ButtonOutline`, `ButtonLink` (atoms).
 
-### Estado y contextos
+### State & contexts
 - `useState`: `loader`, `error`, `language`, `sendEmail`, `email`, `showMessageSucces`.
-- `useForm` para validación básica del email.
-- `useTranslation` para i18n.
+- `useForm` for basic email validation.
+- `useTranslation` for i18n.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-hook-form`, `react-i18next`, MUI.
 
-### Notas de implementación
-- **Bug**: en el `.then` con `success === false`, hace `setError(t(error.response.data.message))` pero `error` está fuera de scope (sólo definido en el `.catch`). Genera `ReferenceError`.
-- El segundo formulario (vista "check your email") vuelve a llamar a `handleFormForgotNumber`, actuando como "reenviar" — no hay endpoint dedicado.
-- Enlaces cruzados: [[Login]], [[Contact]], [[Change Number]].
+### Implementation notes
+- **Bug**: in the `.then` with `success === false`, it calls `setError(t(error.response.data.message))` but `error` is out of scope (only defined in the `.catch`). It throws a `ReferenceError`.
+- The second form (the "check your email" view) calls `handleFormForgotNumber` again, acting as a "resend" — there is no dedicated endpoint.
+- Cross-links: [[Login]], [[Contact]], [[Change Number]].

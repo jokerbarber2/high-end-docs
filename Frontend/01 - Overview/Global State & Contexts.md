@@ -1,14 +1,20 @@
+---
+title: Global State & Contexts
+tags: [barberlytics, frontend, overview, overview]
+updated: 2026-07-20
+type: overview
+---
 # Global State & Contexts
 
-> Tres contextos de React que sostienen el estado global de la app: `AppContext`, `LoaderContext`, `CalendarContext`.
+> Three React contexts that hold the app's global state: `AppContext`, `LoaderContext`, `CalendarContext`.
 
-## Ruta
+## Route
 
-`interno` — `src/context/`.
+`internal` — `src/context/`.
 
-## Descripción
+## Description
 
-La app **no** usa Redux ni Zustand: todo el estado global se propaga por tres `Context` con `useState`, expuestos como providers en `components/App.jsx` en el siguiente orden:
+The app does **not** use Redux or Zustand: all global state is propagated through three `Context`s with `useState`, exposed as providers in `components/App.jsx` in the following order:
 
 ```
 AppContextProvider
@@ -18,35 +24,35 @@ AppContextProvider
            └─ Init (shell)
 ```
 
-`CalendarContext` depende de `AppContext` (usa `app.timezone` para inicializar el datetime).
+`CalendarContext` depends on `AppContext` (it uses `app.timezone` to initialize the datetime).
 
 ## `AppContext` — `src/context/AppContext.jsx`
 
-### Provee
+### Provides
 
-Un objeto `app` con toda la sesión y configuración del usuario logueado, más el `setApp` para mutarlo.
+An `app` object with the entire session and configuration of the logged-in user, plus `setApp` to mutate it.
 
-### Estado inicial
+### Initial state
 
 ```js
 {
-  permissions:           [],       // mapa moduleAction → array de permisos ["view","create",...]
+  permissions:           [],       // moduleAction map → array of permissions ["view","create",...]
   menus:                 [],
   language:              'EN',
   customerNotifications: '',
   currency:              'USD',
   country:               'US',
-  formatHour:            12,       // 12 o 24
+  formatHour:            12,       // 12 or 24
   timezone:              'America/Bogota',
-  weekStart:             0,        // 0=Domingo, 1=Lunes
+  weekStart:             0,        // 0=Sunday, 1=Monday
   company:               null,     // company_id
-  profile:               null,     // 1..7 (ver User Profiles & Permissions)
-  profiles:              [],       // array de perfiles disponibles para el usuario
+  profile:               null,     // 1..7 (see User Profiles & Permissions)
+  profiles:              [],       // array of profiles available to the user
   locations:             [],
   locationId:            null,
   userPhoto:             '',
   userFullname:          '',
-  timeSlot:              30,       // minutos entre slots del calendario
+  timeSlot:              30,       // minutes between calendar slots
   startHour:             "08:00",
   endHour:               "18:00",
   onboarding: {
@@ -61,16 +67,16 @@ Un objeto `app` con toda la sesión y configuración del usuario logueado, más 
 }
 ```
 
-Notar que **no incluye `token`, `userPhoto` full, `startHour`, etc.** en el default, pero `Init.jsx` los hidrata desde `localStorage` en el primer render vía `returnInitInfo()`.
+Note that it **does not include `token`, full `userPhoto`, `startHour`, etc.** in the default, but `Init.jsx` hydrates them from `localStorage` on the first render via `returnInitInfo()`.
 
-### Setter expuesto
+### Exposed setter
 
-- `setApp(prev => ({...prev, ...cambios}))`.
+- `setApp(prev => ({...prev, ...changes}))`.
 
-### Dónde se inicializa
+### Where it is initialized
 
-- Se declara en `AppContextProvider` (`components/App.jsx` lo envuelve).
-- Se **hidrata** en `components/theme/Barberlytics/Init.jsx#returnInitInfo()` leyendo:
+- Declared in `AppContextProvider` (`components/App.jsx` wraps it).
+- **Hydrated** in `components/theme/Barberlytics/Init.jsx#returnInitInfo()` reading:
   - `localStorage.user` → `userFullname`
   - `localStorage.token`
   - `localStorage.profiles` (JSON)
@@ -86,33 +92,33 @@ Notar que **no incluye `token`, `userPhoto` full, `startHour`, etc.** en el defa
   - `localStorage.weekStart` (default `0`)
   - `localStorage.customerNotifications` (default `"EN"`)
   - `localStorage.startHour` (default `08:00`)
-  - `localStorage.endHour` (default `20:00`) — nota que el default del contexto es `18:00`, se pisa a `20:00` desde localStorage.
+  - `localStorage.endHour` (default `20:00`) — note that the context default is `18:00`, overridden to `20:00` from localStorage.
   - `localStorage.timeSlot` (default `30`)
-- Los `permissions` se llenan al procesar la respuesta de `POST /menu` en `Init.processingMenu`.
-- El `onboarding` se llena vía `useOnboarding().refresh()` (`GET /onboarding/status`) — sólo para perfiles 2 y 3.
+- `permissions` is filled by processing the `POST /menu` response in `Init.processingMenu`.
+- `onboarding` is filled via `useOnboarding().refresh()` (`GET /onboarding/status`) — only for profiles 2 and 3.
 
-### Ejemplos de consumidores
+### Example consumers
 
-- `components/organisms/Aside.jsx` → lee `app.permissions["<module>"]` para pintar cada item del menú.
-- `hooks/useFecth.js` → lee `app.token`, `app.profile`, `app.company`, `app.locationId`, `app.timezone` para armar headers de axios.
-- `components/Migrar/HeaderScreen/DropdownProfile.jsx` → cambia `app.profile` para hacer switch de perfiles.
-- `utils/handlerApp.jsx` → sincroniza `permissions` localmente y usa `app.language`, `app.formatHour`, `app.currency` para formateo.
-- `components/Migrar/screens/Calendar/*` → usa `app.profile` para gates de rol y `app.locationId` para filtrar consultas.
-- `hooks/useOnboarding.js` → actualiza `app.onboarding`.
+- `components/organisms/Aside.jsx` → reads `app.permissions["<module>"]` to render each menu item.
+- `hooks/useFecth.js` → reads `app.token`, `app.profile`, `app.company`, `app.locationId`, `app.timezone` to build the axios headers.
+- `components/Migrar/HeaderScreen/DropdownProfile.jsx` → changes `app.profile` to switch profiles.
+- `utils/handlerApp.jsx` → syncs `permissions` locally and uses `app.language`, `app.formatHour`, `app.currency` for formatting.
+- `components/Migrar/screens/Calendar/*` → uses `app.profile` for role gates and `app.locationId` to filter queries.
+- `hooks/useOnboarding.js` → updates `app.onboarding`.
 
 ## `LoaderContext` — `src/context/LoaderContext.jsx`
 
-### Provee
+### Provides
 
-- `loader` (boolean) — visibilidad del spinner global.
-- `setLoaderInner(bool)` — setter interno.
+- `loader` (boolean) — visibility of the global spinner.
+- `setLoaderInner(bool)` — internal setter.
 
-### Ejemplos de consumidores
+### Example consumers
 
-- `components/theme/Barberlytics/Init.jsx` → renderiza `<Loader/>` cuando `loader === true`.
-- `utils/handlerApp.jsx` → expone `setLoader(v)` como wrapper directo de `setLoaderInner`, para que cualquier componente pueda controlar el spinner con `HandlerApp().setLoader(true)`.
+- `components/theme/Barberlytics/Init.jsx` → renders `<Loader/>` when `loader === true`.
+- `utils/handlerApp.jsx` → exposes `setLoader(v)` as a direct wrapper of `setLoaderInner`, so any component can control the spinner with `HandlerApp().setLoader(true)`.
 
-### Patrón de uso
+### Usage pattern
 
 ```jsx
 const handlerApp = HandlerApp();
@@ -122,11 +128,11 @@ api.get("/x").then(...).finally(() => handlerApp.setLoader(false));
 
 ## `CalendarContext` — `src/context/CalendarContext.jsx`
 
-### Provee
+### Provides
 
-Objeto `calendar` + `setCalendar` con el estado del calendario/pantalla de citas.
+A `calendar` object + `setCalendar` with the state of the calendar/appointments screen.
 
-### Estado inicial
+### Initial state
 
 ```js
 {
@@ -146,32 +152,32 @@ Objeto `calendar` + `setCalendar` con el estado del calendario/pantalla de citas
 }
 ```
 
-El valor del contexto se memoiza con `useMemo(() => ({calendar, setCalendar}), [calendar, setCalendar])` para evitar re-renders innecesarios en consumidores.
+The context value is memoized with `useMemo(() => ({calendar, setCalendar}), [calendar, setCalendar])` to avoid unnecessary re-renders in consumers.
 
-### Ejemplos de consumidores
+### Example consumers
 
-- `components/Migrar/screens/Calendar/CalendarScreen.jsx` — hidrata `barberSelected`, `view`, `date`, `team`.
-- `components/Migrar/screens/Calendar/CalendarTeam.jsx` / `CalendarBarber.jsx` / `Month.jsx` — leen `view`, `date`, `team`.
-- Otros widgets del dashboard que dependen del barbero seleccionado.
+- `components/Migrar/screens/Calendar/CalendarScreen.jsx` — hydrates `barberSelected`, `view`, `date`, `team`.
+- `components/Migrar/screens/Calendar/CalendarTeam.jsx` / `CalendarBarber.jsx` / `Month.jsx` — read `view`, `date`, `team`.
+- Other dashboard widgets that depend on the selected barber.
 
-### Dependencias
+### Dependencies
 
-Consume `AppContext` (para `app.timezone` en el `datetime`/`date` inicial). El contexto debe ir **debajo** de `AppContext` en el árbol (así está en `App.jsx`).
+Consumes `AppContext` (for `app.timezone` in the initial `datetime`/`date`). The context must sit **below** `AppContext` in the tree (as it is in `App.jsx`).
 
-## Patrón general
+## General pattern
 
-- No hay `useReducer`, todos usan `useState`.
-- Ningún contexto persiste automáticamente en `localStorage` — la persistencia se hace desde los consumidores (por ejemplo `DropdownProfile.jsx` guarda `profile` en `localStorage` al mismo tiempo que hace `setApp`).
-- La hidratación desde `localStorage` a `AppContext` ocurre una única vez en `Init.jsx` al montar.
-- Los `permissions` viven dentro de `app.permissions` (no como contexto propio).
+- There is no `useReducer`; they all use `useState`.
+- No context persists automatically to `localStorage` — persistence is done from the consumers (for example, `DropdownProfile.jsx` saves `profile` to `localStorage` at the same time it calls `setApp`).
+- Hydration from `localStorage` into `AppContext` happens once, in `Init.jsx`, on mount.
+- `permissions` lives inside `app.permissions` (not as its own context).
 
-## Notas / hallazgos
+## Notes / findings
 
-- `AppContext` no incluye `token` en el default aunque `Init` lo hidrata — puede confundir al leer el código. Sería más consistente incluirlo (`token: null`) en el default.
-- El default `endHour` del contexto (`"18:00"`) difiere del default del hydrate (`"20:00"`). Genera "flash" si el user no tiene aún endHour en localStorage.
-- No hay separación por dominio: todo cabe en `AppContext`. Con la app creciendo, considerar dividir sesión/config/onboarding en contextos separados o migrar a Zustand/Redux Toolkit.
+- `AppContext` does not include `token` in the default even though `Init` hydrates it — this can be confusing when reading the code. It would be more consistent to include it (`token: null`) in the default.
+- The context's default `endHour` (`"18:00"`) differs from the hydrate default (`"20:00"`). This causes a "flash" if the user does not yet have `endHour` in localStorage.
+- There is no domain separation: everything fits into `AppContext`. As the app grows, consider splitting session/config/onboarding into separate contexts or migrating to Zustand/Redux Toolkit.
 
-## Enlaces
+## Links
 
 - `[[Architecture]]`
 - `[[Services Layer]]`

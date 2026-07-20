@@ -1,63 +1,69 @@
+---
+title: Brands
+tags: [barberlytics, frontend, inventory, feature]
+updated: 2026-07-20
+type: feature
+---
 # Brands
 
-## Ruta
+## Route
 
-`/inventory/brands` — listado
-`/inventory/brands/view/:id` — vista
-`/inventory/brands/create` — crear
-`/inventory/brands/edit/:id` — editar
+`/inventory/brands` — listing
+`/inventory/brands/view/:id` — view
+`/inventory/brands/create` — create
+`/inventory/brands/edit/:id` — edit
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD de marcas de productos. Se consumen en el formulario de productos como selector.
+### Description
+CRUD of product brands. They are consumed in the product form as a selector.
 
-### Flujos
-1. Listado: `GET inventory/brands` en `DataTable`.
-2. Acciones por fila: view (`/inventory/brands/view/:id`), update (`/inventory/brands/edit/:id`), delete (`DELETE inventory/brands/:id`), active/inactive (toggle).
-3. Búsqueda por texto.
-4. Formulario: campo único `brand_name`.
-5. Crear: `POST inventory/brands`; editar: `PUT inventory/brands/:id`.
+### Flows
+1. Listing: `GET inventory/brands` in a `DataTable`.
+2. Per-row actions: view (`/inventory/brands/view/:id`), update (`/inventory/brands/edit/:id`), delete (`DELETE inventory/brands/:id`), active/inactive (toggle).
+3. Text search.
+4. Form: single `brand_name` field.
+5. Create: `POST inventory/brands`; edit: `PUT inventory/brands/:id`.
 
-**Flujos alternativos / edge cases**
-- Refresh manual desde la tabla.
+**Alternative flows / edge cases**
+- Manual refresh from the table.
 
-### Roles con acceso
-- `inventory/brands` en `app.permissions`.
+### Roles with access
+- `inventory/brands` in `app.permissions`.
 
-### Sub-funcionalidades / acciones
-- Crear, ver, editar, eliminar, activar/desactivar marca.
+### Sub-features / actions
+- Create, view, edit, delete, activate/deactivate a brand.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Brands/Brands.jsx` — listado.
+### Components
+- `src/components/pages/Brands/Brands.jsx` — listing.
 - `src/components/pages/Brands/BrandsForms.jsx` — create/edit.
-- `src/components/pages/Brands/BrandsView.jsx` — detalle.
+- `src/components/pages/Brands/BrandsView.jsx` — detail.
 - `react-data-table-component`.
 - `src/utils/BoldSelect.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `permissions`, `menus`, `filters`, `filterText`, `formData`.
 - `useContext(AppContext)` — `app.permissions`, `app.menus`.
 - `react-hook-form`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `inventory/brands` | Listado | — |
+| GET | `inventory/brands` | Listing | — |
 | GET | `inventory/brands/:id` | View / Edit | — |
-| GET | `inventory/brands?action=getParamsUpdate` | Al abrir el form | — |
-| POST | `inventory/brands` | Crear | — |
-| PUT | `inventory/brands/:id` | Editar / active / inactive | Toggle usa body `{action:'updateStatus', status}`. |
+| GET | `inventory/brands?action=getParamsUpdate` | On opening the form | — |
+| POST | `inventory/brands` | Create | — |
+| PUT | `inventory/brands/:id` | Edit / active / inactive | Toggle uses body `{action:'updateStatus', status}`. |
 | DELETE | `inventory/brands/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - MUI (`TextField`), `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- El componente registra `parent = "Services"` en el estado de menús — probable copy-paste; el módulo real es Inventory.
-- Enlaces cruzados: [[Products]], [[Product Form]].
+### Implementation notes
+- The component registers `parent = "Services"` in the menus state — likely copy-paste; the real module is Inventory.
+- Cross-links: [[Products]], [[Product Form]].

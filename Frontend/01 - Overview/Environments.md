@@ -1,18 +1,24 @@
+---
+title: Environments
+tags: [barberlytics, frontend, overview, overview]
+updated: 2026-07-20
+type: overview
+---
 # Environments
 
-> Configuración de entornos (local, dev, staging, prod). Cómo se selecciona uno u otro.
+> Environment configuration (local, dev, staging, prod). How one is selected over another.
 
-## Ruta
+## Route
 
-`interno` — archivos `src/env-*.js`.
+`internal` — `src/env-*.js` files.
 
-## Descripción
+## Description
 
-La app **no** usa variables de entorno de CRA (`REACT_APP_*`). En su lugar hay cuatro archivos JavaScript exportando un objeto `env` con la URL del backend y el prefijo de colecciones Firebase, más un ejemplo. El archivo activo se elige manualmente ajustando los imports a `env-local` (ver más abajo).
+The app does **not** use CRA environment variables (`REACT_APP_*`). Instead there are four JavaScript files exporting an `env` object with the backend URL and the Firebase collection prefix, plus an example. The active file is chosen manually by pointing the imports at `env-local` (see below).
 
-## Archivos
+## Files
 
-### `src/env-local.js` (archivo activo — el que se importa en el código)
+### `src/env-local.js` (active file — the one imported by the code)
 
 ```js
 const env = {
@@ -25,11 +31,11 @@ const env = {
 export default env;
 ```
 
-Este es el archivo que efectivamente se importa (`import env from "../env-local"`). Contiene comentarios con URLs alternativas para hacer swap manual entre local, staging, prod, etc.
+This is the file that is actually imported (`import env from "../env-local"`). It contains comments with alternative URLs for manually swapping between local, staging, prod, etc.
 
 ### `src/env-local.example.js`
 
-Plantilla apuntando a `https://backend-local.barberlytics.com` con colección `bookings_dev`. Se copia a `env-local.js` cuando se clona el proyecto.
+A template pointing at `https://backend-local.barberlytics.com` with the `bookings_dev` collection. It is copied to `env-local.js` when the project is cloned.
 
 ### `src/env-dev.js`
 
@@ -40,7 +46,7 @@ const env = {
 }
 ```
 
-Nota: el nombre `dev` es engañoso, apunta a producción (parece un typo histórico).
+Note: the `dev` name is misleading — it points at production (looks like a historical typo).
 
 ### `src/env-staging.js`
 
@@ -60,41 +66,41 @@ const env = {
 }
 ```
 
-## Variables exportadas
+## Exported variables
 
-| Variable | Tipo | Uso |
+| Variable | Type | Usage |
 |----------|------|-----|
-| `urlBackend` | string | `baseURL` de `axios` en `hooks/useFecth.js` y en llamadas directas de `Login.jsx` / `VerifyOTP.jsx`. |
-| `collectionFirebase` | string | Prefijo de colecciones Firestore. Se concatena en `useCalendarUpdate.js`: `${prefix}_bookings`, `${prefix}_blocktimes`. |
+| `urlBackend` | string | `baseURL` for `axios` in `hooks/useFecth.js` and in direct calls from `Login.jsx` / `VerifyOTP.jsx`. |
+| `collectionFirebase` | string | Firestore collection prefix. Concatenated in `useCalendarUpdate.js`: `${prefix}_bookings`, `${prefix}_blocktimes`. |
 
-## Cómo se selecciona un entorno
+## How an environment is selected
 
-**Selección manual — no automática.**
+**Manual selection — not automatic.**
 
-Todos los `import env from "../env-local"` (o `"../../env-local"`) apuntan al archivo `env-local.js`. Para cambiar de entorno hay dos caminos:
+All `import env from "../env-local"` (or `"../../env-local"`) statements point at the `env-local.js` file. To switch environments there are two paths:
 
-1. Editar `env-local.js` y cambiar el `urlBackend`/`collectionFirebase` a la línea correspondiente (los otros valores están comentados).
-2. Reemplazar el archivo `env-local.js` en el pipeline de build (por ejemplo copiar `env-prod.js` sobre `env-local.js` antes de `react-scripts build`).
+1. Edit `env-local.js` and change `urlBackend`/`collectionFirebase` to the corresponding line (the other values are commented out).
+2. Replace the `env-local.js` file in the build pipeline (for example, copy `env-prod.js` over `env-local.js` before `react-scripts build`).
 
-Este mecanismo se ve reforzado por commits recientes como `d7530b09 update dns for ssl connection` y `65b74134 refactor: change backend url`, que modifican `env-local.js` directamente.
+This mechanism is reinforced by recent commits such as `d7530b09 update dns for ssl connection` and `65b74134 refactor: change backend url`, which modify `env-local.js` directly.
 
-## Consumidores del env
+## Env consumers
 
-Todos importan desde `env-local`. Buscar `env-local` en el repo devuelve las siguientes referencias principales:
+They all import from `env-local`. Searching for `env-local` in the repo returns the following main references:
 
 - `src/hooks/useFecth.js` → `axios.create({ baseURL: env.urlBackend, ... })`.
-- `src/hooks/useCalendarUpdate.js` → construye rutas de Firestore.
+- `src/hooks/useCalendarUpdate.js` → builds Firestore paths.
 - `src/components/pages/Login.jsx` → `axios.post(env.urlBackend + "/login", ...)`.
 - `src/components/pages/VerifyOTP.jsx` → `axios.post(env.urlBackend + "/verifylogin", ...)`.
-- Otras pantallas que hacen requests puntuales fuera de `useFetch`.
+- Other screens that make one-off requests outside `useFetch`.
 
-## Notas / deuda técnica
+## Notes / technical debt
 
-- **Riesgo de commit accidental**: `env-local.js` está versionado (aparece en git) y suele contener URLs distintas por dev. Cualquier cambio se filtra al equipo. Idealmente `env-local.js` debería estar en `.gitignore` y usar `env-local.example.js` como plantilla — verificar `.gitignore` antes de cambiar el esquema.
-- **`env-dev.js` apunta a producción**: es un naming histórico. Confirmar con el equipo si es intencional o si `dev` debería apuntar a un backend de desarrollo.
-- **`firebaseConfig` está hardcodeado** en `src/firebaseConfig.js` y `src/firebase/config-firebase.jsx`, no toma en cuenta el entorno. Todos los entornos comparten el proyecto Firebase `barberlytics-dev`. La segregación por entorno se hace únicamente por prefijo de colección (`bookings_dev|staging|prod`).
+- **Risk of accidental commit**: `env-local.js` is versioned (it shows up in git) and usually contains different URLs per developer. Any change leaks to the team. Ideally `env-local.js` should be in `.gitignore`, using `env-local.example.js` as the template — check `.gitignore` before changing the scheme.
+- **`env-dev.js` points at production**: this is historical naming. Confirm with the team whether it is intentional or whether `dev` should point at a development backend.
+- **`firebaseConfig` is hardcoded** in `src/firebaseConfig.js` and `src/firebase/config-firebase.jsx`, and does not take the environment into account. All environments share the `barberlytics-dev` Firebase project. Per-environment segregation is done solely by collection prefix (`bookings_dev|staging|prod`).
 
-## Enlaces
+## Links
 
 - `[[Tech Stack]]`
 - `[[Firebase]]`

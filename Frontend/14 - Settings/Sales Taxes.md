@@ -1,55 +1,61 @@
+---
+title: Sales Taxes
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Sales Taxes
 
-## Ruta
+## Route
 
 `/sales-taxes`
 
-## Funcional
+## Functional
 
-### Descripción
-Gestión de grupos de impuestos operativos aplicables a productos y servicios. Un `taxgroup` agrupa uno o más `tax` con su porcentaje. Los grupos se listan en cards con edición/borrado.
+### Description
+Management of operational tax groups applicable to products and services. A `taxgroup` groups one or more `tax` with its percentage. The groups are listed in cards with edit/delete.
 
-### Flujos
-1. Usuario entra a `/sales-taxes`.
-2. `GET settings/taxesgroup` devuelve la lista con `taxes[]` anidados.
-3. Se muestran cards con nombre y todas las tasas ("Rates: IVA 19%, ...").
-4. Click "Add new" → `RightModal` con `BodyTaxesModal` (form para crear/editar grupo con múltiples rates).
-5. `handleSubmit` en el modal se dispara vía `setIsSubmit(randomNumber)` desde el botón "Save" del footer.
-6. Click "Edit" en card → mismo modal con `selectedTaxGroup`.
-7. Delete → `CentralModal` de confirmación → `DELETE settings/taxesgroup/:id`.
+### Flows
+1. The user goes to `/sales-taxes`.
+2. `GET settings/taxesgroup` returns the list with nested `taxes[]`.
+3. Cards are shown with the name and all the rates ("Rates: VAT 19%, ...").
+4. Click "Add new" → `RightModal` with `BodyTaxesModal` (form to create/edit a group with multiple rates).
+5. `handleSubmit` in the modal is triggered via `setIsSubmit(randomNumber)` from the footer's "Save" button.
+6. Click "Edit" on a card → same modal with `selectedTaxGroup`.
+7. Delete → `CentralModal` confirmation → `DELETE settings/taxesgroup/:id`.
 
-**Flujos alternativos / edge cases**
-- Sin grupos: `EmptyState` con imagen `taxes`.
-- Log `console.log(data, "dataaa")` presente en producción (deuda).
+**Alternative flows / edge cases**
+- No groups: `EmptyState` with the `taxes` image.
+- `console.log(data, "dataaa")` log present in production (debt).
 
-### Roles con acceso
-- **Owner / Admin / Manager** — según `SettingsScreen`.
+### Roles with access
+- **Owner / Admin / Manager** — per `SettingsScreen`.
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Add / Edit / Delete grupo de impuestos.
+### Sub-features / actions
+- Add / Edit / Delete a tax group.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Settings/TaxesScreen.jsx`.
 - `src/components/atoms/RightModal/BodyTaxesModal.jsx`.
 - `RightModal`, `CentralModal`, `CardEditAndDelete`, `EmptyState`.
 
-### Estado y contextos
-- Estado local: `data`, `id` (a borrar), `isSubmit`, `isModalVisible`, `isModalCancel`, `selectedTaxGroup`, `showResult`.
+### State & contexts
+- Local state: `data`, `id` (to delete), `isSubmit`, `isModalVisible`, `isModalCancel`, `selectedTaxGroup`, `showResult`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/taxesgroup` | On mount | Devuelve grupos con `taxes[]`. |
-| DELETE| `settings/taxesgroup/:id` | Al confirmar borrar | — |
+| GET   | `settings/taxesgroup` | On mount | Returns groups with `taxes[]`. |
+| DELETE| `settings/taxesgroup/:id` | On confirming delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`.
 
-### Notas de implementación
-- **Duplica funcionalidad** con `/configuration/taxesgroup` (`TaxesGroup.jsx`), que es la versión antigua con `DataTable`. Ver [[Taxes Group]].
-- Enlaces cruzados: [[Settings Root]], [[Taxes Group]], [[Sales Pricing]].
+### Implementation notes
+- **Duplicates functionality** with `/configuration/taxesgroup` (`TaxesGroup.jsx`), which is the old version with a `DataTable`. See [[Taxes Group]].
+- Cross-links: [[Settings Root]], [[Taxes Group]], [[Sales Pricing]].

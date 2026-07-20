@@ -1,63 +1,69 @@
+---
+title: Payment Devices
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Payment Devices
 
-## Ruta
+## Route
 
 `/devices`
 
-## Funcional
+## Functional
 
-### Descripción
-Registro y gestión de dispositivos físicos de POS (terminales de tarjeta) asociados a una sucursal. Se usa cuando la sucursal opera con un terminal físico que se comunica con Barberlytics vía TPN + auth key.
+### Description
+Registration and management of physical POS devices (card terminals) associated with a location. It is used when the location operates with a physical terminal that communicates with Barberlytics via TPN + auth key.
 
-### Flujos
-1. Usuario entra a `/devices` (aparece en `SettingsScreen` solo si `app.locationId !== ""`).
-2. `GET devices/pos` devuelve los devices de la sucursal.
-3. Se listan en `CardEditAndDelete` con nombre + serial + sucursal.
-4. Click "Add new" o botón de card "Edit" → `RightModal2` con formulario:
-   - `devicepos_name` (nombre visible).
+### Flows
+1. The user goes to `/devices` (appears in `SettingsScreen` only if `app.locationId !== ""`).
+2. `GET devices/pos` returns the location's devices.
+3. They are listed in `CardEditAndDelete` with name + serial + location.
+4. Click "Add new" or a card's "Edit" button → `RightModal2` with a form:
+   - `devicepos_name` (visible name).
    - `devicepos_sn` (serial number).
-   - `devicepos_tpn` (Terminal Product Number, input numérico).
-   - `devicepos_authkey` (auth key del terminal).
-5. Guardar → `POST devices/pos` (create) o `PUT devices/pos/:id` (update). Se inyecta `location_id: app.locationId`.
-6. Borrar → `CentralModal` → `DELETE devices/pos/:id`.
+   - `devicepos_tpn` (Terminal Product Number, numeric input).
+   - `devicepos_authkey` (terminal auth key).
+5. Save → `POST devices/pos` (create) or `PUT devices/pos/:id` (update). `location_id: app.locationId` is injected.
+6. Delete → `CentralModal` → `DELETE devices/pos/:id`.
 
-**Flujos alternativos / edge cases**
-- Sin devices: `EmptyState` con imagen `device` y CTA.
-- El modal usa `useEffect` para prellenar campos cuando `selectedItem` cambia.
-- El mensaje de éxito al borrar dice `closedPeriods.delete` (copy/paste bug de i18n key).
+**Alternative flows / edge cases**
+- No devices: `EmptyState` with the `device` image and a CTA.
+- The modal uses `useEffect` to prefill fields when `selectedItem` changes.
+- The success message on delete says `closedPeriods.delete` (i18n key copy/paste bug).
 
-### Roles con acceso
-- **Owner / Admin / Manager** — si tienen locación seleccionada.
+### Roles with access
+- **Owner / Admin / Manager** — if they have a location selected.
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Add / Edit / Delete device.
+### Sub-features / actions
+- Add / Edit / Delete a device.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Settings/PaymentDevicesScreen.jsx`.
 - `src/components/Migrar/componentes/Inputs/InputNumber/InputNumber`.
 - `RightModal2`, `CentralModal`, `CardEditAndDelete`, `EmptyState`.
 
-### Estado y contextos
-- `AppContext` — `app.locationId` (dispara el `sendRequest`).
+### State & contexts
+- `AppContext` — `app.locationId` (triggers the `sendRequest`).
 - `useForm` (react-hook-form).
-- Estado local: `data`, `selectedItem`, `openModalEdit`, `openModalDelete`, `showResult`.
+- Local state: `data`, `selectedItem`, `openModalEdit`, `openModalDelete`, `showResult`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `devices/pos` | On mount y al cambiar `locationId` | — |
-| POST  | `devices/pos` | Create | Inyecta `location_id`. |
-| PUT   | `devices/pos/:id` | Update | Inyecta `location_id`. |
+| GET   | `devices/pos` | On mount and when `locationId` changes | — |
+| POST  | `devices/pos` | Create | Injects `location_id`. |
+| PUT   | `devices/pos/:id` | Update | Injects `location_id`. |
 | DELETE| `devices/pos/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- La clave i18n del mensaje de delete está mal (`closedPeriods.delete` en vez de una propia del módulo devices).
-- Enlaces cruzados: [[Settings Root]], [[Payment Integration]], [[Payment Gateways]].
+### Implementation notes
+- The i18n key for the delete message is wrong (`closedPeriods.delete` instead of one belonging to the devices module).
+- Cross-links: [[Settings Root]], [[Payment Integration]], [[Payment Gateways]].

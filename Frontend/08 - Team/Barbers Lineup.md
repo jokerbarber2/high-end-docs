@@ -1,66 +1,72 @@
+---
+title: Barbers Lineup
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barbers Lineup
 
-## Ruta
+## Route
 
 `/team/barbers/lineup`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración del orden en que se asignan los barberos para atención presencial (walk-in) y para reservas online. Tiene dos sub-tabs (Walk-in / Online), cada uno con su propio formulario de ordenamiento.
+### Description
+Configuration of the order in which barbers are assigned for in-person service (walk-in) and for online bookings. It has two sub-tabs (Walk-in / Online), each with its own ordering form.
 
 ### Sub-tabs
-1. **Walk-in** (`WalkinFormScreen`) — orden para clientes que llegan sin cita.
-2. **Online** (`OnlineFormScreen`) — orden para reservas en línea.
+1. **Walk-in** (`WalkinFormScreen`) — order for customers who arrive without an appointment.
+2. **Online** (`OnlineFormScreen`) — order for online bookings.
 
-### Flujos
-1. Requiere `app.locationId`; si no lo hay redirige a `/team/barbers`.
-2. Cada tab carga y edita su propio arreglo (`walkInForm`, `onlineForm`).
-3. Al pulsar Save → `POST team/barbers/lineup/walkin-online` con:
+### Flows
+1. Requires `app.locationId`; if missing it redirects to `/team/barbers`.
+2. Each tab loads and edits its own array (`walkInForm`, `onlineForm`).
+3. On Save → `POST team/barbers/lineup/walkin-online` with:
    ```
    {
      online_form: onlineForm,
      walkin_form: walkInForm
    }
    ```
-4. Éxito → toast + navega a `/team/barbers` (screen 0).
+4. On success → toast + navigates to `/team/barbers` (screen 0).
 
-**Flujos alternativos / edge cases**
-- Cancelar dispara modal desde `HeaderEditScreen`.
-- El componente comparte estructura visual con [[Booking Lineup]].
+**Alternative flows / edge cases**
+- Cancel triggers a modal from `HeaderEditScreen`.
+- The component shares its visual structure with [[Booking Lineup]].
 
-### Roles con acceso
-- Requiere `app.permissions["team/barbers/lineup/walkin-online"]` con `view`/`update`.
+### Roles with access
+- Requires `app.permissions["team/barbers/lineup/walkin-online"]` with `view`/`update`.
 
-### Sub-funcionalidades / acciones
-- Reordenar barberos por drag/drop (implementado en sub-forms).
-- Guardar.
+### Sub-features / actions
+- Reorder barbers via drag/drop (implemented in the sub-forms).
+- Save.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/LineUp/WalkinAndOnline/WalkinAndOnlineTabs.jsx` — orquestador.
+### Components
+- `src/components/Migrar/screens/Team/LineUp/WalkinAndOnline/WalkinAndOnlineTabs.jsx` — orchestrator.
 - `WalkinFormScreen.jsx`, `OnlineFormScreen.jsx` — sub-forms.
 - `Migrar/HeaderScreen/HeaderEditScreen`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `index`, `sendData`, `walkInForm`, `onlineForm`.
 - `useContext(AppContext)` — `app.locationId`.
 - `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
 | POST | `team/barbers/lineup/walkin-online` | Submit | Body `{online_form, walkin_form}`. |
 
-Cada sub-form carga por su cuenta la lista actual del backend.
+Each sub-form loads the current list from the backend on its own.
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom`.
 - `react-i18next`.
 
-### Notas de implementación
-- Autor: Victor Duran, 2025-02-01 (versión 1.1.0).
-- Enlaces cruzados: [[Booking Lineup]], [[Barbers List]].
+### Implementation notes
+- Author: Victor Duran, 2025-02-01 (version 1.1.0).
+- Cross-links: [[Booking Lineup]], [[Barbers List]].

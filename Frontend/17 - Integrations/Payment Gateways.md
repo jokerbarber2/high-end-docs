@@ -1,86 +1,92 @@
+---
+title: Payment Gateways
+tags: [barberlytics, frontend, integrations, feature]
+updated: 2026-07-20
+type: feature
+---
 # Payment Gateways
 
-## Descripción
+## Description
 
-Barberlytics Web se integra con varios gateways de pago para diferentes propósitos:
+Barberlytics Web integrates with several payment gateways for different purposes:
 
-| Gateway | Propósito | Pantalla | Endpoint backend |
+| Gateway | Purpose | Screen | Backend endpoint |
 |---|---|---|---|
-| **Stripe** | Procesar pagos de la sucursal (cobrar a los clientes finales de la barbería) | [[Payment Integration]] (`/payment-integration`) | `settings/stripe`, `settings/stripe/account` |
-| **Bold** | Tokenizar tarjetas del owner para cobrar la suscripción de Barberlytics | [[Manage Payment Method]] (`/settings/manage-payment`) | `payment-methods`, `payment-methods/register/token/card` |
-| **Terminal POS físico** | Cobrar en la barbería con lector físico (TPN + auth key) | [[Payment Devices]] (`/devices`) | `devices/pos` |
+| **Stripe** | Process the location's payments (charge the barbershop's end customers) | [[Payment Integration]] (`/payment-integration`) | `settings/stripe`, `settings/stripe/account` |
+| **Bold** | Tokenize the owner's cards to charge the Barberlytics subscription | [[Manage Payment Method]] (`/settings/manage-payment`) | `payment-methods`, `payment-methods/register/token/card` |
+| **Physical POS terminal** | Charge in the barbershop with a physical reader (TPN + auth key) | [[Payment Devices]] (`/devices`) | `devices/pos` |
 
-Los tres viven en el módulo Settings pero cumplen roles distintos:
-- Stripe = la barbería cobra a sus clientes.
-- Bold = Barberlytics cobra a la barbería.
-- POS = terminal físico complementario.
+All three live in the Settings module but fulfill different roles:
+- Stripe = the barbershop charges its customers.
+- Bold = Barberlytics charges the barbershop.
+- POS = complementary physical terminal.
 
 ## Stripe
 
 ### Frontend
 - `src/components/Migrar/screens/Settings/PaymentIntegration.jsx`.
-- Solo se recogen las **API keys** (`stripe_public_key`, `stripe_secret_key`) y se envían al backend.
-- **No se usa el SDK de Stripe** (`@stripe/stripe-js`) en el frontend. Todo el procesamiento va por backend.
-- Botón "Test connection" hace `POST settings/stripe/account` para validar credenciales.
+- Only the **API keys** (`stripe_public_key`, `stripe_secret_key`) are collected and sent to the backend.
+- The Stripe SDK (`@stripe/stripe-js`) is **not used** in the frontend. All processing goes through the backend.
+- The "Test connection" button does `POST settings/stripe/account` to validate credentials.
 
 ### Endpoints
-| Verbo | Ruta | Uso |
+| Verb | Path | Use |
 |-------|------|-----|
-| GET   | `settings/stripe` | Traer keys actuales |
-| POST  | `settings/stripe` | Guardar keys |
-| POST  | `settings/stripe/account` | Test de conexión |
+| GET   | `settings/stripe` | Fetch current keys |
+| POST  | `settings/stripe` | Save keys |
+| POST  | `settings/stripe/account` | Connection test |
 
-### Notas
-- Solo modo test soportado hoy (los enlaces apuntan a `dashboard.stripe.com/test/apikeys`).
-- Las keys se guardan por sucursal (`app.locationId`).
+### Notes
+- Only test mode is supported today (the links point to `dashboard.stripe.com/test/apikeys`).
+- The keys are stored per location (`app.locationId`).
 
-## Bold (gateway de suscripción)
+## Bold (subscription gateway)
 
 ### Frontend
 - `src/components/Migrar/screens/Settings/ManagePaymentMothodScreen.jsx`.
-- `src/components/atoms/RightModal/BodyBillingPayModal.jsx` — form que redirige al gateway externo.
-- Utilidad: `src/utils/BoldSelect.jsx`, `src/utils/BoldLogin.jsx` (`Logout` — no confundir con el gateway).
+- `src/components/atoms/RightModal/BodyBillingPayModal.jsx` — form that redirects to the external gateway.
+- Utilities: `src/utils/BoldSelect.jsx`, `src/utils/BoldLogin.jsx` (`Logout` — not to be confused with the gateway).
 
-### Flujo
-1. Usuario click "Add payment method" → se abre modal con datos.
-2. Al confirmar, se redirige al gateway Bold con los parámetros de la transacción.
-3. Bold procesa y retorna al mismo `/settings/manage-payment` con query params:
+### Flow
+1. The user clicks "Add payment method" → a modal with data opens.
+2. On confirming, they are redirected to the Bold gateway with the transaction parameters.
+3. Bold processes and returns to the same `/settings/manage-payment` with query params:
    - `responseCode`, `transactionReferenceId`, `transactionNumber`, `batchNumber`, `cardType`, `cardLast4Digit`, `transactionId`, `responseApprovalCode`, `RRN`, `totalAmount`, `amount`, `responseCardToken`, `consumerId`.
-4. El frontend lee los params, valida `responseCode === "200"` y hace `POST payment-methods/register/token/card` con todo el body.
-5. Después limpia los query params con `handleResetParams`.
+4. The frontend reads the params, validates `responseCode === "200"`, and does `POST payment-methods/register/token/card` with the whole body.
+5. It then clears the query params with `handleResetParams`.
 
 ### Endpoints
-| Verbo | Ruta | Uso |
+| Verb | Path | Use |
 |-------|------|-----|
-| GET   | `payment-methods` | Listar tarjetas |
-| POST  | `payment-methods/register/token/card` | Registrar token del gateway |
-| PUT   | `/payment-methods/payment-default/:cardId` | Marcar default |
-| DELETE| `payment-methods/:id` | Borrar |
+| GET   | `payment-methods` | List cards |
+| POST  | `payment-methods/register/token/card` | Register the gateway token |
+| PUT   | `/payment-methods/payment-default/:cardId` | Set default |
+| DELETE| `payment-methods/:id` | Delete |
 
-### Notas
-- Bold es un gateway colombiano; los nombres de campos (RRN, batchNumber, transactionReferenceId) son propios de su API.
-- La URL exacta del redirect vive en `BodyBillingPayModal.jsx` (no analizado línea por línea aquí).
+### Notes
+- Bold is a Colombian gateway; the field names (RRN, batchNumber, transactionReferenceId) are specific to its API.
+- The exact redirect URL lives in `BodyBillingPayModal.jsx` (not analyzed line by line here).
 
-## Terminal POS físico
+## Physical POS terminal
 
 ### Frontend
 - `src/components/Migrar/screens/Settings/PaymentDevicesScreen.jsx`.
 
-### Datos
-Cada `devicepos` guarda `name`, `sn` (serial), `tpn` (Terminal Product Number), `authkey` y `location_id`.
+### Data
+Each `devicepos` stores `name`, `sn` (serial), `tpn` (Terminal Product Number), `authkey`, and `location_id`.
 
 ### Endpoints
-| Verbo | Ruta | Uso |
+| Verb | Path | Use |
 |-------|------|-----|
-| GET   | `devices/pos` | Listar |
-| POST  | `devices/pos` | Crear |
-| PUT   | `devices/pos/:id` | Actualizar |
-| DELETE| `devices/pos/:id` | Borrar |
+| GET   | `devices/pos` | List |
+| POST  | `devices/pos` | Create |
+| PUT   | `devices/pos/:id` | Update |
+| DELETE| `devices/pos/:id` | Delete |
 
-### Notas
-- El terminal físico probablemente se comunica con Barberlytics vía backend por webhook o polling — no hay integración directa desde el navegador.
+### Notes
+- The physical terminal probably communicates with Barberlytics via the backend through a webhook or polling — there is no direct integration from the browser.
 
-## Enlaces cruzados
+## Cross-links
 - [[Payment Integration]]
 - [[Manage Payment Method]]
 - [[Payment Devices]]

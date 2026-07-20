@@ -1,62 +1,68 @@
+---
+title: Payment Approved
+tags: [barberlytics, frontend, subscription-billing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Payment Approved
 
-## Ruta
+## Route
 
 `/payment-aproved`
 
-## Funcional
+## Functional
 
-### Descripción
-Callback público de la pasarela de pago cuando la transacción es aprobada. Recibe los parámetros de la transacción por query string, los reporta al backend para confirmar la factura y muestra un recibo básico al usuario.
+### Description
+Public payment-gateway callback when the transaction is approved. It receives the transaction parameters via query string, reports them to the backend to confirm the invoice, and shows a basic receipt to the user.
 
-### Flujos
-1. La pasarela redirige al usuario a `/payment-aproved?responseCode=...&transactionReferenceId=...&...` (13 query params).
-2. Si `responseCode` está presente, al montar dispara `handleSubmitForm()`.
-3. Se hace `POST /subscriptions/approved/payment` con el body armado desde los query params (`responseCode`, `transactionReferenceId`, `transactionNumber`, `batchNumber`, `cardType`, `cardLast4Digit`, `transactionId`, `responseApprovalCode`, `RRN`, `totalAmount`, `amount`, `responseCardToken`, `consumerId`).
-4. Se limpian los query params de la URL (`setSearchParams(..., {replace: true})`).
-5. En éxito se rellenan datos: nombre/apellido/teléfono/email de la suscripción, fecha de facturación, `transactionReferenceId`, plan, total.
-6. Botón "Continue" → `/download-app`.
+### Flows
+1. The gateway redirects the user to `/payment-aproved?responseCode=...&transactionReferenceId=...&...` (13 query params).
+2. If `responseCode` is present, `handleSubmitForm()` fires on mount.
+3. A `POST /subscriptions/approved/payment` is made with the body built from the query params (`responseCode`, `transactionReferenceId`, `transactionNumber`, `batchNumber`, `cardType`, `cardLast4Digit`, `transactionId`, `responseApprovalCode`, `RRN`, `totalAmount`, `amount`, `responseCardToken`, `consumerId`).
+4. The query params are cleared from the URL (`setSearchParams(..., {replace: true})`).
+5. On success, data is populated: first/last name/phone/email of the subscription, billing date, `transactionReferenceId`, plan, total.
+6. "Continue" button → `/download-app`.
 
-**Flujos alternativos / edge cases**
-- Si el usuario recarga la pantalla sin query params, no dispara nada — pero tampoco muestra datos (los queda vacíos).
-- Cambio de idioma ES/EN.
-- El componente `Steps` muestra step 2 activo (Payment Confirmed) y step 3 pendiente (Download App).
+**Alternative flows / edge cases**
+- If the user reloads the screen without query params, nothing fires — but no data is shown either (it is left empty).
+- ES/EN language switch.
+- The `Steps` component shows step 2 active (Payment Confirmed) and step 3 pending (Download App).
 
-### Roles con acceso
-- Público (viene desde la pasarela) — sí
-- Usuarios existentes que actualizan plan — sí
+### Roles with access
+- Public (arriving from the gateway) — yes
+- Existing users upgrading a plan — yes
 
-### Sub-funcionalidades / acciones
-- Confirmar el pago al backend.
-- Mostrar recibo (datos de la compra y del comprador).
-- Navegar a Download App.
-- Cambio de idioma.
+### Sub-features / actions
+- Confirm the payment to the backend.
+- Show the receipt (purchase and buyer data).
+- Navigate to Download App.
+- Language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/subscriptions/approved/payment` | On mount (si hay `responseCode`) | Body con 13 campos de la transacción. Respuesta: `data[0]` con `transactions[0].tx_subscription`, `bill_payment_date`, `bill_concept`, `bill_total_paid`. |
+| POST  | `{urlBackend}/subscriptions/approved/payment` | On mount (if `responseCode`) | Body with 13 transaction fields. Response: `data[0]` with `transactions[0].tx_subscription`, `bill_payment_date`, `bill_concept`, `bill_total_paid`. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Subscriptions/PaymentAprovedScreen.jsx` — pantalla completa.
-- `src/components/Migrar/componentes/steps/Steps` — indicador de pasos.
+### Components
+- `src/components/pages/Subscriptions/PaymentAprovedScreen.jsx` — complete screen.
+- `src/components/Migrar/componentes/steps/Steps` — step indicator.
 - `ButtonPrimary`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `loader`, `language`, `data`, `stepPosition`.
-- `useSearchParams` para leer y limpiar los query params.
+- `useSearchParams` to read and clear the query params.
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-i18next`, MUI.
-- Integración con la pasarela de pago (probablemente Bold): los nombres de los query params sugieren esa procesadora.
+- Payment-gateway integration (probably Bold): the query param names suggest that processor.
 
-### Notas de implementación
-- La URL contiene `aproved` (typo, falta la `p`). Es la ruta oficial usada por el backend en el callback.
-- `getFormatDate` limpia `+00:00`/`+00` del string antes de `new Date(...)` para evitar shifts de zona.
-- `formatCurrency` fija `USD` con `Intl.NumberFormat("en-US")` — no respeta la moneda de la compañía.
-- Enlaces cruzados: [[Buy Subscription]], [[Download App]], [[Payment Declined]].
+### Implementation notes
+- The URL contains `aproved` (typo, missing the `p`). It is the official route used by the backend in the callback.
+- `getFormatDate` strips `+00:00`/`+00` from the string before `new Date(...)` to avoid timezone shifts.
+- `formatCurrency` fixes `USD` with `Intl.NumberFormat("en-US")` — it does not respect the company's currency.
+- Cross-links: [[Buy Subscription]], [[Download App]], [[Payment Declined]].

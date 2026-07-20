@@ -1,37 +1,43 @@
+---
+title: Dashboard — Barbers Tab
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Barbers Tab
 
-## Ruta
+## Route
 
 `/` (tab 2) — `<Home dashboardType="barbers" />`.
 
-## Funcional
+## Functional
 
-### Descripción
-Ranking del equipo: total neto del día y detalle de venta por barbero, más KPI de lealtad al barbero.
+### Description
+Team ranking: net total for the day and per-barber sales detail, plus a barber-loyalty KPI.
 
-### Flujos
-Idem [[Business Tab]]: filtros globales reejecutan `/dashboard/day`. En perfiles barbero (5 y 6), sólo se ven a sí mismos.
+### Flows
+Same as [[Business Tab]]: the global filters re-run `/dashboard/day`. For barber profiles (5 and 6), only their own data is shown.
 
-### Roles con acceso
-- Todos los perfiles (1-6). En barberos, `barber_id` se fija al `userId` autenticado, por lo que sólo verán su propia línea.
+### Roles with access
+- All profiles (1-6). For barbers, `barber_id` is fixed to the authenticated `userId`, so they only see their own row.
 
-### Cards visibles
+### Visible cards
 
-**KPIs derivados (frontend)** — `Home.jsx:679-686`:
-- **kpiTeamTotal** — total neto agregado (`data.totalNetTeam.total_day`), mostrado como currency en KpiCard.
-- **kpiTeamPreferenceRate** — `preference / (preference + without_preference) * 100`. Refleja qué % de las citas fueron con barbero preferido.
+**Derived KPIs (frontend)** — `Home.jsx:679-686`:
+- **kpiTeamTotal** — aggregated net total (`data.totalNetTeam.total_day`), shown as currency in a KpiCard.
+- **kpiTeamPreferenceRate** — `preference / (preference + without_preference) * 100`. Reflects the % of appointments that were with a preferred barber.
 
-**Cards con data del backend**:
-- **totalNetTeam** — RankingBar con la lista de barberos ordenados por venta del día. Fuente: `data.totalNetTeam.barbers[]` con `{user_id, barber_name, barber_level, photo, sales: {total, percentage_of_day}}`.
+**Cards with backend data**:
+- **totalNetTeam** — RankingBar with the list of barbers ordered by the day's sales. Source: `data.totalNetTeam.barbers[]` with `{user_id, barber_name, barber_level, photo, sales: {total, percentage_of_day}}`.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/Home.jsx` — cards renderizadas en la primera columna.
+### Components
+- `src/components/Migrar/screens/Dashboard/Home.jsx` — cards rendered in the first column.
 
-### Estructura de la respuesta esperada
+### Expected response structure
 ```
 data.totalNetTeam = {
   total_day: number,
@@ -44,11 +50,11 @@ data.totalNetTeam = {
 }
 ```
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo |
+### Endpoints consumed
+| Verb | Route | When |
 |-------|------|--------|
-| GET | `/dashboard/day` | Al cambiar filtros. |
+| GET | `/dashboard/day` | On filter change. |
 
-### Notas de implementación
-- Si `barber_level === "No level"`, se muestra la key de traducción `levelComponent.noLevel`.
-- Enlaces cruzados: [[Overview]], [[Widgets]], [[Business Tab]].
+### Implementation notes
+- If `barber_level === "No level"`, the translation key `levelComponent.noLevel` is shown.
+- Cross-links: [[Overview]], [[Widgets]], [[Business Tab]].

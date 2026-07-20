@@ -1,66 +1,72 @@
+---
+title: Sales Tips
+tags: [barberlytics, frontend, pos-payroll, feature]
+updated: 2026-07-20
+type: feature
+---
 # Sales Tips
 
-## Ruta
+## Route
 
-`/sales-tips` — configuración de propinas del punto de venta.
+`/sales-tips` — point-of-sale tip configuration.
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de configuración de tips (propinas) sugeridas al cerrar un checkout. Permite definir múltiples valores en modo `percent` (porcentaje) o `amount` (monto fijo), seleccionar cuál es la default y guardarla.
+### Description
+Configuration screen for suggested tips shown when closing a checkout. It allows defining multiple values in `percent` (percentage) or `amount` (fixed amount) mode, selecting which one is the default, and saving it.
 
-### Flujos
-1. Al montar, `getParams` → `GET settings/tips/params` (para obtener el catálogo `tips`) y luego `sendRequest` → `GET settings/tips` para traer los tips ya configurados.
-2. Los tips se agrupan localmente en `internData.percent[]` y `internData.amount[]`.
-3. El toggle percent/amount cambia entre las dos listas visibles.
-4. `AddMultipleTips` permite agregar/editar/eliminar tips.
-5. Botón "save" → `handleSubmitForm` → `POST settings/tips` con el array combinado (sin filtrar por tipo, backend recibe percent y amount juntos).
-6. Selector "tips default" + botón floppy → `handleUpdateForm` → `PUT settings/tips/default/:id` para marcar el tip por defecto.
+### Flows
+1. On mount, `getParams` → `GET settings/tips/params` (to obtain the `tips` catalog) and then `sendRequest` → `GET settings/tips` to fetch the already-configured tips.
+2. The tips are grouped locally into `internData.percent[]` and `internData.amount[]`.
+3. The percent/amount toggle switches between the two visible lists.
+4. `AddMultipleTips` allows adding/editing/deleting tips.
+5. "save" button → `handleSubmitForm` → `POST settings/tips` with the combined array (not filtered by type; the backend receives percent and amount together).
+6. "tips default" selector + floppy button → `handleUpdateForm` → `PUT settings/tips/default/:id` to mark the default tip.
 
-**Flujos alternativos / edge cases**
-- Cambio de `app.profile` resetea data, tips e `internData` a vacío y vuelve a llamar `getParams`.
-- El toggle percent/amount ejecuta `handleFormTwo` que resetea `tip_value` a "".
-- Tips sin `tip_value` (undefined o vacío) se filtran antes del POST.
+**Alternative flows / edge cases**
+- A change of `app.profile` resets data, tips, and `internData` to empty and calls `getParams` again.
+- The percent/amount toggle runs `handleFormTwo`, which resets `tip_value` to "".
+- Tips without a `tip_value` (undefined or empty) are filtered out before the POST.
 
-### Roles con acceso
-- Depende del permission `settings/tips` en `app.permissions`. El componente sólo lo consume para renderizado (`setPermissions` línea 44), pero no restringe acciones — cualquier usuario que llegue a la ruta puede editar.
+### Roles with access
+- Depends on the `settings/tips` permission in `app.permissions`. The component only consumes it for rendering (`setPermissions` line 44), but it does not restrict actions — any user who reaches the route can edit.
 
-### Sub-funcionalidades / acciones
-- Agregar tip (percent o amount).
-- Editar valor de tip existente.
-- Eliminar tip.
-- Marcar tip como default.
-- Guardar cambios.
+### Sub-features / actions
+- Add tip (percent or amount).
+- Edit the value of an existing tip.
+- Delete tip.
+- Mark a tip as default.
+- Save changes.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Tips/TipsScreen.jsx` (300 líneas).
-- `src/components/Migrar/componentes/addMultipleTips/AddMultipleTips.jsx` — form array para tips.
-- `src/components/Migrar/componentes/Inputs/InputSelect/InputSelect.jsx` — select del tip default.
-- `src/components/atoms/Cards/BusinessDetails/CardBlueMessages.jsx` — nota informativa.
+### Components
+- `src/components/Migrar/screens/Tips/TipsScreen.jsx` (300 lines).
+- `src/components/Migrar/componentes/addMultipleTips/AddMultipleTips.jsx` — form array for tips.
+- `src/components/Migrar/componentes/Inputs/InputSelect/InputSelect.jsx` — select for the default tip.
+- `src/components/atoms/Cards/BusinessDetails/CardBlueMessages.jsx` — informational note.
 - `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx` — header.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `permissions`, `profile`.
-- Estado local: `data`, `tips` (catálogo), `option` (percent|amount), `permissions`, `typeOption`, `selectedTipId`, `internData: {percent: [], amount: []}`, `form`.
+- Local state: `data`, `tips` (catalog), `option` (percent|amount), `permissions`, `typeOption`, `selectedTipId`, `internData: {percent: [], amount: []}`, `form`.
 - Hooks: `useForm` (react-hook-form), `useFetch`, `useTranslation`, `useNavigate`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `settings/tips/params` | On mount / cambio de profile | Devuelve catálogo `tips` para el `InputSelect`. |
-| GET | `settings/tips` | Después de `params` | Devuelve tips configurados. |
-| POST | `settings/tips` | Al guardar | Body: array `[{tip_type, tip_value, tip_id?}]`. |
-| PUT | `settings/tips/default/:id` | Al marcar default | Body: id. |
+| GET | `settings/tips/params` | On mount / profile change | Returns the `tips` catalog for the `InputSelect`. |
+| GET | `settings/tips` | After `params` | Returns configured tips. |
+| POST | `settings/tips` | On save | Body: array `[{tip_type, tip_value, tip_id?}]`. |
+| PUT | `settings/tips/default/:id` | On marking default | Body: id. |
 
-### Dependencias externas
+### External dependencies
 - `react-hook-form`.
 - `@mui/material` (Divider).
 
-### Notas de implementación
-- Hay dos `useEffect` que setean el mismo `internData` — uno lee de `data` (backend) y otro rehidrata el form con `setValue`. Ligeramente confuso.
-- El `nav` está importado pero no se usa.
-- Enlaces cruzados: [[Checkout Appointment]], [[Team Commission]].
+### Implementation notes
+- There are two `useEffect`s that set the same `internData` — one reads from `data` (backend) and the other rehydrates the form with `setValue`. Slightly confusing.
+- `nav` is imported but not used.
+- Cross-links: [[Checkout Appointment]], [[Team Commission]].

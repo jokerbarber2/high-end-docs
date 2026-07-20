@@ -1,54 +1,60 @@
+---
+title: Add Products to Locations
+tags: [barberlytics, frontend, inventory, feature]
+updated: 2026-07-20
+type: feature
+---
 # Add Products to Locations
 
-## Ruta
+## Route
 
 `/products/add`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla equivalente a [[Activate Service (Location)]] pero para productos. Permite activar/desactivar productos en la sucursal actual (`app.locationId`) mediante switches.
+### Description
+Screen equivalent to [[Activate Service (Location)]] but for products. It allows activating/deactivating products in the current location (`app.locationId`) via switches.
 
-### Flujos
-1. Si no hay `locationId` redirige a `/products`.
-2. Carga `GET products-company` (todos los productos con `product_active_in_location`).
-3. Deriva el estado local `locationStatus` con los productos activos.
-4. Usuario alterna switches en cada `CardWithSwitch`.
-5. Save envía `PUT products-company/:locationId` con `{products: [{product_id}, ...]}` (solo activos). Redirige a `/products` screen 0.
+### Flows
+1. If there is no `locationId`, it redirects to `/products`.
+2. Loads `GET products-company` (all products with `product_active_in_location`).
+3. Derives the local `locationStatus` state with the active products.
+4. The user toggles switches on each `CardWithSwitch`.
+5. Save sends `PUT products-company/:locationId` with `{products: [{product_id}, ...]}` (only the active ones). Redirects to `/products` screen 0.
 
-**Flujos alternativos / edge cases**
-- Cambio automático al cambiar `app.locationId`.
+**Alternative flows / edge cases**
+- Automatic change when `app.locationId` changes.
 
-### Roles con acceso
-- Aparece como acción del header de [[Products]] solo si `products/locations` incluye `active`, hay `locationId` y perfil ≠ 5/6.
+### Roles with access
+- Appears as an action in the header of [[Products]] only if `products/locations` includes `active`, there is a `locationId`, and profile ≠ 5/6.
 
-### Sub-funcionalidades / acciones
-- Toggle por producto.
-- Guardar/Cancelar.
+### Sub-features / actions
+- Toggle per product.
+- Save/Cancel.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Products/ProductLocationsList/ProductAddlocationsTabs.jsx` — contenedor con `HeaderEditScreen`.
-- `src/components/pages/Products/ProductLocationsList/ProductAddLocation.jsx` — listado con switches.
+### Components
+- `src/components/pages/Products/ProductLocationsList/ProductAddlocationsTabs.jsx` — container with `HeaderEditScreen`.
+- `src/components/pages/Products/ProductLocationsList/ProductAddLocation.jsx` — listing with switches.
 - `src/components/CardWithSwitch/CardWithSwitch.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `productCount`, `locationStatus`.
 - `useContext(AppContext)` — `app.locationId`, `app.profile`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `products-company` | On mount | Devuelve todos los productos con estado por sucursal. |
-| PUT | `products-company/:locationId` | Save | Body `{products: [{product_id}]}` (solo activos). |
+| GET | `products-company` | On mount | Returns all products with their per-location status. |
+| PUT | `products-company/:locationId` | Save | Body `{products: [{product_id}]}` (only the active ones). |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`.
 
-### Notas de implementación
-- El listado usa `CardWithSwitch` (reutilizado con Services Activate).
-- Enlaces cruzados: [[Products]], [[Product Form]], [[Activate Service (Location)]].
+### Implementation notes
+- The listing uses `CardWithSwitch` (reused with Services Activate).
+- Cross-links: [[Products]], [[Product Form]], [[Activate Service (Location)]].

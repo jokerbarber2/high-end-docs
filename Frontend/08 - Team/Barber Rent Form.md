@@ -1,24 +1,30 @@
+---
+title: Barber Rent Form
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barber Rent Form
 
-## Rutas
+## Route
 
 - `/team/barbers/create/rent`
 - `/team/barbers/edit/rent/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Wizard multi-paso (mismo componente `TeamFormTabs` que [[Barber Commission Form]]) para crear/editar un barbero que trabaja por renta (profile 6). Los pagos se modelan como renta fija/mensual en vez de comisión por servicio, y ese es el principal cambio funcional respecto a commission.
+### Description
+Multi-step wizard (the same `TeamFormTabs` component as [[Barber Commission Form]]) to create/edit a barber who works on rent (profile 6). Payments are modeled as a fixed/monthly rent instead of per-service commission, and that is the main functional difference versus commission.
 
 ### Sub-tabs
-- **Con ubicación**:
+- **With location**:
   1. Profile
   2. Services
-  3. Payments (renta)
+  3. Payments (rent)
   4. Schedule
   5. Permissions
   6. Options
-- **Sin ubicación**:
+- **Without location**:
   1. Profile
   2. Locations
   3. Payments
@@ -26,41 +32,41 @@ Wizard multi-paso (mismo componente `TeamFormTabs` que [[Barber Commission Form]
   5. Permissions
   6. Options
 
-### Flujos
-Idénticos a [[Barber Commission Form]]. Diferencia clave: el sub-form del paso 3 usa `BarberRentPaymentsFormScreen` en vez de `BarberCommissionCompensationForm`, y el sub-form de permisos usa `BarberRentPermissionFormScreen` (no `BarberCommissionPermissionFormScreen`).
+### Flows
+Identical to [[Barber Commission Form]]. Key difference: step 3's sub-form uses `BarberRentPaymentsFormScreen` instead of `BarberCommissionCompensationForm`, and the permissions sub-form uses `BarberRentPermissionFormScreen` (not `BarberCommissionPermissionFormScreen`).
 
-**Flujos alternativos / edge cases**
-- Detección del modo por `location.pathname.includes('rent')` para renombrar tab "Compensation" → "Payments".
-- Soporta también dual profile (ver [[Barber Commission Form]]).
+**Alternative flows / edge cases**
+- Mode detection via `location.pathname.includes('rent')` to rename the tab "Compensation" → "Payments".
+- Also supports dual profile (see [[Barber Commission Form]]).
 
-### Roles con acceso
-- Requiere `app.permissions["team/barbers"].includes("create")` o `update`.
+### Roles with access
+- Requires `app.permissions["team/barbers"].includes("create")` or `update`.
 
-### Sub-funcionalidades / acciones
-Ver [[Barber Commission Form]].
+### Sub-features / actions
+See [[Barber Commission Form]].
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/TeamFormTabs.jsx` — mismo orquestador; case `profile === 6`.
-- `Barbers/Forms/BarberRentPaymentsFormScreen.jsx` — configuración de renta.
-- `Barbers/Forms/BarberRentPermissionFormScreen.jsx` — permisos.
-- Resto de sub-forms compartidos con commission.
+### Components
+- `src/components/Migrar/screens/Team/TeamFormTabs.jsx` — same orchestrator; case `profile === 6`.
+- `Barbers/Forms/BarberRentPaymentsFormScreen.jsx` — rent configuration.
+- `Barbers/Forms/BarberRentPermissionFormScreen.jsx` — permissions.
+- The remaining sub-forms are shared with commission.
 
-### Estado y contextos
-Ver [[Barber Commission Form]].
+### State & contexts
+See [[Barber Commission Form]].
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
 | POST | `app/team` | Submit create | `team_form`, `team_services_form`/`team_locations_form`, `team_payment_form`, `team_schedule_form`, `team_permissions_barber_form`, `team_option_form`. |
-| PUT | `app/team/:id` | Submit update | Igual. |
+| PUT | `app/team/:id` | Submit update | Same. |
 
-### Dependencias externas
-Ver [[Barber Commission Form]].
+### External dependencies
+See [[Barber Commission Form]].
 
-### Notas de implementación
-- El profile 6 corresponde al modelo "self-employed" en muchas partes del código (por ejemplo en `CustomersViewTabs` para precargar el barbero del calendar context).
-- Enlaces cruzados: [[Barber Commission Form]], [[Barber View]], [[Barbers List]].
+### Implementation notes
+- Profile 6 corresponds to the "self-employed" model in many parts of the code (for example in `CustomersViewTabs` to preload the barber for the calendar context).
+- Cross-links: [[Barber Commission Form]], [[Barber View]], [[Barbers List]].

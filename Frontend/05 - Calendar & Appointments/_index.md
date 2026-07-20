@@ -1,30 +1,36 @@
+---
+title: Calendar & Appointments
+tags: [barberlytics, frontend, calendar-appointments, index]
+updated: 2026-07-20
+type: index
+---
 # Calendar & Appointments
 
-Gestión del calendario de la barbería, creación y visualización de appointments, búsqueda, checkout y flow de booking público.
+Management of the barbershop calendar, creation and display of appointments, search, checkout, and the public booking flow.
 
-## Contenido
+## Index
 
-- [[Calendar]] — pantalla principal `/calendar` con vistas day / agenda / month, calendario individual y de equipo.
-- [[Search Appointment]] — pantalla de búsqueda rápida de appointments actuales.
-- [[Checkout Appointment]] — flow de cobro de una cita completada.
-- [[Customer Appointment Detail]] — vista de detalle de una cita desde el perfil del cliente.
-- [[Booking (public)]] — stub del booking público (`/booking`).
+- [[Calendar]] — main screen `/calendar` with day / agenda / month views, individual and team calendars.
+- [[Search Appointment]] — quick search screen for current appointments.
+- [[Checkout Appointment]] — payment flow for a completed appointment.
+- [[Customer Appointment Detail]] — appointment detail view from the customer profile.
+- [[Booking (public)]] — public booking stub (`/booking`).
 
-## Endpoints principales
+## Main endpoints
 
-| Verbo | Ruta | Uso |
+| Verb | Route | Usage |
 |-------|------|-----|
-| GET | `/calendar` | Data del calendario para un barbero / equipo. |
-| GET | `/calendar/month`, `/calendar/month/team` | Data agregada por mes. |
-| GET | `/calendar/month/:userId` | Data mensual de un barbero. |
-| GET | `/calendar/:bookingId` | Detalle de una appointment (via CalendarViewAppointment). |
-| GET | `/agenda` | Lista paginada de appointments. |
-| GET | `/booking/current-appointments` | Todos los appointments actuales para el search. |
-| PUT | `/booking/:id` | Actualizar (drag-and-drop, cambio de estado). |
-| GET | `/customers/:appointmentId/appointments/detail` | Detalle desde el customer. |
-| GET | `/bills/:id` | Detalle de bill (checkout). |
+| GET | `/calendar` | Calendar data for a barber / team. |
+| GET | `/calendar/month`, `/calendar/month/team` | Data aggregated by month. |
+| GET | `/calendar/month/:userId` | Monthly data for one barber. |
+| GET | `/calendar/:bookingId` | Detail of an appointment (via CalendarViewAppointment). |
+| GET | `/agenda` | Paginated list of appointments. |
+| GET | `/booking/current-appointments` | All current appointments for the search. |
+| PUT | `/booking/:id` | Update (drag-and-drop, status change). |
+| GET | `/customers/:appointmentId/appointments/detail` | Detail from the customer. |
+| GET | `/bills/:id` | Bill detail (checkout). |
 
-## Roles con acceso
+## Roles with access
 
-- Barbers/self-employed (5, 6): vista de solo su calendario (barber).
-- Owner/Admin/Manager/Receptionist (1-4): vista de equipo por defecto.
+- Barbers/self-employed (5, 6): view of only their own calendar (barber).
+- Owner/Admin/Manager/Receptionist (1-4): team view by default.

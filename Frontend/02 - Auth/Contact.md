@@ -1,59 +1,65 @@
+---
+title: Contact
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Contact
 
-## Ruta
+## Route
 
 `/authenticate/contact`
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario público de contacto/soporte. Permite a cualquier usuario (autenticado o no) contactar al equipo de Barberlytics por temas de ayuda: acceso bloqueado, no recibió el correo/OTP, dudas de suscripción, etc.
+### Description
+Public contact/support form. It lets any user (authenticated or not) contact the Barberlytics team for help topics: blocked access, not receiving the email/OTP, subscription questions, etc.
 
-### Flujos
-1. Usuario navega a `/authenticate/contact` desde cualquier pantalla pública (botón flotante de ayuda o desde Blocked/Forgot Number/Payment Declined).
-2. Ingresa: `fullname`, `company`, `email`, `phone`, `description`.
-3. Al enviar, se hace `POST /contact/support` con el body normalizado (email en minúsculas).
-4. Si `success: true`, se muestra una pantalla de confirmación con botón verde "Sent" y link para volver al login.
+### Flows
+1. The user navigates to `/authenticate/contact` from any public screen (the floating help button or from Blocked/Forgot Number/Payment Declined).
+2. They enter: `fullname`, `company`, `email`, `phone`, `description`.
+3. On submit, a `POST /contact/support` is made with the normalized body (email in lowercase).
+4. If `success: true`, a confirmation screen is shown with a green "Sent" button and a link to return to login.
 
-**Flujos alternativos / edge cases**
-- Botón "back" → `/authenticate`.
-- Link en la pantalla de éxito → `/authenticate`.
+**Alternative flows / edge cases**
+- "back" button → `/authenticate`.
+- Link on the success screen → `/authenticate`.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí
-- **Admin** (profile 2) — sí
-- **Manager** (profile 3) — sí
-- **Receptionist** (profile 4) — sí
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
-- Público sin cuenta — sí
+### Roles with access
+- **Owner** (profile 1) — yes
+- **Admin** (profile 2) — yes
+- **Manager** (profile 3) — yes
+- **Receptionist** (profile 4) — yes
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
+- Public without an account — yes
 
-### Sub-funcionalidades / acciones
-- Envío del formulario a soporte.
-- Cambio de idioma ES/EN.
+### Sub-features / actions
+- Submit the form to support.
+- ES/EN language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/contact/support` | Al enviar | Body: `{ fullname, company, email, phone, description }`. Email se envía en minúsculas. |
+| POST  | `{urlBackend}/contact/support` | On submit | Body: `{ fullname, company, email, phone, description }`. Email is sent in lowercase. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Contact.jsx` — pantalla completa.
-- `InputTextValidate`, `InputEmail`, `InputPhone` de `src/components/Migrar/componentes/Inputs/*`.
+### Components
+- `src/components/pages/Contact.jsx` — complete screen.
+- `InputTextValidate`, `InputEmail`, `InputPhone` from `src/components/Migrar/componentes/Inputs/*`.
 - `ButtonPrimary`, `ButtonLink`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `loader`, `error`, `sendEmail`, `language`.
-- `useForm` con validaciones (longitudes, pattern email, `description` min 10 / max 500).
+- `useForm` with validations (lengths, email pattern, `description` min 10 / max 500).
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-hook-form`, `react-i18next`, MUI.
 
-### Notas de implementación
-- **Bug**: mismo patrón que otras pantallas de auth — en el `.then` con `success === false`, `setError(t(error.response.data.message))` referencia `error` fuera de scope.
-- Enlaces cruzados: [[Login]], [[Blocked User]], [[Forgot Number]], [[Payment Declined]].
+### Implementation notes
+- **Bug**: same pattern as the other auth screens — in the `.then` with `success === false`, `setError(t(error.response.data.message))` references `error` out of scope.
+- Cross-links: [[Login]], [[Blocked User]], [[Forgot Number]], [[Payment Declined]].

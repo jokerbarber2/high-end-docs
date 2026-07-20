@@ -1,10 +1,16 @@
+---
+title: 02 - Auth
+tags: [barberlytics, frontend, auth, index]
+updated: 2026-07-20
+type: index
+---
 # 02 - Auth
 
-Autenticación pública de Barberlytics Web: ingreso vía OTP telefónico, registro, recuperación, soporte y onboarding post-login.
+Public authentication for Barberlytics Web: sign-in via phone OTP, registration, recovery, support, and post-login onboarding.
 
-## Índice
+## Index
 
-| Feature | Ruta | Archivo |
+| Feature | Route | File |
 |---------|------|---------|
 | Login | `/authenticate` | [[Login]] |
 | OTP Verification | `/authenticate/verifyotp` | [[OTP Verification]] |
@@ -15,11 +21,11 @@ Autenticación pública de Barberlytics Web: ingreso vía OTP telefónico, regis
 | Import Customer Onboarding | `/authenticate/import-customer` | [[Import Customer Onboarding]] |
 | Change Number | `/change-number/:id` | [[Change Number]] |
 
-## Notas transversales
+## Cross-cutting notes
 
-- Todas las pantallas usan el layout `src/components/theme/Barberlytics/pages/Container.jsx` (inicializa `i18next` y aplica el tema claro/oscuro).
-- El logo se elige por dark mode (`prefers-color-scheme` o `localStorage.theme`).
-- El idioma se persiste en `localStorage.language` (ES/EN).
-- El OTP se maneja contra endpoints propios del backend (no Firebase Auth para el flujo web).
-- En OTP se guardan cookies `bl_*` compartidas en `.barberlytics.com` para el kiosk cross-subdomain (ver `Logout` en `src/utils/BoldLogin.js`).
-- La sesión se cierra desde cualquier parte con `Logout().closeSession()` del mismo util.
+- Every screen uses the `src/components/theme/Barberlytics/pages/Container.jsx` layout (it initializes `i18next` and applies the light/dark theme).
+- The logo is chosen based on dark mode (`prefers-color-scheme` or `localStorage.theme`).
+- The language is persisted in `localStorage.language` (ES/EN).
+- The OTP is handled against the backend's own endpoints (not Firebase Auth for the web flow).
+- On OTP, shared `bl_*` cookies are stored on `.barberlytics.com` for the cross-subdomain kiosk (see `Logout` in `src/utils/BoldLogin.js`).
+- The session can be closed from anywhere with `Logout().closeSession()` from the same util.

@@ -1,68 +1,74 @@
+---
+title: Expenses Variable
+tags: [barberlytics, frontend, expenses, feature]
+updated: 2026-07-20
+type: feature
+---
 # Expenses Variable
 
-## Ruta
+## Route
 
-`/expenses/variable/create` — creación
-`/expenses/variable/edit/:id` — edición
-`/expenses/variable/view/:id` — detalle
+`/expenses/variable/create` — creation
+`/expenses/variable/edit/:id` — editing
+`/expenses/variable/view/:id` — detail
 
-## Funcional
+## Functional
 
-### Descripción
-Gestión de gastos variables (puntuales / no recurrentes). Cada gasto tiene nombre, valor, descripción y galería de comprobantes.
+### Description
+Management of variable (one-off / non-recurring) expenses. Each expense has a name, value, description, and a gallery of receipts.
 
-### Flujos
+### Flows
 **Create/Edit (`ExpensesVariableForm`)**
-1. Si hay `:id`, `GET expenses/variable/:id` rellena el form.
-2. Usuario completa nombre, valor (`InputNumber`), descripción, galería (`UploadGallery`).
-3. Submit: `POST expenses/variable` o `PUT expenses/variable/:id`. Redirige a `/expenses` con `state.screen = 1` (tab Variable).
-4. Cancel con modal.
+1. If there is an `:id`, `GET expenses/variable/:id` fills the form.
+2. The user fills in name, value (`InputNumber`), description, gallery (`UploadGallery`).
+3. Submit: `POST expenses/variable` or `PUT expenses/variable/:id`. Redirects to `/expenses` with `state.screen = 1` (Variable tab).
+4. Cancel with modal.
 
 **View (`ExpensesVariableView`)**
-1. `GET expenses/variable/:id` al montar.
-2. `HeaderViewScreen` con Edit y Delete (según permisos).
-3. Delete abre `CentralModal` → `DELETE expenses/variable/:id` → navega a `/expenses`.
+1. `GET expenses/variable/:id` on mount.
+2. `HeaderViewScreen` with Edit and Delete (per permissions).
+3. Delete opens a `CentralModal` → `DELETE expenses/variable/:id` → navigates to `/expenses`.
 
-**Flujos alternativos / edge cases**
-- No requiere params previos (a diferencia de fixed, que carga frecuencias).
-- El redirect post-save mantiene al usuario en el tab Variable.
+**Alternative flows / edge cases**
+- Does not require prior params (unlike fixed, which loads frequencies).
+- The post-save redirect keeps the user on the Variable tab.
 
-### Roles con acceso
-- `expenses` en `app.permissions` (view/create/update/delete).
+### Roles with access
+- `expenses` in `app.permissions` (view/create/update/delete).
 
-### Sub-funcionalidades / acciones
-- Crear / editar / ver / eliminar gasto variable.
-- Subir comprobantes.
+### Sub-features / actions
+- Create / edit / view / delete a variable expense.
+- Upload receipts.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Expenses/ExpensesForm/ExpensesVariableForm.jsx` — form create/edit.
-- `src/components/pages/Expenses/ExpensesView/ExpensesVariableView.jsx` — detalle.
+### Components
+- `src/components/pages/Expenses/ExpensesForm/ExpensesVariableForm.jsx` — create/edit form.
+- `src/components/pages/Expenses/ExpensesView/ExpensesVariableView.jsx` — detail.
 - `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` / `HeaderViewScreen.jsx`.
 - Inputs: `InputTextValidate`, `InputNumber`.
 - `src/components/Migrar/componentes/files/UploadGallery.jsx`.
 - `src/components/Migrar/componentes/InfoClient.jsx`.
 - `src/components/atoms/CentralModal/CentralModal.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `formData` (expensevariable_name, expensevariable_value, expensevariable_description, expensevariable_gallery), `variableExpense`, `modalVisible`, `options`.
 - `useContext(AppContext)` — `app.permissions`.
 - `react-hook-form`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `expenses/variable/:id` | Editar / View | — |
-| POST | `expenses/variable` | Crear | — |
-| PUT | `expenses/variable/:id` | Editar | — |
+| GET | `expenses/variable/:id` | Edit / View | — |
+| POST | `expenses/variable` | Create | — |
+| PUT | `expenses/variable/:id` | Edit | — |
 | DELETE | `expenses/variable/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-hook-form`, `react-i18next`, MUI (`Divider`).
 
-### Notas de implementación
-- Enlaces cruzados: [[Expenses List]], [[Expenses Fixed]].
+### Implementation notes
+- Cross-links: [[Expenses List]], [[Expenses Fixed]].

@@ -1,58 +1,64 @@
+---
+title: Dashboard — Marketing Tab
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Marketing Tab
 
-## Ruta
+## Route
 
 `/` (tab 3) — `<Home dashboardType="marketing" />`.
 
-## Funcional
+## Functional
 
-### Descripción
-Analítica de canales y campañas. Mide reservas online, mejor canal por conversión, canales digitales que traen tráfico, performance de campañas y ranking de conversión por canal.
+### Description
+Channel and campaign analytics. Measures online bookings, best channel by conversion, digital channels that bring traffic, campaign performance, and per-channel conversion ranking.
 
-### Flujos
-Igual que [[Business Tab]] — filtros globales.
+### Flows
+Same as [[Business Tab]] — global filters.
 
-### Roles con acceso
-- **Owner** (1) — sí.
-- **Admin** (2) — sí.
-- **Manager** (3) — sí.
-- **Receptionist** (4) — sí.
-- **Barber** (5) — no (tab oculto por `DashboardTabs.jsx:39`).
+### Roles with access
+- **Owner** (1) — yes.
+- **Admin** (2) — yes.
+- **Manager** (3) — yes.
+- **Receptionist** (4) — yes.
+- **Barber** (5) — no (tab hidden by `DashboardTabs.jsx:39`).
 - **Barber self-employed** (6) — no.
 
-### Cards visibles
+### Visible cards
 
-**KPIs derivados (frontend)** — `Home.jsx:668-700`:
-- **kpiOnlineBookingRateMkt** — mismo valor que `kpiOnlineBookingRate` (Customers), replicado aquí para tener KPI en el header del tab.
-- **kpiBestChannel** — canal con mayor `conversion_rate`. Muestra el nombre del canal + tasa formateada (`X.X%`).
+**Derived KPIs (frontend)** — `Home.jsx:668-700`:
+- **kpiOnlineBookingRateMkt** — same value as `kpiOnlineBookingRate` (Customers), replicated here to have a KPI in the tab header.
+- **kpiBestChannel** — channel with the highest `conversion_rate`. Shows the channel name + formatted rate (`X.X%`).
 
-**Cards con data del backend**:
-- **digitalChannels** — RankingBar de reservas online por canal (`data.digitalChannels.channels[]` con `{channel, total_bookings, percentage}`). Total en el título (`data.digitalChannels.total`).
-- **campaignPerformance** — RankingBar por campaña (`data.campaignPerformance.campaigns[]` con `{campaign, total_bookings, percentage}`). Campañas `'no_campaign'` se traducen como `noCampaign`.
-- **conversionByChannel** — RankingBar mostrando `conversion_rate` (%) por canal (`data.conversionByChannel.channels[]` con `{channel, conversion_rate}`). NB: `Home.jsx:689` accede a `conversionByChannel` como array pero luego `Home.jsx:607` accede como `.channels`. Verificar consistencia backend.
+**Cards with backend data**:
+- **digitalChannels** — RankingBar of online bookings per channel (`data.digitalChannels.channels[]` with `{channel, total_bookings, percentage}`). Total in the title (`data.digitalChannels.total`).
+- **campaignPerformance** — RankingBar per campaign (`data.campaignPerformance.campaigns[]` with `{campaign, total_bookings, percentage}`). Campaigns with `'no_campaign'` are translated as `noCampaign`.
+- **conversionByChannel** — RankingBar showing `conversion_rate` (%) per channel (`data.conversionByChannel.channels[]` with `{channel, conversion_rate}`). NB: `Home.jsx:689` accesses `conversionByChannel` as an array, but later `Home.jsx:607` accesses it as `.channels`. Verify backend consistency.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/Home.jsx` — cards renderizadas en la tercera columna.
+### Components
+- `src/components/Migrar/screens/Dashboard/Home.jsx` — cards rendered in the third column.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo |
+### Endpoints consumed
+| Verb | Route | When |
 |-------|------|--------|
-| GET | `/dashboard/day` | Al cambiar filtros. Mismo endpoint que [[Business Tab]]. |
+| GET | `/dashboard/day` | On filter change. Same endpoint as [[Business Tab]]. |
 
-### Estructura esperada
+### Expected structure
 ```
 data = {
   digitalChannels:      { total, channels:  [{channel, total_bookings, percentage}] },
   campaignPerformance:  { total, campaigns: [{campaign, total_bookings, percentage}] },
-  conversionByChannel:  { channels: [{channel, conversion_rate}] } // o array raíz
+  conversionByChannel:  { channels: [{channel, conversion_rate}] } // or root array
 }
 ```
 
-### Notas de implementación
-- Hay inconsistencia en cómo se accede a `conversionByChannel`: para calcular `kpiBestChannel` se hace `reduce` sobre el array raíz (`Home.jsx:690`), pero para renderizar la RankingBar se lee `.channels` (`Home.jsx:607, 1290`). Uno de los dos accesos está bugueado.
-- `empty state` de cada card muestra `t("dashboard.noMarketingData")`.
-- Enlaces cruzados: [[Overview]], [[Widgets]], [[Customers Tab]], [[AI Insights Tab]].
+### Implementation notes
+- There is an inconsistency in how `conversionByChannel` is accessed: to compute `kpiBestChannel` a `reduce` runs over the root array (`Home.jsx:690`), but to render the RankingBar it reads `.channels` (`Home.jsx:607, 1290`). One of the two accesses is buggy.
+- The `empty state` of each card shows `t("dashboard.noMarketingData")`.
+- Cross-links: [[Overview]], [[Widgets]], [[Customers Tab]], [[AI Insights Tab]].

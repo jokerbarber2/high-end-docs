@@ -1,78 +1,84 @@
+---
+title: Barbers List
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barbers List
 
-## Ruta
+## Route
 
 `/team/barbers`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla principal del módulo Team. Presenta el equipo con navegación por sub-tabs. Desde aquí se lanzan los flujos de creación de miembros (barbero por comisión, barbero por renta, super admin, local admin, receptionist), gestión de niveles, revisión de horarios y acceso a los lineups.
+### Description
+Main screen of the Team module. It presents the team with sub-tab navigation. From here you launch the member-creation flows (commission barber, rent barber, super admin, local admin, receptionist), manage levels, review schedules, and access the lineups.
 
 ### Sub-tabs
-1. **Barbers** (`BarberScreen`) — listado de barberos.
-2. **Levels** (`LevelsScreen`) — niveles configurados. Se puede recargar con `reloadLevels`.
-3. **Working Hours** (`WorkingHoursView`) — cronograma semanal (ver [[Working Hours]]).
-4. **Managers** (`ManagersScreen`) — solo visible si `team/managers` incluye `view`.
+1. **Barbers** (`BarberScreen`) — barber listing.
+2. **Levels** (`LevelsScreen`) — configured levels. Can be reloaded via `reloadLevels`.
+3. **Working Hours** (`WorkingHoursView`) — weekly schedule (see [[Working Hours]]).
+4. **Managers** (`ManagersScreen`) — only visible if `team/managers` includes `view`.
 
-### Flujos
-1. Al entrar se calculan opciones de acción según permisos:
-   - Create member (abre `RightModal` con `SimpleCardSelectable` por perfil).
-   - Create level (abre `ModalLevelForm`).
-   - Booking Line Up (navega a `/team/booking/lineup`).
-   - Walk-in / Online Line Up (navega a `/team/barbers/lineup`).
-   - Active team (navega a `/team/activate`, requiere `locationId`).
-2. Modal de creación de miembro presenta las opciones permitidas por `app.profile`:
-   - profile 3 (superAdmin) — visible si `app.profile <= 3`.
-   - profile 4 (localAdmin) — visible si `app.profile <= 4`.
-   - profile 7 (receptionist) — visible si `app.profile <= 4 || app.profile === 7`.
-   - profile 5 (barber commission) y profile 6 (barber rent) — visibles si `app.profile <= 8`.
-3. Al confirmar, navega a `/team/managers/create/{business|manager|receptionist}` o `/team/barbers/create/{commission|rent}` según selección.
-4. Modal de nivel (`ModalLevelForm`) permite crear un nivel rápido. Al terminar, si el tab actual es "1" (Levels) recarga; sino navega a `/team/barbers?tab=1`.
+### Flows
+1. On entry, the action options are computed based on permissions:
+   - Create member (opens `RightModal` with `SimpleCardSelectable` per profile).
+   - Create level (opens `ModalLevelForm`).
+   - Booking Line Up (navigates to `/team/booking/lineup`).
+   - Walk-in / Online Line Up (navigates to `/team/barbers/lineup`).
+   - Active team (navigates to `/team/activate`, requires `locationId`).
+2. The member-creation modal presents the options allowed by `app.profile`:
+   - profile 3 (superAdmin) — visible if `app.profile <= 3`.
+   - profile 4 (localAdmin) — visible if `app.profile <= 4`.
+   - profile 7 (receptionist) — visible if `app.profile <= 4 || app.profile === 7`.
+   - profile 5 (barber commission) and profile 6 (barber rent) — visible if `app.profile <= 8`.
+3. On confirm, it navigates to `/team/managers/create/{business|manager|receptionist}` or `/team/barbers/create/{commission|rent}` depending on the selection.
+4. The level modal (`ModalLevelForm`) allows creating a quick level. When finished, if the current tab is "1" (Levels) it reloads; otherwise it navigates to `/team/barbers?tab=1`.
 
-**Flujos alternativos / edge cases**
-- Sin `locationId` no permite acceder a lineups ni activate.
-- Los tabs se generan dinámicamente en función de `app.permissions["team/managers"]`.
+**Alternative flows / edge cases**
+- Without `locationId`, access to lineups and activate is not allowed.
+- The tabs are generated dynamically based on `app.permissions["team/managers"]`.
 
-### Roles con acceso
-Depende de `app.permissions["team/barbers"]`, `team/managers`, `team/levels`, `team/barbers/lineup`, `team/barbers/lineup/walkin-online`.
-- **Owner / Local Admin / Manager** — acceso completo.
-- **Receptionist** — parcial (según permisos).
-- **Barber commission / rent** — pueden ver el listado si tienen `view`.
+### Roles with access
+Depends on `app.permissions["team/barbers"]`, `team/managers`, `team/levels`, `team/barbers/lineup`, `team/barbers/lineup/walkin-online`.
+- **Owner / Local Admin / Manager** — full access.
+- **Receptionist** — partial (based on permissions).
+- **Barber commission / rent** — can see the listing if they have `view`.
 
-### Sub-funcionalidades / acciones
-- Cambiar sub-tab (Barbers, Levels, Working Hours, Managers).
-- Crear miembro (RightModal con perfiles).
-- Crear nivel (`ModalLevelForm`).
-- Navegar a lineups y activate.
+### Sub-features / actions
+- Switch sub-tab (Barbers, Levels, Working Hours, Managers).
+- Create member (RightModal with profiles).
+- Create level (`ModalLevelForm`).
+- Navigate to lineups and activate.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/TeamListTabs.jsx` — orquestador.
+### Components
+- `src/components/Migrar/screens/Team/TeamListTabs.jsx` — orchestrator.
 - `Barbers/List/BarberScreen.jsx`, `Level/List/LevelsScreen.jsx`, `WorkingHours/WorkingHoursView.jsx`, `Managers/List/ManagersScreen.jsx` — sub-tabs.
-- `TeamForms/ModalLevelForm.jsx` — modal de creación de nivel.
-- `Migrar/componentes/simpleCardSelectable/SimpleCardSelectable` — cards seleccionables en el modal.
+- `TeamForms/ModalLevelForm.jsx` — level-creation modal.
+- `Migrar/componentes/simpleCardSelectable/SimpleCardSelectable` — selectable cards in the modal.
 - `atoms/Tabs/TabsNavigationsList` — tabs.
-- `Migrar/HeaderScreen/HeaderScreen` — cabecera + acciones.
-- `atoms/RightModal/RightModal` — modal de creación (nota del código: usar este modal, no `RightModal2`).
+- `Migrar/HeaderScreen/HeaderScreen` — header + actions.
+- `atoms/RightModal/RightModal` — creation modal (code note: use this modal, not `RightModal2`).
 
-### Estado y contextos
+### State & contexts
 - `useState`: `options`, `actions`, `teamOptions`, `selectedProfile`, `optionsVisible`, `modalLevel`, `reloadLevels`.
 - `useContext(AppContext)` — `app.permissions`, `app.profile`, `app.locationId`.
-- `useLocation` → lee `state.screen` para tab inicial.
-- `useSearchParams` — parámetro `tab` para reload de Levels.
+- `useLocation` → reads `state.screen` for the initial tab.
+- `useSearchParams` — `tab` parameter for reloading Levels.
 
-### Endpoints consumidos
-No hace llamados directos; cada sub-tab consume los suyos.
+### Endpoints consumed
+No direct calls; each sub-tab consumes its own.
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom` (`useNavigate`, `useLocation`, `useSearchParams`).
 - `react-i18next`.
 
-### Notas de implementación
-- Autor: Johan Reyes, modificado por Paula Melo (2025-01-15).
-- La creación de miembros pasa por [[Barber Commission Form]] / [[Barber Rent Form]] / [[Managers & Receptionists]] con `state: {profile}` en la navegación.
-- Enlaces cruzados: [[Barber Commission Form]], [[Barber Rent Form]], [[Managers & Receptionists]], [[Barber Levels]], [[Working Hours]], [[Barbers Lineup]], [[Booking Lineup]], [[Team Activate]].
+### Implementation notes
+- Author: Johan Reyes, modified by Paula Melo (2025-01-15).
+- Member creation goes through [[Barber Commission Form]] / [[Barber Rent Form]] / [[Managers & Receptionists]] with `state: {profile}` in the navigation.
+- Cross-links: [[Barber Commission Form]], [[Barber Rent Form]], [[Managers & Receptionists]], [[Barber Levels]], [[Working Hours]], [[Barbers Lineup]], [[Booking Lineup]], [[Team Activate]].

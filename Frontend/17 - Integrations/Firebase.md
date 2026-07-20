@@ -1,19 +1,25 @@
+---
+title: Firebase
+tags: [barberlytics, frontend, integrations, feature]
+updated: 2026-07-20
+type: feature
+---
 # Firebase
 
-## Descripción
+## Description
 
-Firebase es la plataforma de Google usada por Barberlytics Web para:
-1. **Firestore** — base de datos NoSQL (inicializada pero uso mínimo en el frontend actual).
-2. **Analytics** — tracking automático de eventos.
-3. **Firebase Cloud Messaging (FCM)** — push notifications en tiempo real hacia el navegador.
-4. **Firebase Auth (Anonymous)** — utilidad presente pero sin flujo activo (no confundir con el OTP por SMS, que corre en el backend propio).
+Firebase is Google's platform used by Barberlytics Web for:
+1. **Firestore** — NoSQL database (initialized but with minimal use in the current frontend).
+2. **Analytics** — automatic event tracking.
+3. **Firebase Cloud Messaging (FCM)** — real-time push notifications to the browser.
+4. **Firebase Auth (Anonymous)** — utility present but with no active flow (not to be confused with the SMS OTP, which runs on the own backend).
 
-El proyecto en uso es `barberlytics-dev`.
+The project in use is `barberlytics-dev`.
 
-## Configuración
+## Configuration
 
 ### `src/firebaseConfig.js`
-Exporta el objeto `firebaseConfig` con las credenciales del proyecto `barberlytics-dev`:
+Exports the `firebaseConfig` object with the credentials of the `barberlytics-dev` project:
 ```js
 export const firebaseConfig = {
     apiKey: "AIzaSyBeO64DMJkFYeWIqix4LbMEUiADxhiH4_s",
@@ -27,58 +33,58 @@ export const firebaseConfig = {
 ```
 
 ### `src/firebase/config-firebase.jsx`
-Inicializa `app`, `analytics`, `messaging` y `db` (Firestore). Exporta `{ db, messaging }`. Contiene una **copia** del `firebaseConfig` con un `storageBucket` ligeramente diferente (`.appspot.com` vs `.firebasestorage.app`) — inconsistencia menor pero real.
+Initializes `app`, `analytics`, `messaging`, and `db` (Firestore). Exports `{ db, messaging }`. It contains a **copy** of `firebaseConfig` with a slightly different `storageBucket` (`.appspot.com` vs `.firebasestorage.app`) — a minor but real inconsistency.
 
 ### `public/firebase-messaging-sw.js`
-Service worker de Firebase Messaging (requerido para recibir push en background). Debe estar en `public/` para servirse desde `/firebase-messaging-sw.js`.
+Firebase Messaging service worker (required to receive push in the background). It must be in `public/` to be served from `/firebase-messaging-sw.js`.
 
 ### `public/notification-sound.mp3`
-Sonido opcional para las notificaciones.
+Optional sound for the notifications.
 
-## Uso en el frontend
+## Frontend usage
 
 ### 1. Push notifications (FCM)
 
-**Generar token de dispositivo** (`src/utils/FirebaseUtil.jsx`):
+**Generate a device token** (`src/utils/FirebaseUtil.jsx`):
 ```js
 const token = await getToken(messaging, {
     vapidKey: "BIO0L-x_CMpzHALe_J-DC6wJfYx5V12IfblXolD2dUenXeLPnQ1e7UQgZiVV48tX1Pzn13W4SfSLlBqxcwcP8Ms"
 });
 ```
-El token se envía al backend (posiblemente en el login) para que el server sepa a qué dispositivo mandar los pushes.
+The token is sent to the backend (possibly at login) so the server knows which device to send the pushes to.
 
-**Recibir mensajes en foreground** (`src/components/organisms/MainHeader.jsx`, líneas ~93-102):
+**Receive foreground messages** (`src/components/organisms/MainHeader.jsx`, lines ~93-102):
 ```js
 const unsubscribe = onMessage(messaging, (message) => {
-    // actualizar contador de notificaciones
-    // recargar historial
+    // update the notifications counter
+    // reload history
 });
 ```
 
-Ver [[In-app Notifications]] para el flujo completo del modal.
+See [[In-app Notifications]] for the full modal flow.
 
 ### 2. Firestore
 
-`db` se exporta pero no encontré consumo activo en la revisión. Deuda o feature futura.
+`db` is exported but I found no active consumption in the review. Debt or a future feature.
 
 ### 3. Firebase Auth (Anonymous)
 
-`FirebaseUtil.authenticateFirebase()` hace `signInAnonymously(getAuth())` y `logoutFirebase()` hace `signOut`. **No hay uso activo** de estas funciones en la app; el login real usa el backend con OTP por SMS (ver [[SMS & OTP]]).
+`FirebaseUtil.authenticateFirebase()` does `signInAnonymously(getAuth())` and `logoutFirebase()` does `signOut`. **There is no active use** of these functions in the app; the real login uses the backend with SMS OTP (see [[SMS & OTP]]).
 
-## Endpoints backend relacionados
+## Related backend endpoints
 
-Firebase Messaging no consume endpoints del backend directamente desde el navegador — el backend envía las notificaciones a Google FCM. El frontend solo:
-- Genera y comparte el token.
-- Recibe push vía service worker o `onMessage`.
+Firebase Messaging does not consume backend endpoints directly from the browser — the backend sends the notifications to Google FCM. The frontend only:
+- Generates and shares the token.
+- Receives push via the service worker or `onMessage`.
 
-## Notas de implementación
+## Implementation notes
 
-- El `vapidKey` está hardcoded en `FirebaseUtil.jsx`. Debería estar en `env-*.js`.
-- El `firebaseConfig` está duplicado (raíz y dentro de `firebase/`). Idealmente centralizar.
-- Cuando se pase a producción hay que migrar al proyecto `barberlytics-prod` (o similar) y actualizar las claves.
-- La comunicación cross-subdomain para el "kiosk" usa cookies `bl_*` con dominio `.barberlytics.com` — no está relacionado con Firebase pero convive con el flujo de OTP.
+- The `vapidKey` is hardcoded in `FirebaseUtil.jsx`. It should be in `env-*.js`.
+- The `firebaseConfig` is duplicated (root and inside `firebase/`). Ideally centralize it.
+- When moving to production, migrate to the `barberlytics-prod` project (or similar) and update the keys.
+- The cross-subdomain communication for the "kiosk" uses `bl_*` cookies with the `.barberlytics.com` domain — not related to Firebase but coexisting with the OTP flow.
 
-## Enlaces cruzados
-- [[In-app Notifications]] — quién consume `onMessage` y `getToken`.
-- [[Notifications Center]] — configuración de qué eventos generan push.
-- [[SMS & OTP]] — auth real (no es Firebase Auth).
+## Cross-links
+- [[In-app Notifications]] — who consumes `onMessage` and `getToken`.
+- [[Notifications Center]] — configuration of which events generate push.
+- [[SMS & OTP]] — the real auth (it is not Firebase Auth).

@@ -1,73 +1,79 @@
+---
+title: Customer View (Tabs)
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer View (Tabs)
 
-## Ruta
+## Route
 
 `/customers/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de detalle del cliente con navegación por pestañas. Concentra información 360°: overview con métricas y notas, perfil, historial de citas, métodos de pago y productos. Incluye acciones contextuales sobre el cliente (editar, bloquear, eliminar, crear cita, reportar actitud, agregar familiar).
+### Description
+Customer detail screen with tabbed navigation. It centralizes 360° information: an overview with metrics and notes, profile, appointment history, payment methods, and products. It includes contextual actions on the customer (edit, block, delete, create appointment, report attitude, add family member).
 
-### Flujos
-1. Al entrar, se calculan las acciones disponibles según `app.permissions["customers"]`, `customers/knowns`, `customers/notes`, `calendar`.
-2. Se pintan tabs: Overview, Profile, Appointments, Payment, Products. Cada tab es un componente independiente que carga sus datos.
-3. Acciones desde el header (dropdown): Edit, Create note, Report attitude, Add family, Create appointment, Delete, Block/Unlock.
-4. Modales:
-   - `RightModal2` para crear nota (`BodyNoteModal`), bloquear/desbloquear (`BodyUnlockClientModal`) y crear cita (`ModalCreateAppointment`).
-   - `CentralModal` para reportar actitud (`BodyReportAttitudModal`) y eliminar (`BodyInactiveClientModal`).
-5. Estado `reload` se toggle para forzar recarga de tabs hijos cuando cambia block/active o se crea nota.
+### Flows
+1. On entry, the available actions are computed based on `app.permissions["customers"]`, `customers/knowns`, `customers/notes`, `calendar`.
+2. Tabs are rendered: Overview, Profile, Appointments, Payment, Products. Each tab is an independent component that loads its own data.
+3. Header actions (dropdown): Edit, Create note, Report attitude, Add family, Create appointment, Delete, Block/Unlock.
+4. Modals:
+   - `RightModal2` for creating a note (`BodyNoteModal`), blocking/unblocking (`BodyUnlockClientModal`), and creating an appointment (`ModalCreateAppointment`).
+   - `CentralModal` for reporting attitude (`BodyReportAttitudModal`) and deleting (`BodyInactiveClientModal`).
+5. The `reload` state is toggled to force a reload of child tabs when block/active changes or a note is created.
 
-**Flujos alternativos / edge cases**
-- Crear cita requiere `app.locationId`; si no está seleccionada muestra alerta `selectLocation`.
-- Precarga en modal de cita: datos del cliente + barbero seleccionado del `CalendarContext` (solo si `app.profile === 5 || 6`).
-- Botón atrás vuelve a `/customers`.
+**Alternative flows / edge cases**
+- Creating an appointment requires `app.locationId`; if none is selected, it shows the `selectLocation` alert.
+- Preload in the appointment modal: customer data + the barber selected from `CalendarContext` (only if `app.profile === 5 || 6`).
+- The back button returns to `/customers`.
 
-### Roles con acceso
-Depende de permisos por endpoint:
-- Editar: `customers.update`.
-- Crear nota: `customers/notes.create`.
-- Reportar actitud: `customers.update`.
-- Agregar familiar: `customers/knowns.create`.
-- Crear cita: `calendar.create`.
-- Eliminar: `customers.delete`.
-- Bloquear/desbloquear: `customers.active` o `customers.inactive`.
+### Roles with access
+Depends on per-endpoint permissions:
+- Edit: `customers.update`.
+- Create note: `customers/notes.create`.
+- Report attitude: `customers.update`.
+- Add family member: `customers/knowns.create`.
+- Create appointment: `calendar.create`.
+- Delete: `customers.delete`.
+- Block/unblock: `customers.active` or `customers.inactive`.
 
-### Sub-funcionalidades / acciones (tabs)
-- **Overview** (`CustomerOverviewView`) — resumen con `CardInfo`, notas, alergias, medicación, giftcards.
-- **Profile** (`CustomerViewProfile`) — datos personales.
-- **Appointments** (`CustomerAppointmentsViewScreen`) — historial de citas (navega a `AppointmentDetailScreen` en `/customer/appointments/:id/view/:appoinmentId`).
-- **Payment** (`CustomerViewPaymentMethods`) — métodos de pago.
-- **Products** (`CustomerViewProductsScreen`) — productos consumidos.
+### Sub-features / actions (tabs)
+- **Overview** (`CustomerOverviewView`) — summary with `CardInfo`, notes, allergies, medication, giftcards.
+- **Profile** (`CustomerViewProfile`) — personal data.
+- **Appointments** (`CustomerAppointmentsViewScreen`) — appointment history (navigates to `AppointmentDetailScreen` at `/customer/appointments/:id/view/:appoinmentId`).
+- **Payment** (`CustomerViewPaymentMethods`) — payment methods.
+- **Products** (`CustomerViewProductsScreen`) — products consumed.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Customers/CustomerView/CustomersViewTabs.jsx` — orquestador de tabs y modales.
-- `CustomerOverviewView.jsx`, `CustomerViewProfile.jsx`, `CustomerAppointmentsViewScreen.jsx`, `CustomerViewPaymentMethods.jsx`, `CustomerViewProductsScreen.jsx` — pantallas por tab.
-- `AppointmentDetailScreen.jsx` — detalle de cita accesible desde tab Appointments.
-- Modales body: `Notes/BodyNoteModal`, `Attitude/BodyReportActtitudModal`, `Block/BodyUnlockClientModal`, `ActiveAndDelete/BodyInactiveClientModal`.
-- `atoms/Tabs/TabsNavigationsList` — navegación por tabs.
-- `Migrar/HeaderScreen/HeaderViewScreen` — cabecera con dropdown de acciones y back.
-- `Calendar/CreateAppointment/ModalCreateAppointment` — modal de creación de cita.
+### Components
+- `src/components/Migrar/screens/Customers/CustomerView/CustomersViewTabs.jsx` — tab and modal orchestrator.
+- `CustomerOverviewView.jsx`, `CustomerViewProfile.jsx`, `CustomerAppointmentsViewScreen.jsx`, `CustomerViewPaymentMethods.jsx`, `CustomerViewProductsScreen.jsx` — per-tab screens.
+- `AppointmentDetailScreen.jsx` — appointment detail accessible from the Appointments tab.
+- Modal bodies: `Notes/BodyNoteModal`, `Attitude/BodyReportActtitudModal`, `Block/BodyUnlockClientModal`, `ActiveAndDelete/BodyInactiveClientModal`.
+- `atoms/Tabs/TabsNavigationsList` — tab navigation.
+- `Migrar/HeaderScreen/HeaderViewScreen` — header with actions dropdown and back.
+- `Calendar/CreateAppointment/ModalCreateAppointment` — appointment creation modal.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `block`, `active`, `reload`, `options`, `modalOption`, `modalRightShow`, `modalCentralShow`, `openModalCreateAppointment`, `appointmentMode`, `appointmentData`, `closeInternCreateAppointment`, `cancelAction`, `modalProps`.
 - `useContext`: `AppContext` (permissions, profile), `CalendarContext` (barberSelected).
-- `useLocation` para leer `state.screen` (tab inicial) y `state.customerData` (precarga cita).
+- `useLocation` to read `state.screen` (initial tab) and `state.customerData` (appointment preload).
 - `useParams` — `id`.
 
-### Endpoints consumidos
-El componente orquestador NO hace llamados directos; cada tab hijo consume sus propios endpoints, típicamente sobre `customers/:id/...`. La orquestación solo coordina permisos, modales y navegación. Cada modal body dispara su propia llamada (crear nota, reportar actitud, bloquear, eliminar).
+### Endpoints consumed
+The orchestrator component does NOT make direct calls; each child tab consumes its own endpoints, typically on `customers/:id/...`. The orchestration only coordinates permissions, modals, and navigation. Each modal body fires its own call (create note, report attitude, block, delete).
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom` (`useNavigate`, `useParams`, `useLocation`).
-- Modales atoms internos.
+- Internal atom modals.
 
-### Notas de implementación
-- Autor documentado en JSDoc: Victor Duran, 2025-01-21.
-- `handleSubmit(id)` hace `formElement.requestSubmit()` para disparar submit de forms dentro de modales (por id de form).
-- `handleSetBlock` propaga cambios de estado block entre tabs.
-- Enlaces cruzados: [[Customers List]], [[Customer Notes]], [[Customer Family (Known)]], [[Customer Giftcards]], [[Customer Notifications]].
+### Implementation notes
+- Author documented in JSDoc: Victor Duran, 2025-01-21.
+- `handleSubmit(id)` calls `formElement.requestSubmit()` to trigger the submit of forms inside modals (by form id).
+- `handleSetBlock` propagates block state changes across tabs.
+- Cross-links: [[Customers List]], [[Customer Notes]], [[Customer Family (Known)]], [[Customer Giftcards]], [[Customer Notifications]].

@@ -1,55 +1,61 @@
+---
+title: Team Activate
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Team Activate
 
-## Ruta
+## Route
 
 `/team/activate`
 
-## Funcional
+## Functional
 
-### Descripción
-Permite activar/desactivar miembros del equipo (barberos y managers) dentro de la ubicación seleccionada. Es la interfaz para vincular un usuario del negocio a una sucursal concreta sin necesidad de recrearlo.
+### Description
+Allows activating/deactivating team members (barbers and managers) within the selected location. It is the interface for linking a business user to a specific branch without having to recreate them.
 
 ### Sub-tabs
-1. **Barbers** (`BarbersActivateScreen`) — barberos disponibles y su estado activo por ubicación.
-2. **Managers** (`ManagersActivateScreen`) — managers/receptionists disponibles y su estado.
+1. **Barbers** (`BarbersActivateScreen`) — available barbers and their active state per location.
+2. **Managers** (`ManagersActivateScreen`) — available managers/receptionists and their state.
 
-### Flujos
-1. Se lee `?tab=` o `screen` de los params para tab inicial.
-2. Cada sub-tab carga la lista del equipo y muestra su estado por ubicación.
-3. Toggle → llama al endpoint correspondiente para activar/desactivar en la ubicación (`team/barbers/*/active`, `*/inactive` o `team/managers/*` equivalentes).
+### Flows
+1. `?tab=` or `screen` is read from the params for the initial tab.
+2. Each sub-tab loads the team list and shows its state per location.
+3. Toggle → calls the matching endpoint to activate/deactivate at the location (`team/barbers/*/active`, `*/inactive`, or the `team/managers/*` equivalents).
 
-**Flujos alternativos / edge cases**
-- Requiere acceso desde [[Barbers List]] con `locationId` activo (allí se filtra la opción de "Active team").
+**Alternative flows / edge cases**
+- Requires access from [[Barbers List]] with an active `locationId` (that is where the "Active team" option is filtered).
 
-### Roles con acceso
-- Requiere `app.permissions["team/barbers"].includes("update")` y `app.locationId` seleccionado.
+### Roles with access
+- Requires `app.permissions["team/barbers"].includes("update")` and a selected `app.locationId`.
 
-### Sub-funcionalidades / acciones
-- Toggle activo por barbero.
-- Toggle activo por manager/receptionist.
+### Sub-features / actions
+- Toggle active per barber.
+- Toggle active per manager/receptionist.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/TeamActivate/ActivateTabs.jsx` — orquestador.
+### Components
+- `src/components/Migrar/screens/Team/TeamActivate/ActivateTabs.jsx` — orchestrator.
 - `BarbersActivateScreen.jsx`, `ManagersActivateScreen.jsx` — sub-tabs.
 - `Migrar/HeaderScreen/HeaderEditScreen`.
 - `atoms/Tabs/TabsNavigationsList`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `actions`, `activeTab`.
-- `useSearchParams` — parámetro `tab`.
-- `useParams` — parámetro `screen`.
+- `useSearchParams` — `tab` parameter.
+- `useParams` — `screen` parameter.
 
-### Endpoints consumidos
-Cada sub-tab llama sus propios endpoints (activar/desactivar por barbero/manager). Ver [[Barber View]] para el patrón de `PUT team/barbers/:id/active` y `/inactive`.
+### Endpoints consumed
+Each sub-tab calls its own endpoints (activate/deactivate per barber/manager). See [[Barber View]] for the `PUT team/barbers/:id/active` and `/inactive` pattern.
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom`.
 - `react-i18next`.
 
-### Notas de implementación
-- Componente muy delgado; toda la lógica vive en los sub-tabs.
-- Enlaces cruzados: [[Barbers List]], [[Barber View]].
+### Implementation notes
+- Very thin component; all the logic lives in the sub-tabs.
+- Cross-links: [[Barbers List]], [[Barber View]].

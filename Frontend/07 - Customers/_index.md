@@ -1,40 +1,46 @@
+---
+title: Customers
+tags: [barberlytics, frontend, customers, index]
+updated: 2026-07-20
+type: index
+---
 # Customers
 
-Índice del módulo de clientes de Barberlytics. Este módulo agrupa la gestión completa del ciclo de vida del cliente en la barbería: creación, edición, visualización, notas, reputación, notificaciones, importación masiva, familiares (known) y giftcards.
+Index of the Barberlytics customers module. This module covers the full customer lifecycle in the barbershop: creation, editing, viewing, notes, reputation, notifications, bulk import, family members (known), and giftcards.
 
-## Pantallas
+## Screens
 
-- [[Customers List]] — Listado principal `/customers` con filtros por tipo de cliente (New, Retention, Repeat, VIP, Pre-churn, Churn, Recovered, Block) y acciones de import/export.
-- [[Customer Form]] — Formulario de creación (`/customers/create`) y edición (`/customers/edit/:id`).
-- [[Customer View (Tabs)]] — Detalle del cliente (`/customers/:id`) con pestañas: Overview, Profile, Appointments, Payment, Products.
-- [[Customer Family (Known)]] — Alta de familiares/conocidos asociados al cliente (`/customers/:idParent/create/known`).
-- [[Import Customers]] — Importación masiva vía Excel (`/customers/import`) con stepper de 3 pasos.
-- [[Customer Giftcards]] — Giftcards compradas y regaladas del cliente (`/customers/view/:id/giftcards`).
-- [[Giftcard View]] — Detalle de una giftcard puntual (`/giftcards/view/:id`).
-- [[Customer Notifications]] — Preferencias de notificaciones del cliente por SMS/email (`/notificaciones/customer/...`).
-- [[Customer Notes]] — CRUD de notas asociadas a clientes (`/customer/notes` + view/create/edit).
-- [[Customer Reputation]] — CRUD de reputación / valoraciones (`/customer/reputation` + view/create/edit).
+- [[Customers List]] — Main `/customers` listing with filters by customer type (New, Retention, Repeat, VIP, Pre-churn, Churn, Recovered, Block) and import/export actions.
+- [[Customer Form]] — Creation form (`/customers/create`) and edit form (`/customers/edit/:id`).
+- [[Customer View (Tabs)]] — Customer detail (`/customers/:id`) with tabs: Overview, Profile, Appointments, Payment, Products.
+- [[Customer Family (Known)]] — Registration of family members/acquaintances associated with the customer (`/customers/:idParent/create/known`).
+- [[Import Customers]] — Bulk import via Excel (`/customers/import`) with a 3-step stepper.
+- [[Customer Giftcards]] — Giftcards bought and received by the customer (`/customers/view/:id/giftcards`).
+- [[Giftcard View]] — Detail of a single giftcard (`/giftcards/view/:id`).
+- [[Customer Notifications]] — Customer notification preferences by SMS/email (`/notificaciones/customer/...`).
+- [[Customer Notes]] — CRUD of notes associated with customers (`/customer/notes` + view/create/edit).
+- [[Customer Reputation]] — CRUD of reputation / ratings (`/customer/reputation` + view/create/edit).
 
-## Endpoints principales
+## Main endpoints
 
-| Recurso | Endpoint base |
+| Resource | Base endpoint |
 |---------|---------------|
-| Clientes | `customers` |
-| Familiares | `customers/knowns` |
-| Notas | `customer/notes` |
-| Reputación | `customer/reputation` |
-| Notificaciones | `customer/show/notification/:id`, `customers/add/notification` |
-| Giftcards del cliente | `customers/:id/giftcards` |
+| Customers | `customers` |
+| Family members | `customers/knowns` |
+| Notes | `customer/notes` |
+| Reputation | `customer/reputation` |
+| Notifications | `customer/show/notification/:id`, `customers/add/notification` |
+| Customer giftcards | `customers/:id/giftcards` |
 | Giftcards | `giftcards/:id` |
-| Import masivo | `customers/massive/upload-customers` |
+| Bulk import | `customers/massive/upload-customers` |
 | Export | `download-customers?filter={type}` |
 
-## Permisos
+## Permissions
 
-Las claves usadas en `app.permissions` para este módulo son:
-- `customers` — CRUD principal (view/create/update/delete/import/download/active/inactive).
-- `customers/knowns` — familiares.
-- `customers/notes` — notas del cliente.
-- `customer/notes` — CRUD estándar de notas (módulo interno).
-- `customer/reputation` — CRUD de reputación.
-- `calendar` — para crear citas desde la vista del cliente.
+The keys used in `app.permissions` for this module are:
+- `customers` — main CRUD (view/create/update/delete/import/download/active/inactive).
+- `customers/knowns` — family members.
+- `customers/notes` — customer notes.
+- `customer/notes` — standard notes CRUD (internal module).
+- `customer/reputation` — reputation CRUD.
+- `calendar` — to create appointments from the customer view.

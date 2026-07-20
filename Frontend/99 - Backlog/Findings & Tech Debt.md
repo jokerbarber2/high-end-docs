@@ -1,77 +1,83 @@
+---
+title: Findings & Tech Debt
+tags: [barberlytics, frontend, backlog, feature]
+updated: 2026-07-20
+type: feature
+---
 # Findings & Tech Debt
 
-Consolidado de todo lo detectado durante la documentación inicial (2026-07-18). Los items están agrupados por severidad. Cuando un item ya tiene su ficha en otro doc, se enlaza con `[[…]]`.
+Consolidated list of everything detected during the initial documentation (2026-07-18). Items are grouped by severity. When an item already has its own note in another doc, it is linked with `[[…]]`.
 
 ---
 
-## 1. Bugs de runtime latentes (fix ASAP)
+## 1. Latent runtime bugs (fix ASAP)
 
 ### Auth / Onboarding
-- **[[Signup]] / [[Contact]] / [[Forgot Number]]** — en la rama `success === false` del `.then` referencian `error.response.data.message`, pero `error` no existe en ese scope. `ReferenceError` esperando ocurrir.
-- **[[Login]] / [[Change Number]]** — acceden a `error.response.data.message` en `.catch` sin verificar que `error.response` exista. Un network error crashea la pantalla.
-- **[[OTP Verification]]** — `locations[0].location_id` sin guard cuando `locations` viene vacío; mismo problema con `error.response.data.message`. Dos botones de ayuda flotantes renderizados (duplicado).
-- **[[Import Customer Onboarding]]** — `doItLater` no setea `setLoader(true)` antes del POST; el spinner nunca aparece.
+- **[[Signup]] / [[Contact]] / [[Forgot Number]]** — in the `success === false` branch of the `.then` they reference `error.response.data.message`, but `error` does not exist in that scope. A `ReferenceError` waiting to happen.
+- **[[Login]] / [[Change Number]]** — they access `error.response.data.message` in `.catch` without checking that `error.response` exists. A network error crashes the screen.
+- **[[OTP Verification]]** — `locations[0].location_id` without a guard when `locations` comes empty; same problem with `error.response.data.message`. Two floating help buttons rendered (duplicate).
+- **[[Import Customer Onboarding]]** — `doItLater` does not set `setLoader(true)` before the POST; the spinner never appears.
 
 ### Dashboard / Reports
-- **[[Marketing Tab]]** — `conversionByChannel` se lee **inconsistentemente**: `Home.jsx:690` lo trata como array raíz (para `kpiBestChannel`), pero `Home.jsx:607` y `Home.jsx:1290` lo leen como `.channels`. Uno de los dos rompe. **Bloqueante para Marketing tab.**
-- **[[Business Tab]] / [[Customers Tab]]** — mapping por índice hardcoded (`data.appointments[0..3]`, `distributionPayment[0..4]`, `appointmentRequestTime[0..2]`). Cualquier cambio de orden en backend rompe el mapping.
+- **[[Marketing Tab]]** — `conversionByChannel` is read **inconsistently**: `Home.jsx:690` treats it as a root array (for `kpiBestChannel`), but `Home.jsx:607` and `Home.jsx:1290` read it as `.channels`. One of the two breaks. **Blocking for the Marketing tab.**
+- **[[Business Tab]] / [[Customers Tab]]** — mapping by hardcoded index (`data.appointments[0..3]`, `distributionPayment[0..4]`, `appointmentRequestTime[0..2]`). Any order change in the backend breaks the mapping.
 
 ### Customers / Team
-- **[[Customer Notifications]]** — inputs Hours y Minutes de "barber reminder" comparten la misma clave `usernotification_barber_reminder`; se sobreescriben mutuamente.
-- **[[Checkout Appointment]]** — `id` llega por `location.state`; si el usuario refresca, se pierde y el componente rompe.
+- **[[Customer Notifications]]** — the Hours and Minutes inputs of "barber reminder" share the same key `usernotification_barber_reminder`; they overwrite each other.
+- **[[Checkout Appointment]]** — `id` arrives via `location.state`; if the user refreshes, it is lost and the component breaks.
 
 ### Legal
-- **[[Privacy Policies]]** — filtra por `policy_type !== "Terms and Conditions"` cuando debería ser `=== "Privacy Policies"`. Muestra basura si aparecen más tipos.
+- **[[Privacy Policies]]** — filters by `policy_type !== "Terms and Conditions"` when it should be `=== "Privacy Policies"`. Shows garbage if more types appear.
 
 ---
 
-## 2. Rutas rotas / navegación inválida
+## 2. Broken routes / invalid navigation
 
-- **`team/workinghours`** — declarada en `Router.jsx` con `element: ""` (no renderiza nada). Ver [[Working Hours]].
-- **[[Transactions]]** — botón "create" navega a `/transactions/create`, ruta que **no existe** en el Router.
-- **[[Subcategories]]** — `SubcategoriesForm.jsx` redirige a `/inventory/subcategories` (lista) tras submit; esa ruta tampoco existe.
-- **[[Settings Root]]** — `SettingsScreen.jsx` tiene `NavLink to="//settingssettings/billing-details"` (doble slash y doble prefijo). Item "Commission" duplicado en vista de Owner. Enlace a `/client-satisfaction` sin ruta declarada.
-- **[[Transaction Bill]]** — botón de ayuda hace `nav('contact')` con ruta relativa que no existe bajo `/transaction-bill/:id`.
-- **[[Payment Approved]]** — la propia ruta tiene el typo `payment-aproved`.
-- **[[Customer Appointment Detail]]** — param con typo `appoinmentId` (falta `t`).
+- **`team/workinghours`** — declared in `Router.jsx` with `element: ""` (renders nothing). See [[Working Hours]].
+- **[[Transactions]]** — the "create" button navigates to `/transactions/create`, a route that **does not exist** in the Router.
+- **[[Subcategories]]** — `SubcategoriesForm.jsx` redirects to `/inventory/subcategories` (list) after submit; that route does not exist either.
+- **[[Settings Root]]** — `SettingsScreen.jsx` has `NavLink to="//settingssettings/billing-details"` (double slash and double prefix). Duplicate "Commission" item in the Owner view. Link to `/client-satisfaction` with no declared route.
+- **[[Transaction Bill]]** — the help button does `nav('contact')` with a relative route that does not exist under `/transaction-bill/:id`.
+- **[[Payment Approved]]** — the route itself has the typo `payment-aproved`.
+- **[[Customer Appointment Detail]]** — param with the typo `appoinmentId` (missing `t`).
 
 ---
 
-## 3. Typos vigentes
+## 3. Current typos
 
-| Ubicación | Typo | Nota |
+| Location | Typo | Note |
 |-----------|------|------|
-| `src/hooks/useFecth.js` | `useFecth` | Falta `h`. Importado así en todo el repo. |
-| `src/router/Router.jsx` | `payment-aproved` | Ruta. |
+| `src/hooks/useFecth.js` | `useFecth` | Missing `h`. Imported this way across the repo. |
+| `src/router/Router.jsx` | `payment-aproved` | Route. |
 | Router + AppointmentDetailScreen | `appoinmentId` | Param. |
-| `Settings/ManagePaymentMothodScreen.jsx` | `Mothod` | Nombre de archivo. |
-| `DownloadAppScreen.jsx` | `barbelytics.com` | Link inferior (falta `r`). |
-| Endpoint backend | `team/barbers/delele-users` | DELETE de team. |
-| Endpoint backend | `unsuscribe-users/:userId` | DELETE account. |
-| Response backend | `percentage_appointmnet` | Falta `e`. |
+| `Settings/ManagePaymentMothodScreen.jsx` | `Mothod` | Filename. |
+| `DownloadAppScreen.jsx` | `barbelytics.com` | Bottom link (missing `r`). |
+| Backend endpoint | `team/barbers/delele-users` | Team DELETE. |
+| Backend endpoint | `unsuscribe-users/:userId` | Delete account. |
+| Backend response | `percentage_appointmnet` | Missing `e`. |
 | `MainHeader.jsx` | `fireabseUtil` | Variable. |
 
-Todos los del backend requieren coordinación (no corregir unilateralmente).
+All the backend ones require coordination (do not fix unilaterally).
 
 ---
 
-## 4. Código muerto / legacy
+## 4. Dead / legacy code
 
-- `ServicesComboFormsTabs_eliminar.jsx` — archivo legacy con sufijo "eliminar".
-- `Home.jsx:433-509` — bloque comentado (~75 líneas) de versiones previas reemplazadas por `useMemo`.
-- `Transactions.jsx` — case `delete` vacío en el switch de acciones.
-- `pages/Barbers (users)/` + `pages/TeamMembers/` — coexisten con la versión migrada en `Migrar/screens/Team/`. Candidatos a deprecar.
-- `TaxesGroup.jsx` vs `TaxesScreen.jsx` — funcionalidad duplicada (legacy vs nueva). Ver [[Sales Taxes]] y [[Taxes Group]].
-- `AppointmentSummaryCard` — existen dos versiones: `atoms/Cards/Categories/` (usada) y `BookingFlow/components/` (sin consumidores).
-- `organisms/Footer.jsx` — existe pero **no se usa consistentemente**. Cada página pública (Login, VerifyOTP, ForgotNumber, SignUp, Contact, Terms, Privacy, Error404) duplica el markup inline. Ver [[Footer]].
-- `/booking` (público) — sólo un `TestScreen` con modal placeholder. Toda `BookingFlow/screens/` tiene 1 archivo test. Módulo sin implementar.
-- **[[Search Appointment]]** — modales `BodyViewBlockTimeModal` / `BodyCreateBlockTimeModal` renderizados sin handler que los abra.
-- **[[Widgets Preview]]** — ruta oculta no linkeada.
-- `Brands.jsx` / `Suppliers.jsx` usan `parent="Services"` (copy-paste heredado). Ver [[Brands]] / [[Suppliers]].
+- `ServicesComboFormsTabs_eliminar.jsx` — legacy file with the "eliminar" suffix.
+- `Home.jsx:433-509` — commented-out block (~75 lines) of previous versions replaced by `useMemo`.
+- `Transactions.jsx` — empty `delete` case in the actions switch.
+- `pages/Barbers (users)/` + `pages/TeamMembers/` — coexist with the migrated version in `Migrar/screens/Team/`. Candidates to deprecate.
+- `TaxesGroup.jsx` vs `TaxesScreen.jsx` — duplicated functionality (legacy vs new). See [[Sales Taxes]] and [[Taxes Group]].
+- `AppointmentSummaryCard` — two versions exist: `atoms/Cards/Categories/` (used) and `BookingFlow/components/` (no consumers).
+- `organisms/Footer.jsx` — exists but is **not used consistently**. Each public page (Login, VerifyOTP, ForgotNumber, SignUp, Contact, Terms, Privacy, Error404) duplicates the markup inline. See [[Footer]].
+- `/booking` (public) — only a `TestScreen` with a placeholder modal. The whole `BookingFlow/screens/` has 1 test file. Unimplemented module.
+- **[[Search Appointment]]** — `BodyViewBlockTimeModal` / `BodyCreateBlockTimeModal` modals rendered without a handler to open them.
+- **[[Widgets Preview]]** — hidden, unlinked route.
+- `Brands.jsx` / `Suppliers.jsx` use `parent="Services"` (inherited copy-paste). See [[Brands]] / [[Suppliers]].
 
 ---
 
-## 5. Debug leftovers en producción
+## 5. Debug leftovers in production
 
 - `console.log("AQUI ENTRO", calendar)` en `Month.jsx:44`.
 - `console.log(error)` en `Transactions.jsx:41`.
@@ -79,68 +85,68 @@ Todos los del backend requieren coordinación (no corregir unilateralmente).
 
 ---
 
-## 6. Deuda técnica — refactors candidatos
+## 6. Technical debt — refactor candidates
 
-| Archivo                   | Líneas   | Problema                                                                                            |
+| File                   | Lines   | Problem                                                                                            |
 | ------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `Home.jsx`                | 1576     | 5 tabs + subcomponentes embebidos (SmartSuggestions) + fetch + transformaciones en un solo archivo. |
-| `TeamFormTabs.jsx`        | 1500+    | switch/case gigante duplicando screens por combinación profile × locationId × dualProfile.          |
+| `Home.jsx`                | 1576     | 5 tabs + embedded subcomponents (SmartSuggestions) + fetch + transformations in a single file. |
+| `TeamFormTabs.jsx`        | 1500+    | Giant switch/case duplicating screens per profile × locationId × dualProfile combination.          |
 | `CheckoutAppointment.jsx` | 1220     | ~30 useState.                                                                                       |
-| `CalendarTeam.jsx`        | 1214     | Comparte >70% con `CalendarBarber.jsx` (1075).                                                      |
-| `OnlineBookingScreen.jsx` | ~1200    | Duplicación masiva entre rama `profile ≤ 3` y `profile ≥ 4`.                                        |
-| `Payroll*Screen.jsx` (×3) | ~500 c/u | Casi idénticos. Extraer `usePayroll(type)`.                                                         |
+| `CalendarTeam.jsx`        | 1214     | Shares >70% with `CalendarBarber.jsx` (1075).                                                      |
+| `OnlineBookingScreen.jsx` | ~1200    | Massive duplication between the `profile ≤ 3` and `profile ≥ 4` branches.                          |
+| `Payroll*Screen.jsx` (×3) | ~500 each | Nearly identical. Extract `usePayroll(type)`.                                                       |
 
-Otros:
-- `isBarberProfile` duplicado inline en `DashboardTabs.jsx`, `Home.jsx`, `FilterDashboard.jsx` como `app.profile === 5 || app.profile === 6`. Candidato a helper compartido.
-- Payroll download usa `fetch` nativo con headers manuales de `localStorage` en vez del interceptor de `useFecth` (3 lugares con auth duplicada).
-- `NotificacionesCustomer` / `NotificacionesBarbers` usan `window.location.href` para "refrescar" tras submit (pierde SPA state).
-
----
-
-## 7. Configuración / environments / seguridad
-
-- **`env-dev.js` apunta a producción** (`https://backend.barberlytics.com`, colección `bookings_prod`). Naming histórico engañoso — ver [[Environments]].
-- **`env-local.js` está versionado** en git. Los commits recientes lo modifican (`d7530b09 update dns for ssl connection`). Debería estar en `.gitignore`.
-- **`firebaseConfig` duplicado** en 3 archivos con inconsistencia menor en `storageBucket` (`.firebasestorage.app` vs `.appspot.com`). Todos los entornos usan el mismo proyecto Firebase `barberlytics-dev`; la separación entre dev/staging/prod se hace únicamente por prefijo de colección Firestore.
-- **`vapidKey` de FCM hardcoded** en `FirebaseUtil.jsx`.
-- **No hay rutas protegidas declarativas**. La seguridad se sostiene en (a) el backend que no incluye entradas de menú si no hay permiso, y (b) el interceptor de `useFecth` que reacciona a `code === "0001"` y `action === "closeSession"`.
-- **Firebase Auth no se usa para el login**: solo `signInAnonymously` para poder leer Firestore. OTP corre por backend propio (`/login` + `/verifylogin`). Ver [[SMS & OTP]].
+Others:
+- `isBarberProfile` duplicated inline in `DashboardTabs.jsx`, `Home.jsx`, `FilterDashboard.jsx` as `app.profile === 5 || app.profile === 6`. Candidate for a shared helper.
+- Payroll download uses native `fetch` with manual `localStorage` headers instead of the `useFecth` interceptor (3 places with duplicated auth).
+- `NotificacionesCustomer` / `NotificacionesBarbers` use `window.location.href` to "refresh" after submit (loses SPA state).
 
 ---
 
-## 8. Hardcoded / i18n incompleto
+## 7. Configuration / environments / security
 
-- `handlerApp.formatCurrency` **siempre en USD**, ignora `app.currency`.
-- `handlerApp.showAlertLocation` — mensaje hardcoded en español (sin `t()`).
-- **[[Plans]]** hardcodea nombres de plan (`"Anual"`, `"Grow"`). Si el backend los renombra, UI queda vacía.
-- **[[Buy Subscription]]** — `priceAdditionalStore = 100` hardcodeado. Variables `totalBill`, `messageError`, `signup` declaradas sin uso. Sección de stores adicionales comentada como `TODO: Release 2`.
-- **[[Customer Notes]]** / **[[Customer Reputation]]** — texto hardcoded "En esta sección podrás tener todo el control de tus productos." (copiado de otro módulo).
-- **[[Barber View]]** — áreas de interés hardcoded (Haircut, Beard, Color).
-- **[[Giftcard View]]** — campos "PENDIENTE API" y "Pendiente en la BD" hardcoded.
+- **`env-dev.js` points to production** (`https://backend.barberlytics.com`, `bookings_prod` collection). Misleading historical naming — see [[Environments]].
+- **`env-local.js` is versioned** in git. Recent commits modify it (`d7530b09 update dns for ssl connection`). It should be in `.gitignore`.
+- **`firebaseConfig` duplicated** across 3 files with a minor inconsistency in `storageBucket` (`.firebasestorage.app` vs `.appspot.com`). All environments use the same Firebase project `barberlytics-dev`; the dev/staging/prod separation is done only by Firestore collection prefix.
+- **FCM `vapidKey` hardcoded** in `FirebaseUtil.jsx`.
+- **There are no declarative protected routes**. Security rests on (a) the backend not including menu entries if there is no permission, and (b) the `useFecth` interceptor that reacts to `code === "0001"` and `action === "closeSession"`.
+- **Firebase Auth is not used for login**: only `signInAnonymously` to be able to read Firestore. OTP runs through the own backend (`/login` + `/verifylogin`). See [[SMS & OTP]].
+
+---
+
+## 8. Hardcoded / incomplete i18n
+
+- `handlerApp.formatCurrency` is **always in USD**, ignores `app.currency`.
+- `handlerApp.showAlertLocation` — message hardcoded in Spanish (no `t()`).
+- **[[Plans]]** hardcodes plan names (`"Anual"`, `"Grow"`). If the backend renames them, the UI ends up empty.
+- **[[Buy Subscription]]** — `priceAdditionalStore = 100` hardcoded. Variables `totalBill`, `messageError`, `signup` declared but unused. Additional stores section commented as `TODO: Release 2`.
+- **[[Customer Notes]]** / **[[Customer Reputation]]** — hardcoded text "En esta sección podrás tener todo el control de tus productos." (a literal Spanish UI string copied from another module).
+- **[[Barber View]]** — areas of interest hardcoded (Haircut, Beard, Color).
+- **[[Giftcard View]]** — fields "PENDIENTE API" and "Pendiente en la BD" hardcoded (literal Spanish UI strings).
 - **[[Categories Booking Lineup]]** — `TODO: AQUI VA UN NAVBAR`.
-- **[[Download App]]** — URLs de tiendas son placeholders (`idXXXXXXXXX`, `com.tuapp`).
-- **[[Payment Declined]]** — el body del POST tiene 11 campos pero `handleResetParams` limpia 13 (asimétrico con Approved).
+- **[[Download App]]** — store URLs are placeholders (`idXXXXXXXXX`, `com.tuapp`).
+- **[[Payment Declined]]** — the POST body has 11 fields but `handleResetParams` clears 13 (asymmetric with Approved).
 
 ---
 
-## 9. Pendientes de backend
+## 9. Backend pending
 
-Documentación viva de lo que el frontend necesita pero no tiene endpoint aún:
+Living documentation of what the frontend needs but does not have an endpoint for yet:
 
-- **Google Maps / Places** — **no implementado**. No hay dependencias en `package.json`, no se carga el script en `index.html`. Solo se guardan URLs y direcciones como texto libre; países/estados/ciudades vienen del backend (`general/get-states`, `general/get-cities`).
-- **Retención por barbero** (dashboard).
-- **Lista de clientes "nuevos que no volvieron"** (owner action loop).
-- **Capacity real por sucursal** (heatmap AI).
-- **LTV por cliente**.
-- **Alertas de riesgo por cliente concreto** (drill-down desde AI tab).
+- **Google Maps / Places** — **not implemented**. There are no dependencies in `package.json`, and the script is not loaded in `index.html`. Only URLs and addresses are stored as free text; countries/states/cities come from the backend (`general/get-states`, `general/get-cities`).
+- **Retention per barber** (dashboard).
+- **List of "new customers who did not return"** (owner action loop).
+- **Real capacity per location** (AI heatmap).
+- **LTV per customer**.
+- **Risk alerts for a specific customer** (drill-down from the AI tab).
 
 ---
 
-## 10. Inconsistencia de perfiles (importante)
+## 10. Profile inconsistency (important)
 
-El template inicial tenía un mapeo de perfiles equivocado. La verdad, según `DropdownProfile.jsx#returnProfileLabel`, es:
+The initial template had an incorrect profile mapping. The truth, according to `DropdownProfile.jsx#returnProfileLabel`, is:
 
-| profile | Rol |
+| profile | Role |
 |--------:|-----|
 | 1 | Superuser |
 | 2 | Company |
@@ -150,6 +156,6 @@ El template inicial tenía un mapeo de perfiles equivocado. La verdad, según `D
 | 6 | Barber Rent |
 | 7 | Front Desk (receptionist) |
 
-El template ya está corregido. **Los docs creados en la primera pasada de agentes pueden tener el mapeo antiguo** (Owner=1, Admin=2, …). Al abrir un doc, verificar contra esta tabla y corregir en el momento.
+The template is already corrected. **The docs created in the first pass of agents may have the old mapping** (Owner=1, Admin=2, …). When opening a doc, verify against this table and correct on the spot.
 
-Ver [[User Profiles & Permissions]].
+See [[User Profiles & Permissions]].

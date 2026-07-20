@@ -1,14 +1,20 @@
+---
+title: 15 - Profile & Notifications
+tags: [barberlytics, frontend, profile-notifications, index]
+updated: 2026-07-20
+type: index
+---
 # 15 - Profile & Notifications
 
-Documentación del perfil personal del usuario y del sistema de notificaciones in-app (dropdown en el header).
+Documentation of the user's personal profile and the in-app notifications system (dropdown in the header).
 
-## Contenido
+## Contents
 
-- [[My Profile]] — `/profile`. Pantalla del usuario logueado con info personal, plan actual, métodos de pago e historial de facturas.
-- [[Profile Configuration]] — `/configuration/profile/:id`. Formulario legacy de edición de datos personales (nombre, apellido, sexo, email, teléfono, fecha nacimiento, estado civil).
-- [[In-app Notifications]] — Modal dropdown de notificaciones que aparece en `MainHeader` (organism). Consume `notifications/dashboard` y usa Firebase Messaging para push en tiempo real.
+- [[My Profile]] — `/profile`. Screen for the logged-in user with personal info, current plan, payment methods, and invoice history.
+- [[Profile Configuration]] — `/configuration/profile/:id`. Legacy form for editing personal data (first name, last name, sex, email, phone, birth date, marital status).
+- [[In-app Notifications]] — Notifications dropdown modal that appears in `MainHeader` (organism). Consumes `notifications/dashboard` and uses Firebase Messaging for real-time push.
 
-## Notas transversales
+## Cross-cutting notes
 
-- El perfil actual tiene dos vistas paralelas: la nueva ([[My Profile]]) y la legacy ([[Profile Configuration]]). No están unificadas.
-- Las notificaciones in-app dependen de Firebase Messaging (ver [[Firebase]]) para llegar en tiempo real, y del backend para el estado persistente (READ/UNREAD).
+- The current profile has two parallel views: the new one ([[My Profile]]) and the legacy one ([[Profile Configuration]]). They are not unified.
+- In-app notifications depend on Firebase Messaging (see [[Firebase]]) to arrive in real time, and on the backend for the persistent state (READ/UNREAD).

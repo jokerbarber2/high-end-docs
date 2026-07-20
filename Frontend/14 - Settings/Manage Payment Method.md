@@ -1,63 +1,69 @@
+---
+title: Manage Payment Method
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Manage Payment Method
 
-## Ruta
+## Route
 
 `/settings/manage-payment`
 
-## Funcional
+## Functional
 
-### Descripción
-Gestión de las tarjetas guardadas para pagar la suscripción de Barberlytics. Permite agregar tarjeta nueva (redirige al gateway externo Bold), marcar una como default, y eliminar. También procesa el retorno del gateway cuando el usuario vuelve con parámetros de query.
+### Description
+Management of the saved cards used to pay the Barberlytics subscription. It allows adding a new card (redirects to the external Bold gateway), marking one as default, and deleting. It also processes the gateway return when the user comes back with query parameters.
 
-### Flujos
-1. Owner entra a `/settings/manage-payment`.
-2. Si la URL tiene `?responseCode=200` (retorno del gateway después de agregar tarjeta), se ejecuta `handleRegisterCardToken()` que hace `POST payment-methods/register/token/card` con todos los parámetros de la transacción (`transactionReferenceId`, `transactionNumber`, `cardLast4Digit`, `responseCardToken`, etc.).
-3. Si el `responseCode` es distinto de 200, muestra error `subscriptionComponent.declinedStep`.
-4. Si no hay `responseCode`, hace `GET payment-methods` para listar tarjetas.
-5. Cada tarjeta se muestra en `CardPaymentMethod` con botones "Set default", "Delete" y el badge de default.
-6. Botón "Add payment method" abre `RightModal2` con `BodyBillingPayModal` que redirige al gateway externo.
+### Flows
+1. Owner goes to `/settings/manage-payment`.
+2. If the URL has `?responseCode=200` (gateway return after adding a card), `handleRegisterCardToken()` runs, doing `POST payment-methods/register/token/card` with all the transaction parameters (`transactionReferenceId`, `transactionNumber`, `cardLast4Digit`, `responseCardToken`, etc.).
+3. If the `responseCode` is other than 200, it shows the error `subscriptionComponent.declinedStep`.
+4. If there is no `responseCode`, it does `GET payment-methods` to list cards.
+5. Each card is shown in `CardPaymentMethod` with "Set default", "Delete" buttons and the default badge.
+6. The "Add payment method" button opens `RightModal2` with `BodyBillingPayModal`, which redirects to the external gateway.
 
-**Flujos alternativos / edge cases**
-- Sin tarjetas: muestra `billing.noPaymentMethods`.
-- Al setear default: `PUT /payment-methods/payment-default/:cardId`.
-- Al borrar: `DELETE payment-methods/:id`.
-- El `handleResetParams` limpia todos los query params del gateway después de procesarlos.
+**Alternative flows / edge cases**
+- No cards: shows `billing.noPaymentMethods`.
+- On setting default: `PUT /payment-methods/payment-default/:cardId`.
+- On deleting: `DELETE payment-methods/:id`.
+- `handleResetParams` clears all gateway query params after processing them.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí.
-- **Admin / Manager** — según permisos.
+### Roles with access
+- **Owner** (profile 1) — yes.
+- **Admin / Manager** — per permissions.
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Add card (redirige a Bold gateway externo).
+### Sub-features / actions
+- Add card (redirects to the external Bold gateway).
 - Set default.
 - Delete card.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Settings/ManagePaymentMothodScreen.jsx` (typo en el nombre "Mothod").
-- `src/components/atoms/RightModal/BodyBillingPayModal.jsx` — form que dispara la redirección al gateway.
+### Components
+- `src/components/Migrar/screens/Settings/ManagePaymentMothodScreen.jsx` (typo in the name "Mothod").
+- `src/components/atoms/RightModal/BodyBillingPayModal.jsx` — form that triggers the redirect to the gateway.
 - `src/components/atoms/Cards/CardMethodPay/CardPaymentMethod.jsx`.
 
-### Estado y contextos
-- `useSearchParams` de `react-router-dom` para leer los query params de retorno del gateway.
-- Estado local: `data`, `isModalVisible`.
+### State & contexts
+- `useSearchParams` from `react-router-dom` to read the gateway return query params.
+- Local state: `data`, `isModalVisible`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `payment-methods` | On mount (sin responseCode) | — |
-| POST  | `payment-methods/register/token/card` | Al retornar del gateway con `responseCode=200` | Envía todos los params de la transacción. |
-| PUT   | `/payment-methods/payment-default/:cardId` | Al marcar default | — |
-| DELETE| `payment-methods/:id` | Al borrar | — |
+| GET   | `payment-methods` | On mount (no responseCode) | — |
+| POST  | `payment-methods/register/token/card` | On returning from the gateway with `responseCode=200` | Sends all the transaction params. |
+| PUT   | `/payment-methods/payment-default/:cardId` | On marking default | — |
+| DELETE| `payment-methods/:id` | On deleting | — |
 
-### Dependencias externas
-- **Bold** — gateway externo (aparentemente colombiano). Ver [[Payment Gateways]].
+### External dependencies
+- **Bold** — external gateway (apparently Colombian). See [[Payment Gateways]].
 - `react-router-dom` `useSearchParams`.
 
-### Notas de implementación
-- El listado usa `data[0]` como tarjeta default en `Billing Details`, pero acá cada tarjeta tiene `paymentmethod_default` que decide el badge.
-- Enlaces cruzados: [[Billing Details]], [[Payment Gateways]], [[Payment Integration]].
+### Implementation notes
+- The listing uses `data[0]` as the default card in `Billing Details`, but here each card has a `paymentmethod_default` that decides the badge.
+- Cross-links: [[Billing Details]], [[Payment Gateways]], [[Payment Integration]].

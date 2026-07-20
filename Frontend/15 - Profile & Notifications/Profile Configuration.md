@@ -1,59 +1,65 @@
+---
+title: Profile Configuration
+tags: [barberlytics, frontend, profile-notifications, feature]
+updated: 2026-07-20
+type: feature
+---
 # Profile Configuration
 
-## Ruta
+## Route
 
 `/configuration/profile/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario legacy de edición de datos personales del usuario (nombre, segundo nombre, apellidos, sexo, email, teléfono, extensión, fecha de nacimiento, ocupación, estado civil). Se accede por deep-link con el `id` del usuario.
+### Description
+Legacy form for editing the user's personal data (first name, middle name, last names, sex, email, phone, extension, birth date, occupation, marital status). It is reached by deep-link with the user's `id`.
 
-### Flujos
-1. Usuario llega a `/configuration/profile/:id`.
-2. `GET configuration/profile?action=getParamsUpdate` devuelve catálogos de `sex` y `maritalstatus`.
-3. Si `id` está presente: `GET configuration/profile/:id` prellena el form.
-4. Usuario edita y guarda:
-   - Sin `id`: `POST configuration/profile` (create).
-   - Con `id`: `PUT configuration/profile/:id` (update).
-5. Al éxito → navega a `/configuration/profile` (no existe) o `/` según flujo.
+### Flows
+1. The user arrives at `/configuration/profile/:id`.
+2. `GET configuration/profile?action=getParamsUpdate` returns catalogs for `sex` and `maritalstatus`.
+3. If `id` is present: `GET configuration/profile/:id` prefills the form.
+4. The user edits and saves:
+   - Without `id`: `POST configuration/profile` (create).
+   - With `id`: `PUT configuration/profile/:id` (update).
+5. On success → navigates to `/configuration/profile` (does not exist) or `/` depending on the flow.
 
-**Flujos alternativos / edge cases**
-- Diseño legacy con MUI `TextField` variant standard.
-- `person_birthdate` se maneja como `moment` y se formatea a `YYYY-MM-DD`.
-- La ruta de retorno post-create es incorrecta (`/configuration/profile` no existe en Router).
+**Alternative flows / edge cases**
+- Legacy design with MUI `TextField` variant standard.
+- `person_birthdate` is handled as `moment` and formatted to `YYYY-MM-DD`.
+- The post-create return route is incorrect (`/configuration/profile` does not exist in Router).
 
-### Roles con acceso
-- Cualquier usuario con `app.permissions["configuration/profile"]` — en la práctica todos pueden editar su propio perfil.
+### Roles with access
+- Any user with `app.permissions["configuration/profile"]` — in practice everyone can edit their own profile.
 
-### Sub-funcionalidades / acciones
-- Editar / crear perfil.
-- Selector de fecha de nacimiento con `DatePicker` de MUI.
+### Sub-features / actions
+- Edit / create profile.
+- Birth date selector with MUI's `DatePicker`.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/pages/UsersProfile/UserProfileForm.jsx`.
 - MUI `TextField`, `@mui/x-date-pickers` `DatePicker`.
-- `BoldSelect` (utilidad local para selects).
+- `BoldSelect` (local utility for selects).
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.permissions`.
-- Estado local: `data`, `formData`, `maritalStatusList`, `sexList`, `birthdate`.
+- Local state: `data`, `formData`, `maritalStatusList`, `sexList`, `birthdate`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET   | `configuration/profile?action=getParamsUpdate` | On mount | Sex + maritalStatus. |
-| GET   | `configuration/profile/:id` | Si hay `id` | — |
-| POST  | `configuration/profile` | Al crear | — |
-| PUT   | `configuration/profile/:id` | Al actualizar | — |
+| GET   | `configuration/profile/:id` | If there is an `id` | — |
+| POST  | `configuration/profile` | On create | — |
+| PUT   | `configuration/profile/:id` | On update | — |
 
-### Dependencias externas
+### External dependencies
 - `moment-timezone`, MUI, `react-i18next`.
 
-### Notas de implementación
-- Pantalla candidata a deprecar en favor de [[My Profile]] + una versión editable moderna.
-- Enlaces cruzados: [[My Profile]].
+### Implementation notes
+- A screen that is a candidate to deprecate in favor of [[My Profile]] + a modern editable version.
+- Cross-links: [[My Profile]].

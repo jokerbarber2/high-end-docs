@@ -1,63 +1,69 @@
-# [Nombre de la funcionalidad]
+---
+title: "[Feature name]"
+tags: [barberlytics, frontend, index, template]
+updated: 2026-07-20
+type: template
+---
+# [Feature name]
 
-> Copia este archivo, renómbralo y reemplaza los `TODO` con contenido real. No dejes secciones vacías: si no aplica escribe `—`.
+> Copy this file, rename it, and replace the `TODO`s with real content. Do not leave empty sections: if something does not apply, write `—`.
 
-## Ruta
+## Route
 
-`/ruta/aqui` — (o `interno`, si no es navegable directamente)
+`/route/here` — (or `internal`, if not directly navigable)
 
-## Funcional
+## Functional
 
-### Descripción
-Qué hace esta pantalla / feature en 2-4 líneas. ¿Qué problema resuelve para la barbería?
+### Description
+What this screen / feature does in 2-4 lines. What problem does it solve for the barbershop?
 
-### Flujos
-1. Paso 1 del happy path (qué ve el usuario, qué hace).
-2. Paso 2.
+### Flows
+1. Step 1 of the happy path (what the user sees, what they do).
+2. Step 2.
 3. …
 
-**Flujos alternativos / edge cases**
-- Caso X: qué pasa.
-- Caso Y: qué pasa.
+**Alternative flows / edge cases**
+- Case X: what happens.
+- Case Y: what happens.
 
-### Roles con acceso
-> Perfiles reales (según `DropdownProfile.jsx#returnProfileLabel`, ver [[User Profiles & Permissions]]):
-- **Superuser** (profile 1) — sí / no
-- **Company** (profile 2) — sí / no
-- **Business / Owner** (profile 3) — sí / no
-- **Manager** (profile 4) — sí / no
-- **Barber Commission** (profile 5) — sí / no
-- **Barber Rent** (profile 6) — sí / no
-- **Front Desk** (profile 7) — sí / no
+### Roles with access
+> Real profiles (per `DropdownProfile.jsx#returnProfileLabel`, see [[User Profiles & Permissions]]):
+- **Superuser** (profile 1) — yes / no
+- **Company** (profile 2) — yes / no
+- **Business / Owner** (profile 3) — yes / no
+- **Manager** (profile 4) — yes / no
+- **Barber Commission** (profile 5) — yes / no
+- **Barber Rent** (profile 6) — yes / no
+- **Front Desk** (profile 7) — yes / no
 
-### Sub-funcionalidades / acciones
-- Acción 1 (botón / gesto → efecto).
-- Acción 2.
+### Sub-features / actions
+- Action 1 (button / gesture → effect).
+- Action 2.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/…/File.jsx` — responsabilidad.
-- `src/components/…/Sub.jsx` — responsabilidad.
+### Components
+- `src/components/…/File.jsx` — responsibility.
+- `src/components/…/Sub.jsx` — responsibility.
 
-### Estado y contextos
-- Estado local relevante (`useState`, `useReducer`).
-- Contextos consumidos: `AppContext`, `LoaderContext`, `CalendarContext` — para qué.
-- Hooks propios (`useFetch`, `useOnboarding`, `useCalendarUpdate`, etc.).
+### State & contexts
+- Relevant local state (`useState`, `useReducer`).
+- Contexts consumed: `AppContext`, `LoaderContext`, `CalendarContext` — what for.
+- Custom hooks (`useFetch`, `useOnboarding`, `useCalendarUpdate`, etc.).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET   | `/api/xxx` | On mount | … |
-| POST  | `/api/xxx` | Al guardar | … |
+| POST  | `/api/xxx` | On save | … |
 
-### Dependencias externas
-- Librerías (Recharts, MUI, moment-timezone, SweetAlert2, toastify, Firebase, etc.).
-- Servicios externos (Firebase Auth, pasarelas de pago, etc.).
+### External dependencies
+- Libraries (Recharts, MUI, moment-timezone, SweetAlert2, toastify, Firebase, etc.).
+- External services (Firebase Auth, payment gateways, etc.).
 
-### Notas de implementación
-- Edge cases conocidos.
-- Deuda técnica / TODOs.
-- Enlaces cruzados: [[otra-feature]].
+### Implementation notes
+- Known edge cases.
+- Technical debt / TODOs.
+- Cross-links: [[other-feature]].

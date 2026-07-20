@@ -1,22 +1,28 @@
+---
+title: Firebase
+tags: [barberlytics, frontend, overview, overview]
+updated: 2026-07-20
+type: overview
+---
 # Firebase
 
-> Cómo la app usa Firebase: Firestore (calendario en tiempo real), Cloud Messaging (push web) y Auth (login anónimo para acceder a Firestore). **No** usa Firebase Phone Auth para el login.
+> How the app uses Firebase: Firestore (real-time calendar), Cloud Messaging (web push) and Auth (anonymous login to access Firestore). It does **not** use Firebase Phone Auth for login.
 
-## Ruta
+## Route
 
-`interno` — `src/firebase/config-firebase.jsx`, `src/firebaseConfig.js`, `src/utils/FirebaseUtil.jsx`, `public/firebase-messaging-sw.js`, `src/hooks/useCalendarUpdate.js`, `src/components/organisms/MainHeader.jsx`.
+`internal` — `src/firebase/config-firebase.jsx`, `src/firebaseConfig.js`, `src/utils/FirebaseUtil.jsx`, `public/firebase-messaging-sw.js`, `src/hooks/useCalendarUpdate.js`, `src/components/organisms/MainHeader.jsx`.
 
-## Descripción
+## Description
 
-Firebase se usa para tres cosas:
+Firebase is used for three things:
 
-1. **Firestore** — suscripción en tiempo real a bookings y block-times del calendario (`onSnapshot`).
-2. **Cloud Messaging (FCM)** — push notifications al navegador. `onMessage` en foreground, `onBackgroundMessage` en el service worker.
-3. **Firebase Auth** — sólo `signInAnonymously` para poder leer Firestore. El **login real** (número de teléfono + OTP) va contra el backend propio; no interviene Firebase.
+1. **Firestore** — real-time subscription to calendar bookings and block-times (`onSnapshot`).
+2. **Cloud Messaging (FCM)** — push notifications to the browser. `onMessage` in the foreground, `onBackgroundMessage` in the service worker.
+3. **Firebase Auth** — only `signInAnonymously` in order to read Firestore. The **real login** (phone number + OTP) goes against the app's own backend; Firebase is not involved.
 
 ## Config
 
-**Hay dos archivos de config con valores idénticos**:
+**There are two config files with identical values**:
 
 ### `src/firebaseConfig.js`
 
@@ -32,11 +38,11 @@ export const firebaseConfig = {
 };
 ```
 
-Usado por `components/App.jsx`:
+Used by `components/App.jsx`:
 
 ```js
 useEffect(() => {
-    if (!getApp().name) {          // idempotencia
+    if (!getApp().name) {          // idempotency
         initializeApp(firebaseConfig);
     }
 }, []);
@@ -45,18 +51,18 @@ useEffect(() => {
 ### `src/firebase/config-firebase.jsx`
 
 ```js
-const app = initializeApp(firebaseConfig);   // ojo: mismo config pero .appspot.com en storageBucket
+const app = initializeApp(firebaseConfig);   // note: same config but .appspot.com in storageBucket
 const analytics = getAnalytics(app);
 const messaging = getMessaging(app);
 const db        = getFirestore(app);
 export { db, messaging };
 ```
 
-Este segundo archivo hace `initializeApp` **de nuevo** al ser importado (side effect). Adicionalmente inicializa `analytics`, `messaging` y `db`. La discrepancia con `firebaseConfig.js`: aquí el `storageBucket` es `barberlytics-dev.appspot.com` mientras el de `firebaseConfig.js` es `barberlytics-dev.firebasestorage.app`. Firebase acepta ambos, pero conviene alinearlos.
+This second file calls `initializeApp` **again** when imported (side effect). It additionally initializes `analytics`, `messaging` and `db`. The discrepancy with `firebaseConfig.js`: here the `storageBucket` is `barberlytics-dev.appspot.com` while the one in `firebaseConfig.js` is `barberlytics-dev.firebasestorage.app`. Firebase accepts both, but they should be aligned.
 
-### Service worker de FCM
+### FCM service worker
 
-`public/firebase-messaging-sw.js` — service worker separado que Firebase Messaging necesita para push en background. Usa la versión compat 10.11.1:
+`public/firebase-messaging-sw.js` — a separate service worker that Firebase Messaging needs for background push. It uses compat version 10.11.1:
 
 ```js
 importScripts('https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js');
@@ -65,7 +71,7 @@ firebase.initializeApp(firebaseConfig);
 messaging.onBackgroundMessage(payload => self.registration.showNotification(...));
 ```
 
-**Todos los entornos apuntan al mismo proyecto Firebase (`barberlytics-dev`)**. La separación por entorno se hace solamente por prefijo de colección Firestore (`env.collectionFirebase = "bookings_dev" | "bookings_staging" | "bookings_prod"`).
+**All environments point at the same Firebase project (`barberlytics-dev`)**. Per-environment separation is done only by Firestore collection prefix (`env.collectionFirebase = "bookings_dev" | "bookings_staging" | "bookings_prod"`).
 
 ## Firebase Auth (`signInAnonymously`)
 
@@ -77,7 +83,7 @@ const authenticateFirebase = async () => {
 };
 ```
 
-Se llama desde `MainHeader.jsx#authFirebase()` en el primer render si `localStorage.firebaseToken` es null:
+It is called from `MainHeader.jsx#authFirebase()` on the first render if `localStorage.firebaseToken` is null:
 
 ```js
 if (localStorage.getItem("firebaseToken") === null) {
@@ -92,11 +98,11 @@ const authFirebase = async () => {
 };
 ```
 
-Al hacer logout se llama `fireabseUtil.logoutFirebase()` (`signOut(getAuth())`) y se hace `DELETE notifications/firebase/users/tokens/${token}` para desregistrar el token en el backend.
+On logout, `fireabseUtil.logoutFirebase()` (`signOut(getAuth())`) is called and a `DELETE notifications/firebase/users/tokens/${token}` is issued to unregister the token in the backend.
 
 ## Firebase Cloud Messaging (FCM)
 
-### Generación del token web
+### Web token generation
 
 `FirebaseUtil.generateToken`:
 
@@ -106,69 +112,69 @@ const token = await getToken(messaging, {
 });
 ```
 
-El VAPID key está hardcodeado en el código.
+The VAPID key is hardcoded in the code.
 
-### Persistencia del token
+### Token persistence
 
-- Se guarda en `localStorage.firebaseToken`.
-- Se registra en el backend con `POST /notifications/firebase/users/tokens` (`firebaseusertoken_token`, `firebaseusertoken_platform: "WEB"`).
+- Stored in `localStorage.firebaseToken`.
+- Registered with the backend via `POST /notifications/firebase/users/tokens` (`firebaseusertoken_token`, `firebaseusertoken_platform: "WEB"`).
 
-### Recepción foreground
+### Foreground reception
 
 `MainHeader.jsx`:
 
 ```js
 useEffect(() => {
     const unsubscribe = onMessage(messaging, (message) => {
-        getNotifications();                 // recarga la lista del bell
+        getNotifications();                 // reloads the bell list
         setNotificationShow(true);
         if (localStorage.getItem("interactive") === "true") {
-            document.querySelector('audio').play();  // sonido
+            document.querySelector('audio').play();  // sound
         }
     });
     return () => unsubscribe();
 }, [messaging]);
 ```
 
-El flag `interactive` se pone en `"true"` en el primer click del usuario para evitar el error de autoplay del navegador.
+The `interactive` flag is set to `"true"` on the user's first click to avoid the browser's autoplay error.
 
-### Recepción background
+### Background reception
 
-Manejado por `public/firebase-messaging-sw.js` con `onBackgroundMessage` → `self.registration.showNotification`.
+Handled by `public/firebase-messaging-sw.js` with `onBackgroundMessage` → `self.registration.showNotification`.
 
 ## Firebase Firestore
 
-Se usan **dos colecciones** con prefijo por entorno:
+**Two collections** are used, prefixed per environment:
 
-- `${env.collectionFirebase}_bookings` — citas.
-- `${env.collectionFirebase}_blocktimes` — bloqueos de agenda.
+- `${env.collectionFirebase}_bookings` — appointments.
+- `${env.collectionFirebase}_blocktimes` — schedule blocks.
 
-Los hooks `useCalendarGetUpdateByAllBarbers(company, location, date)` y `useCalendarGetUpdateByBarber(company, location, date, barber)` en `src/hooks/useCalendarUpdate.js` se suscriben con `onSnapshot` y devuelven `{ bookingsRealTime, blockTimesRealTime }`. Ver `[[Services Layer]]` para el detalle.
+The hooks `useCalendarGetUpdateByAllBarbers(company, location, date)` and `useCalendarGetUpdateByBarber(company, location, date, barber)` in `src/hooks/useCalendarUpdate.js` subscribe with `onSnapshot` and return `{ bookingsRealTime, blockTimesRealTime }`. See `[[Services Layer]]` for details.
 
-## No usa Firebase Phone Auth
+## Does not use Firebase Phone Auth
 
-El **login** por teléfono + OTP se hace **contra el backend propio**, no contra Firebase:
+The phone + OTP **login** is done **against the app's own backend**, not against Firebase:
 
-- `POST env.urlBackend/login` con `{ fuser: phone }` (`Login.jsx`).
-- Backend envía el SMS con el OTP.
-- `POST env.urlBackend/verifylogin` con `{ fuser, fotp, company_id }` (`VerifyOTP.jsx`) devuelve el `token` de sesión.
+- `POST env.urlBackend/login` with `{ fuser: phone }` (`Login.jsx`).
+- The backend sends the SMS with the OTP.
+- `POST env.urlBackend/verifylogin` with `{ fuser, fotp, company_id }` (`VerifyOTP.jsx`) returns the session `token`.
 
-No se importa `signInWithPhoneNumber` ni `RecaptchaVerifier` de `firebase/auth` en ningún lado.
+Neither `signInWithPhoneNumber` nor `RecaptchaVerifier` from `firebase/auth` is imported anywhere.
 
-## Uso en `Analytics`
+## Usage in `Analytics`
 
-`config-firebase.jsx` inicializa `getAnalytics(app)` pero no se ve un consumo explícito posterior. Simplemente por importar el archivo (por ejemplo desde `MainHeader.jsx` al pedir `messaging`), Analytics arranca y empieza a reportar `pageview` automáticos.
+`config-firebase.jsx` initializes `getAnalytics(app)` but no explicit downstream consumption is visible. Simply by importing the file (for example from `MainHeader.jsx` when requesting `messaging`), Analytics starts up and begins reporting automatic `pageview` events.
 
-## Notas / hallazgos
+## Notes / findings
 
-- **Doble init de Firebase** — `App.jsx` (via `firebaseConfig.js`) y el `import` de `firebase/config-firebase.jsx` (via `MainHeader.jsx`) inicializan la app. El `if (!getApp().name)` de `App.jsx` evita el crash, pero es frágil (`getApp()` lanza si no hay ninguna app registrada previamente; funciona porque `MainHeader.jsx` importa `config-firebase.jsx` — que inicializa la app — antes de que el `useEffect` de `App.jsx` corra). Consolidar en un único `initializeApp`.
-- **`storageBucket` inconsistente** entre `firebaseConfig.js` (`.firebasestorage.app`) y `firebase/config-firebase.jsx` (`.appspot.com`). Ambos apuntan al mismo bucket pero mejor unificar.
-- **`firebaseConfig` hardcodeado en 3 lugares** (`firebaseConfig.js`, `config-firebase.jsx`, `firebase-messaging-sw.js`) — cualquier cambio de proyecto Firebase requiere editar los tres. El service worker es un archivo estático que no puede importar módulos ES, así que la duplicación con el SW es difícil de evitar; los dos JS del `src/` sí deberían compartir el mismo archivo.
-- **Todos los ambientes usan el mismo proyecto Firebase `barberlytics-dev`**. La separación se hace solo por prefijo de colección (`bookings_dev`, `bookings_staging`, `bookings_prod`). Auth, Analytics, Messaging y todo el tráfico se mezclan en el mismo proyecto.
-- **VAPID key hardcodeado** en `FirebaseUtil.generateToken` — mover a env cuando se soporte separación real por proyectos.
-- **Variable typo**: `fireabseUtil` (falta la 's') se usa como nombre de variable local en `MainHeader.jsx`. Puramente estético pero repetido; el nombre del módulo (`FirebaseUtil`) está bien escrito.
+- **Double Firebase init** — `App.jsx` (via `firebaseConfig.js`) and the `import` of `firebase/config-firebase.jsx` (via `MainHeader.jsx`) both initialize the app. The `if (!getApp().name)` guard in `App.jsx` prevents the crash, but it is fragile (`getApp()` throws if there is no previously registered app; it works because `MainHeader.jsx` imports `config-firebase.jsx` — which initializes the app — before `App.jsx`'s `useEffect` runs). Consolidate into a single `initializeApp`.
+- **Inconsistent `storageBucket`** between `firebaseConfig.js` (`.firebasestorage.app`) and `firebase/config-firebase.jsx` (`.appspot.com`). Both point at the same bucket, but it is better to unify.
+- **`firebaseConfig` hardcoded in 3 places** (`firebaseConfig.js`, `config-firebase.jsx`, `firebase-messaging-sw.js`) — any Firebase project change requires editing all three. The service worker is a static file that cannot import ES modules, so duplication with the SW is hard to avoid; the two JS files under `src/` should share the same file.
+- **All environments use the same Firebase project `barberlytics-dev`**. Separation is done only by collection prefix (`bookings_dev`, `bookings_staging`, `bookings_prod`). Auth, Analytics, Messaging and all traffic are mixed in the same project.
+- **VAPID key hardcoded** in `FirebaseUtil.generateToken` — move to env when real per-project separation is supported.
+- **Variable typo**: `fireabseUtil` (missing the 's') is used as a local variable name in `MainHeader.jsx`. Purely cosmetic but repeated; the module name (`FirebaseUtil`) is spelled correctly.
 
-## Enlaces
+## Links
 
 - `[[Architecture]]`
 - `[[Environments]]`

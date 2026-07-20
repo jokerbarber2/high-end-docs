@@ -1,56 +1,62 @@
+---
+title: Companies
+tags: [barberlytics, frontend, companies-locations, feature]
+updated: 2026-07-20
+type: feature
+---
 # Companies
 
-## Ruta
+## Route
 
 `/companies`
 
-## Funcional
+## Functional
 
-### Descripción
-Listado de empresas. Cada empresa representa la entidad legal/corporativa de la barbería. Un usuario administrador puede tener acceso a varias.
+### Description
+Listing of companies. Each company represents the legal/corporate entity of the barbershop. An admin user can have access to several.
 
-### Flujos
-1. Al entrar carga `GET companies` y renderiza `TableCompanies` con columnas: nombre, identificación, teléfono, estado (chip), acciones.
-2. Acciones por fila (dependen de permisos): view (`/companies/view/:id`), update (`/companies/edit/:id`), delete, active/inactive, refresh.
-3. Búsqueda por id, nombre, teléfono o identificación.
-4. `HeaderScreen` con título y descripción sin acciones (`actions=[]` en el código actual).
+### Flows
+1. On entry it loads `GET companies` and renders `TableCompanies` with columns: name, identification, phone, status (chip), actions.
+2. Per-row actions (depend on permissions): view (`/companies/view/:id`), update (`/companies/edit/:id`), delete, active/inactive, refresh.
+3. Search by id, name, phone, or identification.
+4. `HeaderScreen` with title and description without actions (`actions=[]` in the current code).
 
-**Flujos alternativos / edge cases**
-- El botón de crear no se expone desde el header en el estado actual (se accede al form vía otros flujos como onboarding o desde el sub-menú `menus["Company"]`).
-- Delete llama `DELETE companies/:id`.
+**Alternative flows / edge cases**
+- The create button is not exposed from the header in the current state (the form is reached via other flows such as onboarding or from the `menus["Company"]` submenu).
+- Delete calls `DELETE companies/:id`.
 
-### Roles con acceso
-- `companies` en `app.permissions`. Normalmente Owner/Admin.
+### Roles with access
+- `companies` in `app.permissions`. Normally Owner/Admin.
 
-### Sub-funcionalidades / acciones
-- Ver, editar, eliminar empresa.
-- Activar/desactivar empresa.
+### Sub-features / actions
+- View, edit, delete a company.
+- Activate/deactivate a company.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Companies/Companies.jsx` — pantalla principal.
-- `src/components/Migrar/screens/Companies/TableCompanies.jsx` — tabla con acciones.
+### Components
+- `src/components/Migrar/screens/Companies/Companies.jsx` — main screen.
+- `src/components/Migrar/screens/Companies/TableCompanies.jsx` — table with actions.
 - `src/components/Migrar/HeaderScreen/HeaderScreen.jsx`.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `menus`, `permissions`.
 - `useContext(AppContext)` — `app.permissions`, `app.menus`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET | `companies` | On mount | — |
 | DELETE | `companies/:id` | Delete | — |
 | PUT | `companies/:id` | Active/inactive | Body `{action:'updateStatus', status}`. |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`, `react-i18next`.
 
-### Notas de implementación
-- El componente lee `parent="Company"` pero en el AppContext los menús vienen bajo esa key también, no confundir.
-- Enlaces cruzados: [[Company Form]], [[Company View]], [[Locations]].
+### Implementation notes
+- The component reads `parent="Company"`, but in AppContext the menus come under that key as well — don't confuse them.
+- Cross-links: [[Company Form]], [[Company View]], [[Locations]].

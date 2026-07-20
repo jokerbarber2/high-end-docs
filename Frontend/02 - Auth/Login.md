@@ -1,74 +1,80 @@
+---
+title: Login
+tags: [barberlytics, frontend, auth, feature]
+updated: 2026-07-20
+type: feature
+---
 # Login
 
-## Ruta
+## Route
 
 `/authenticate`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de entrada a Barberlytics Web. El usuario ingresa su número de teléfono para recibir un código OTP y autenticarse. Es la puerta principal de la plataforma para todos los perfiles y también contiene los accesos a "olvidaste tu número", crear cuenta y contacto de soporte.
+### Description
+Entry screen for Barberlytics Web. The user enters their phone number to receive an OTP code and authenticate. It is the platform's main gateway for every profile and also holds the links to "forgot your number", create an account, and support contact.
 
-### Flujos
-1. El usuario aterriza en `/authenticate`. Si ya existe `token` en `localStorage` se redirige automáticamente a `/`.
-2. Selecciona idioma (ES/EN) desde el dropdown superior derecho — se persiste en `localStorage.language`.
-3. Ingresa el teléfono en `InputPhone` (código de país + número).
-4. Presiona el botón "Login" — se hace `POST /login` con el campo `fuser`.
-5. Si la respuesta trae `success: true`, se guarda `phone` en `localStorage` y navega a `/authenticate/verifyotp`.
-6. Si falla, se muestra un `Alert` con el mensaje traducido del código de error.
+### Flows
+1. The user lands on `/authenticate`. If a `token` already exists in `localStorage`, they are redirected automatically to `/`.
+2. They select a language (ES/EN) from the top-right dropdown — it is persisted in `localStorage.language`.
+3. They enter the phone number in `InputPhone` (country code + number).
+4. They press the "Login" button — a `POST /login` is made with the `fuser` field.
+5. If the response returns `success: true`, `phone` is stored in `localStorage` and the app navigates to `/authenticate/verifyotp`.
+6. If it fails, an `Alert` is shown with the translated message for the error code.
 
-**Flujos alternativos / edge cases**
-- Error `0005` en la respuesta: redirige a `/authenticate/blocked` (usuario bloqueado).
-- `ERR_NETWORK`: se muestra "Network Error" sin traducir.
-- Error 500: muestra el mensaje raw del backend.
-- Botón "Forgot Number?" → `/authenticate/forgot-number`.
-- Botón "Start Now" → `/authenticate/signup`.
-- Enlace "Privacy Policy and Terms" → `/terms/terms-and-conditions`.
-- Botón flotante de ayuda (esquina inferior derecha) → `/authenticate/contact`.
+**Alternative flows / edge cases**
+- Error `0005` in the response: redirects to `/authenticate/blocked` (blocked user).
+- `ERR_NETWORK`: shows "Network Error" untranslated.
+- Error 500: shows the raw message from the backend.
+- "Forgot Number?" button → `/authenticate/forgot-number`.
+- "Start Now" button → `/authenticate/signup`.
+- "Privacy Policy and Terms" link → `/terms/terms-and-conditions`.
+- Floating help button (bottom-right corner) → `/authenticate/contact`.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí
-- **Admin** (profile 2) — sí
-- **Manager** (profile 3) — sí
-- **Receptionist** (profile 4) — sí
-- **Barber** (profile 5) — sí
-- **Barber (self-employed)** (profile 6) — sí
+### Roles with access
+- **Owner** (profile 1) — yes
+- **Admin** (profile 2) — yes
+- **Manager** (profile 3) — yes
+- **Receptionist** (profile 4) — yes
+- **Barber** (profile 5) — yes
+- **Barber (self-employed)** (profile 6) — yes
 
-### Sub-funcionalidades / acciones
-- Cambio de idioma ES/EN (persiste en `localStorage`).
-- Solicitar código OTP (POST al backend).
-- Navegar a olvido de número, signup, contacto y términos.
-- Detección de modo oscuro por `prefers-color-scheme` o `localStorage.theme` para variar el logo.
+### Sub-features / actions
+- ES/EN language switch (persists in `localStorage`).
+- Request OTP code (POST to the backend).
+- Navigate to forgot-number, signup, contact, and terms.
+- Dark mode detection via `prefers-color-scheme` or `localStorage.theme` to vary the logo.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Login.jsx` — pantalla principal de login.
-- `src/components/Migrar/componentes/Inputs/InputPhone/InputPhone` — input de teléfono con selector de país.
-- `src/components/atoms/Buttons/ButtonPrimary`, `ButtonOutline`, `ButtonLinkInline` — botones del layout.
-- `src/components/theme/Barberlytics/pages/Container.jsx` — layout padre que inicializa i18n y el modo oscuro.
+### Components
+- `src/components/pages/Login.jsx` — main login screen.
+- `src/components/Migrar/componentes/Inputs/InputPhone/InputPhone` — phone input with country selector.
+- `src/components/atoms/Buttons/ButtonPrimary`, `ButtonOutline`, `ButtonLinkInline` — layout buttons.
+- `src/components/theme/Barberlytics/pages/Container.jsx` — parent layout that initializes i18n and dark mode.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `error`, `loader`, `language`.
-- `useForm` (react-hook-form) para validar y capturar `fuser`.
-- No consume contextos propios; sí usa `react-i18next` (`useTranslation("global")`).
+- `useForm` (react-hook-form) to validate and capture `fuser`.
+- Does not consume its own contexts; it does use `react-i18next` (`useTranslation("global")`).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| POST  | `{urlBackend}/login` | Al enviar el formulario | Body: `{ fuser }`. Respuesta `success` guarda `phone` y navega a OTP. Código `0005` en error → pantalla `blocked`. |
+| POST  | `{urlBackend}/login` | On form submit | Body: `{ fuser }`. A `success` response stores `phone` and navigates to OTP. Error code `0005` → `blocked` screen. |
 
-### Dependencias externas
-- `axios` para llamadas HTTP.
-- `react-hook-form` para validación.
-- `react-i18next` para traducciones.
-- MUI (`@mui/material`) para `Alert` y `CircularProgress`.
-- Logo condicional por dark mode (`logo.png` / `logo_black.png`).
+### External dependencies
+- `axios` for HTTP calls.
+- `react-hook-form` for validation.
+- `react-i18next` for translations.
+- MUI (`@mui/material`) for `Alert` and `CircularProgress`.
+- Conditional logo based on dark mode (`logo.png` / `logo_black.png`).
 
-### Notas de implementación
-- No hay integración de Firebase en esta pantalla; el OTP se solicita al backend propio.
-- El token no se emite aquí, sólo se pide el envío del código. El almacenamiento del token ocurre en [[OTP Verification]].
-- Se accede a `error.response.data.message` sin comprobar existencia — falla si `error.response` es `undefined` (edge case cuando el backend devuelve 500 sin body).
-- Enlace cruzado: [[OTP Verification]], [[Signup]], [[Forgot Number]], [[Contact]], [[Blocked User]].
+### Implementation notes
+- There is no Firebase integration on this screen; the OTP is requested from the backend itself.
+- The token is not issued here, only the code request is sent. Token storage happens in [[OTP Verification]].
+- `error.response.data.message` is accessed without checking existence — it fails if `error.response` is `undefined` (edge case when the backend returns 500 with no body).
+- Cross-links: [[OTP Verification]], [[Signup]], [[Forgot Number]], [[Contact]], [[Blocked User]].

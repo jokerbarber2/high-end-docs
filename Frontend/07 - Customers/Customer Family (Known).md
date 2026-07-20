@@ -1,64 +1,70 @@
+---
+title: Customer Family (Known)
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer Family (Known)
 
-## Ruta
+## Route
 
 `/customers/:idParent/create/known`
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario para asociar un familiar/conocido (known) a un cliente existente (parent). Permite reutilizar un cliente ya existente en el negocio o crear uno nuevo desde cero, definiendo la relación entre ambos (padre, madre, hijo, esposa, etc.).
+### Description
+Form to associate a family member/acquaintance (known) with an existing customer (parent). It allows reusing a customer that already exists in the business or creating a brand-new one, defining the relationship between the two (father, mother, son, wife, etc.).
 
-### Flujos
-1. Se toma `idParent` de la URL y se guarda en `customer_parent`.
-2. On mount se llama `GET customers/knowns/params` para cargar tipos de relación.
-3. Usuario ingresa teléfono → al perder foco o completar 12 dígitos se ejecuta `handleSearchUser` que llama `GET get_customers_by_company/:phone`:
-   - Si existe cliente: rellena nombre, apellido, email, guarda `customer_id` y deshabilita esos inputs.
-   - Si no existe: habilita los inputs para crear un nuevo cliente asociado.
-4. Usuario elige relación y confirma.
-5. Submit dispara `POST customers/knowns` y redirige a `/customers`.
+### Flows
+1. `idParent` is taken from the URL and stored in `customer_parent`.
+2. On mount, `GET customers/knowns/params` is called to load the relationship types.
+3. The user enters a phone number → on blur or when 12 digits are completed, `handleSearchUser` runs and calls `GET get_customers_by_company/:phone`:
+   - If a customer exists: fills in first name, last name, email, stores `customer_id`, and disables those inputs.
+   - If none exists: enables the inputs to create a new associated customer.
+4. The user picks a relationship and confirms.
+5. Submit fires `POST customers/knowns` and redirects to `/customers`.
 
-**Flujos alternativos / edge cases**
-- Si el teléfono es demasiado corto (<12), no se busca.
-- Imagen opcional (`BoldUploadImage`).
-- Cancelar dispara modal via `HeaderEditScreen`.
+**Alternative flows / edge cases**
+- If the phone is too short (<12), no search is performed.
+- Optional image (`BoldUploadImage`).
+- Cancel triggers a modal via `HeaderEditScreen`.
 
-### Roles con acceso
-- Requiere `app.permissions["customers/knowns"].includes("create")` — se filtra en [[Customer View (Tabs)]] antes de mostrar la acción.
+### Roles with access
+- Requires `app.permissions["customers/knowns"].includes("create")` — filtered in [[Customer View (Tabs)]] before showing the action.
 
-### Sub-funcionalidades / acciones
-- Búsqueda de cliente por teléfono para reutilizar existente.
-- Selección de tipo de relación.
-- Upload de imagen.
+### Sub-features / actions
+- Customer search by phone to reuse an existing one.
+- Selection of relationship type.
+- Image upload.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Customers/CustomerFamilyForm.jsx` — pantalla.
-- `Inputs/InputPhone` con prop `onAction={handleSearchUser}`.
+### Components
+- `src/components/Migrar/screens/Customers/CustomerFamilyForm.jsx` — screen.
+- `Inputs/InputPhone` with prop `onAction={handleSearchUser}`.
 - `Inputs/InputSelect`, `InputTextValidate`, `InputEmail`, `BoldUploadImage`.
 - `HeaderEditScreen`.
 
-### Estado y contextos
-- `react-hook-form` (`mode: 'onChange'`) — validación reactiva.
+### State & contexts
+- `react-hook-form` (`mode: 'onChange'`) — reactive validation.
 - `useState`: `permissions`, `selectedValue`, `relationship`, `isDisabled`, `form`.
 - `useContext(AppContext)` — `app.permissions[endpoint]`.
 - `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `customers/knowns/params` | On mount | Lista de tipos de relación. |
-| GET | `get_customers_by_company/:phone` | onAction del teléfono | Busca cliente existente por teléfono. |
-| POST | `customers/knowns` | Submit | Crea vinculación / cliente familiar. |
+| GET | `customers/knowns/params` | On mount | List of relationship types. |
+| GET | `get_customers_by_company/:phone` | Phone onAction | Searches for an existing customer by phone. |
+| POST | `customers/knowns` | Submit | Creates the link / family customer. |
 
-### Dependencias externas
+### External dependencies
 - `@mui/material` (`Divider`).
 - `react-hook-form`.
 
-### Notas de implementación
-- El formulario mantiene `customer_id: null` cuando es cliente nuevo; se rellena solo si se encontró match por teléfono.
-- Los inputs de nombre/apellido/email se deshabilitan cuando se detecta cliente existente para evitar editar sus datos.
-- Enlaces cruzados: [[Customer View (Tabs)]], [[Customers List]].
+### Implementation notes
+- The form keeps `customer_id: null` for a new customer; it is filled only if a match is found by phone.
+- The name/last name/email inputs are disabled when an existing customer is detected, to prevent editing their data.
+- Cross-links: [[Customer View (Tabs)]], [[Customers List]].

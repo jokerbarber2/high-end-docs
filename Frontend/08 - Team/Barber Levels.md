@@ -1,66 +1,72 @@
+---
+title: Barber Levels
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barber Levels
 
-## Rutas
+## Route
 
-- `/team/barber-level` — listado.
-- `/team/barber-level/view/:id` — vista (implementada como modal).
-- `/team/barber-level/create` — creación (modal).
-- `/team/barber-level/edit/:id` — edición (modal).
+- `/team/barber-level` — listing.
+- `/team/barber-level/view/:id` — view (implemented as a modal).
+- `/team/barber-level/create` — create (modal).
+- `/team/barber-level/edit/:id` — edit (modal).
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD de niveles de barbero. Cada nivel define un porcentaje de comisión y agrupa un número de barberos. Los niveles se usan luego para calcular pagos y priorizar asignaciones ([[Booking Lineup]] tiene un tab de "Level").
+### Description
+CRUD of barber levels. Each level defines a commission percentage and groups a number of barbers. Levels are then used to calculate payments and prioritize assignments ([[Booking Lineup]] has a "Level" tab).
 
-### Flujos
-1. `GET team/barber-level` → tabla con nombre del nivel, número de barberos y comisión formateada como porcentaje.
-2. Buscar por nombre, id o comisión.
-3. Acción "create" → abre `BarberLevelsForm` como componente controlado (dialog `open/setOpen`).
-4. Acción "view" → abre `BarberLevelsView` como dialog.
-5. Acción "update" → abre `BarberLevelsForm` pasándole `levelId`.
-6. Acción "delete" → `DELETE team/barber-level/:id`.
-7. Acción "active/inactive" → `PUT team/barber-level/:id` con `{action:'updateStatus', status}`.
+### Flows
+1. `GET team/barber-level` → table with the level name, barber count, and commission formatted as a percentage.
+2. Search by name, id, or commission.
+3. "create" action → opens `BarberLevelsForm` as a controlled component (dialog `open/setOpen`).
+4. "view" action → opens `BarberLevelsView` as a dialog.
+5. "update" action → opens `BarberLevelsForm` passing `levelId`.
+6. "delete" action → `DELETE team/barber-level/:id`.
+7. "active/inactive" action → `PUT team/barber-level/:id` with `{action:'updateStatus', status}`.
 
-**Flujos alternativos / edge cases**
-- Aunque las rutas `/team/barber-level/create` etc. existen, la interacción real ocurre por modal desde el listado.
-- El sub-tab "Levels" en [[Barbers List]] usa `LevelsScreen` que es distinto pero comparte propósito.
+**Alternative flows / edge cases**
+- Although the routes `/team/barber-level/create` etc. exist, the real interaction happens through a modal from the listing.
+- The "Levels" sub-tab in [[Barbers List]] uses `LevelsScreen`, which is different but shares the same purpose.
 
-### Roles con acceso
-- Requiere `app.permissions["team/barber-level"]` con `view`/`create`/`update`/`delete`.
+### Roles with access
+- Requires `app.permissions["team/barber-level"]` with `view`/`create`/`update`/`delete`.
 
-### Sub-funcionalidades / acciones
-- Buscar.
-- Crear, editar, ver, eliminar nivel (todo en modal).
+### Sub-features / actions
+- Search.
+- Create, edit, view, delete a level (all in a modal).
 - Refresh.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/BarberLevels/BarberLevels.jsx` — listado.
-- `src/components/pages/BarberLevels/BarberLevelsForm.jsx` — modal create/edit.
-- `src/components/pages/BarberLevels/BarberLevelsView.jsx` — modal view.
+### Components
+- `src/components/pages/BarberLevels/BarberLevels.jsx` — listing.
+- `src/components/pages/BarberLevels/BarberLevelsForm.jsx` — create/edit modal.
+- `src/components/pages/BarberLevels/BarberLevelsView.jsx` — view modal.
 - `components/molecules/Header`.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `permissions`, `menus`, `filters`, `open`, `openView`, `levelId`, `levelIdView`, `filterText`, `resetPaginationToggle`.
 - `useContext(AppContext)` — `app.permissions[endpoint]`, `app.menus[parent]`.
 - `useFetch`, `HandlerApp` (`formatPercent`, `actions2`, `tableRowEditProps`).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `team/barber-level` | On mount | Lista. |
-| GET | `team/barber-level/:id` | View / Edit (modal) | Detalle. |
+| GET | `team/barber-level` | On mount | List. |
+| GET | `team/barber-level/:id` | View / Edit (modal) | Detail. |
 | POST | `team/barber-level` | Submit create | — |
 | PUT | `team/barber-level/:id` | Submit edit / status | — |
 | DELETE | `team/barber-level/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`.
 
-### Notas de implementación
-- Existe también `LevelsScreen` embedded en [[Barbers List]] (tab Levels) más `ModalLevelForm`. Confirmar si esta pantalla (`/team/barber-level`) se sigue navegando directamente o quedó como fallback.
-- Enlaces cruzados: [[Barbers List]], [[Booking Lineup]].
+### Implementation notes
+- There is also a `LevelsScreen` embedded in [[Barbers List]] (Levels tab) plus `ModalLevelForm`. Confirm whether this screen (`/team/barber-level`) is still navigated to directly or remained as a fallback.
+- Cross-links: [[Barbers List]], [[Booking Lineup]].

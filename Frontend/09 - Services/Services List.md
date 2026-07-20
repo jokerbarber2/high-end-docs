@@ -1,75 +1,81 @@
+---
+title: Services List
+tags: [barberlytics, frontend, services, feature]
+updated: 2026-07-20
+type: feature
+---
 # Services List
 
-## Ruta
+## Route
 
 `/services`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla principal del módulo de servicios. Contiene tres tabs (Categorías, Servicios, Combos) y un `HeaderScreen` con acciones contextuales para crear servicios/categorías/combos, activar servicios en la sucursal y reordenar el line up.
+### Description
+Main screen of the services module. It contains three tabs (Categories, Services, Combos) and a `HeaderScreen` with contextual actions to create services/categories/combos, activate services in the location, and reorder the line up.
 
-### Flujos
-1. Al entrar se cargan los servicios (`GET services`), las categorías (dentro de la tab de categorías) y los combos (`GET services-combo?service_combo=1`).
-2. El usuario ve las tabs: **Categorías** (por defecto), **Servicios**, **Combos**. La tab activa se controla por `location.state.screen`.
-3. Cada tab tiene filtro por ubicación (solo si `app.locationId === ""`), filtro por categoría y buscador por texto.
-4. Botón `+` del header muestra opciones dinámicas: Create service, Create category, Create combo, Booking line up, Activate service.
-5. Acciones por fila: view (`/services/view/:id`), update (`/services/edit/:id`), delete (modal confirmación), active/inactive (toggle).
+### Flows
+1. On entry it loads services (`GET services`), categories (inside the categories tab), and combos (`GET services-combo?service_combo=1`).
+2. The user sees the tabs: **Categories** (default), **Services**, **Combos**. The active tab is controlled by `location.state.screen`.
+3. Each tab has a location filter (only if `app.locationId === ""`), a category filter, and a text search.
+4. The header `+` button shows dynamic options: Create service, Create category, Create combo, Booking line up, Activate service.
+5. Per-row actions: view (`/services/view/:id`), update (`/services/edit/:id`), delete (confirmation modal), active/inactive (toggle).
 
-**Flujos alternativos / edge cases**
-- Si `app.locationId !== ""` (sucursal seleccionada) aparecen las acciones Booking Line up y Activate Service.
-- Si la lista está vacía se muestra `EmptyState` con CTA para crear el primer servicio.
-- Delete abre `CentralModal` de confirmación y ejecuta `DELETE services/:id`.
-- Cambiar estado active/inactive usa `PUT services/:id` con `{action:'updateStatus', status: 0|1}`.
-- Búsqueda por servicio: nombre, id, descripción, precio, categoría.
+**Alternative flows / edge cases**
+- If `app.locationId !== ""` (location selected), the Booking Line up and Activate Service actions appear.
+- If the list is empty, `EmptyState` is shown with a CTA to create the first service.
+- Delete opens a `CentralModal` confirmation and runs `DELETE services/:id`.
+- Changing active/inactive status uses `PUT services/:id` with `{action:'updateStatus', status: 0|1}`.
+- Service search: name, id, description, price, category.
 
-### Roles con acceso
-Todos los perfiles con `view` en `app.permissions["services"]`. Botones ocultos según permisos:
-- **Owner / Admin / Manager (1/2/3/4)** — CRUD completo.
-- **Receptionist (7)** — según permisos configurados.
-- **Barber (5/6)** — normalmente solo `view` o sin acceso.
+### Roles with access
+All profiles with `view` in `app.permissions["services"]`. Buttons hidden based on permissions:
+- **Owner / Admin / Manager (1/2/3/4)** — full CRUD.
+- **Receptionist (7)** — per configured permissions.
+- **Barber (5/6)** — normally only `view` or no access.
 
-### Sub-funcionalidades / acciones
-- Tab "Categorías" — ver [[Services Categories]] (embebido).
-- Tab "Servicios" — listado principal en `DataTable`.
-- Tab "Combos" — listado de combos, ver [[Service Combos]].
-- Crear servicio, categoría, combo (según permisos).
-- Ir a Booking Line up ([[Services Lineup]]) o Categories Booking Line up ([[Categories Booking Lineup]]).
-- Activar/desactivar servicios por sucursal ([[Activate Service (Location)]]).
+### Sub-features / actions
+- "Categories" tab — see [[Services Categories]] (embedded).
+- "Services" tab — main listing in a `DataTable`.
+- "Combos" tab — combos listing, see [[Service Combos]].
+- Create service, category, combo (per permissions).
+- Go to Booking Line up ([[Services Lineup]]) or Categories Booking Line up ([[Categories Booking Lineup]]).
+- Activate/deactivate services per location ([[Activate Service (Location)]]).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Services/ServicesList/ServicesTabs.jsx` — contenedor con `HeaderScreen` + `TabsNavigationsList`.
-- `src/components/Migrar/screens/Services/ServicesList/Services.jsx` — tab "Servicios" (tabla).
-- `src/components/Migrar/screens/Services/ServicesList/ServicesCombo.jsx` — tab "Combos" (tabla).
-- `src/components/Migrar/screens/Services/ServicesCategories/ServicesCategories.jsx` — tab "Categorías" (cards).
-- `src/components/atoms/Tabs/TabsNavigationsList.jsx` — navegación de tabs.
-- `src/components/Migrar/HeaderScreen/HeaderScreen.jsx` — cabecera.
-- `react-data-table-component` para las tablas.
+### Components
+- `src/components/Migrar/screens/Services/ServicesList/ServicesTabs.jsx` — container with `HeaderScreen` + `TabsNavigationsList`.
+- `src/components/Migrar/screens/Services/ServicesList/Services.jsx` — "Services" tab (table).
+- `src/components/Migrar/screens/Services/ServicesList/ServicesCombo.jsx` — "Combos" tab (table).
+- `src/components/Migrar/screens/Services/ServicesCategories/ServicesCategories.jsx` — "Categories" tab (cards).
+- `src/components/atoms/Tabs/TabsNavigationsList.jsx` — tab navigation.
+- `src/components/Migrar/HeaderScreen/HeaderScreen.jsx` — header.
+- `react-data-table-component` for the tables.
 
-### Estado y contextos
-- `useState`: `options` (acciones del header), `data`, `dataFilter`, `filters` (categories/taxes), `filterText`, `openModal`, `selectedId`, `locations`, `menus`, `permissions`, `showResult`.
+### State & contexts
+- `useState`: `options` (header actions), `data`, `dataFilter`, `filters` (categories/taxes), `filterText`, `openModal`, `selectedId`, `locations`, `menus`, `permissions`, `showResult`.
 - `useContext(AppContext)` — `app.permissions`, `app.locationId`, `app.locations`, `app.profile`, `app.menus`.
 - Hooks: `useFetch` (`api.get`, `api.put`, `api.deleteMethod`), `HandlerApp` (loader, actions2, ChipActive, formatCurrency, tableRowEditProps).
-- `useLocation()` para leer `screen` inicial.
+- `useLocation()` to read the initial `screen`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `services` | On mount tab Services | Lista servicios (o filtrada por sucursal desde AppContext). |
-| GET | `services/services-locations/filter?location_id=&service_combo=0` | Cambiar filtro de ubicación en tab Services | Devuelve `servicelocation_active`. |
-| GET | `services-combo?service_combo=1` | On mount tab Combos | Lista combos. |
-| GET | `services/services-locations/filter?service_combo=1` | Filtro ubicación tab Combos | — |
+| GET | `services` | On mount Services tab | Lists services (or filtered by location from AppContext). |
+| GET | `services/services-locations/filter?location_id=&service_combo=0` | Change location filter in Services tab | Returns `servicelocation_active`. |
+| GET | `services-combo?service_combo=1` | On mount Combos tab | Lists combos. |
+| GET | `services/services-locations/filter?service_combo=1` | Location filter Combos tab | — |
 | PUT | `services/:id` | Toggle active/inactive | Body `{action:'updateStatus', status}`. |
-| DELETE | `services/:id` | Confirmar borrado | — |
+| DELETE | `services/:id` | Confirm delete | — |
 
-### Dependencias externas
-- `react-data-table-component`, `react-i18next`, MUI (indirecto vía `HeaderScreen`).
+### External dependencies
+- `react-data-table-component`, `react-i18next`, MUI (indirectly via `HeaderScreen`).
 
-### Notas de implementación
-- La tab combos usa `DELETE services/:id` (no `services-combo/:id`), heredado del backend unificado.
-- Cada listado replica la lógica de filtro/búsqueda; podría extraerse a un hook común.
-- Enlaces cruzados: [[Service Form]], [[Service View]], [[Service Combos]], [[Services Categories]], [[Services Lineup]], [[Categories Booking Lineup]], [[Activate Service (Location)]].
+### Implementation notes
+- The combos tab uses `DELETE services/:id` (not `services-combo/:id`), inherited from the unified backend.
+- Each listing replicates the filter/search logic; it could be extracted into a common hook.
+- Cross-links: [[Service Form]], [[Service View]], [[Service Combos]], [[Services Categories]], [[Services Lineup]], [[Categories Booking Lineup]], [[Activate Service (Location)]].

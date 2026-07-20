@@ -1,65 +1,71 @@
+---
+title: Import Customers
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Import Customers
 
-## Ruta
+## Route
 
 `/customers/import`
 
-## Funcional
+## Functional
 
-### Descripción
-Wizard de 3 pasos para importar clientes masivamente a partir de un archivo Excel. Requiere ubicación (`locationId`) seleccionada.
+### Description
+A 3-step wizard to bulk-import customers from an Excel file. Requires a selected location (`locationId`).
 
-### Flujos
-1. **Paso 1 — Download template**: usuario descarga la plantilla `.xlsx` desde `${urlBackend}/templates/customer.xlsx`. Opcionalmente ve instrucciones (pendiente).
-2. **Paso 2 — Upload template**: usuario sube el archivo con `UploadFile` (acepta `.xlsx, .xls`). Muestra `UploadFileCard` con nombre y tamaño; puede eliminarlo. Puede pasar a estado "cargue fallido" (`stateScreen === 2`) con botón para descargar errores (pendiente).
-3. **Paso 3 — Creating users**: hace `POST customers/massive/upload-customers` con `FormData` y luego llama `POST charge-customer/user-update` para actualizar la bandera `showUpload` en localStorage.
+### Flows
+1. **Step 1 — Download template**: the user downloads the `.xlsx` template from `${urlBackend}/templates/customer.xlsx`. Optionally sees instructions (pending).
+2. **Step 2 — Upload template**: the user uploads the file with `UploadFile` (accepts `.xlsx, .xls`). Shows `UploadFileCard` with name and size; it can be removed. It can move to a "failed upload" state (`stateScreen === 2`) with a button to download errors (pending).
+3. **Step 3 — Creating users**: does `POST customers/massive/upload-customers` with `FormData`, then calls `POST charge-customer/user-update` to update the `showUpload` flag in localStorage.
 
-**Flujos alternativos / edge cases**
-- Sin `locationId`: muestra error `calendarCreateAppointment.validateLocation` y no envía.
-- Botón "Exit" en paso 3 vuelve a `/customers`.
-- Cancelar en cualquier paso dispara modal via `HeaderEditScreen`.
+**Alternative flows / edge cases**
+- Without `locationId`: shows the error `calendarCreateAppointment.validateLocation` and does not submit.
+- The "Exit" button in step 3 returns to `/customers`.
+- Cancel in any step triggers a modal via `HeaderEditScreen`.
 
-### Roles con acceso
-- Requiere `app.permissions["customers"].includes("import")` — se filtra desde [[Customers List]] antes de mostrar la acción.
+### Roles with access
+- Requires `app.permissions["customers"].includes("import")` — filtered from [[Customers List]] before showing the action.
 
-### Sub-funcionalidades / acciones
-- Descargar plantilla xlsx.
-- Descargar instructivo (TODO).
-- Subir/eliminar archivo.
-- Descargar reporte de errores (TODO).
+### Sub-features / actions
+- Download the xlsx template.
+- Download the instructions guide (TODO).
+- Upload/remove the file.
+- Download the error report (TODO).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Customers/MassiveCharge/CustomersImportInside.jsx` — pantalla.
-- `src/components/pages/Customers/MassiveCharge/CustomersImportInside.css` — estilos.
+### Components
+- `src/components/pages/Customers/MassiveCharge/CustomersImportInside.jsx` — screen.
+- `src/components/pages/Customers/MassiveCharge/CustomersImportInside.css` — styles.
 - `utils/UploadFile/UploadFile` — dropzone.
-- `atoms/Cards/CardUploadFile/UploadFileCard` — vista del archivo cargado.
+- `atoms/Cards/CardUploadFile/UploadFileCard` — view of the uploaded file.
 - `atoms/Buttons/ButtonPrimary`, `ButtonOutline`, `ButtonLink`.
-- `Migrar/HeaderScreen/HeaderEditScreen` — cabecera + cancelación.
+- `Migrar/HeaderScreen/HeaderEditScreen` — header + cancellation.
 - `@mui/material` `Stepper`, `Step`, `StepButton`, `StepLabel`, `Divider`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `file`, `completed`, `activeStep`, `stateScreen`, `uploadFile`.
-- Sin context propio; usa `localStorage` para leer `token`, `company`, `locationId`, `profile`.
-- `HandlerApp` para mostrar errores.
+- No own context; uses `localStorage` to read `token`, `company`, `locationId`, `profile`.
+- `HandlerApp` to display errors.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET (browser) | `${urlBackend}/templates/customer.xlsx` | Botón download template | Descarga vía anchor. |
-| POST | `${urlBackend}/customers/massive/upload-customers` | Botón "Create clients" | `FormData` multipart con `file`. Headers: `Authorization`, `Company`, `Location`, `Profile`. |
-| POST | `${urlBackend}/charge-customer/user-update` | Después de upload | Con axios; setea `localStorage.showUpload = false`. |
+| GET (browser) | `${urlBackend}/templates/customer.xlsx` | Download template button | Downloads via anchor. |
+| POST | `${urlBackend}/customers/massive/upload-customers` | "Create clients" button | Multipart `FormData` with `file`. Headers: `Authorization`, `Company`, `Location`, `Profile`. |
+| POST | `${urlBackend}/charge-customer/user-update` | After upload | With axios; sets `localStorage.showUpload = false`. |
 
-### Dependencias externas
-- `axios` (para el update de charge-customer).
-- `fetch` nativo (para el upload multipart).
+### External dependencies
+- `axios` (for the charge-customer update).
+- Native `fetch` (for the multipart upload).
 - `@mui/material` Stepper.
 
-### Notas de implementación
-- Los pasos "Downloa d instructive" y "Download errors" están marcados como TODO en el código.
-- El componente `CustomStepIcon` está definido inline y colorea según estado (completed/active/pending).
-- El path completo para asociarse al Router es `customers/import` (usa el mismo componente `CustomersImportInside`).
-- Enlaces cruzados: [[Customers List]].
+### Implementation notes
+- The "Download instructive" and "Download errors" steps are marked as TODO in the code.
+- The `CustomStepIcon` component is defined inline and colors according to state (completed/active/pending).
+- The full path to register with the Router is `customers/import` (uses the same `CustomersImportInside` component).
+- Cross-links: [[Customers List]].

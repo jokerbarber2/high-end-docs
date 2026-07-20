@@ -1,22 +1,28 @@
+---
+title: Services Layer
+tags: [barberlytics, frontend, overview, overview]
+updated: 2026-07-20
+type: overview
+---
 # Services Layer
 
-> Capa de servicios / utilidades: cómo se consumen endpoints, helpers para toasts, alertas, formateo, permisos y acciones de tabla.
+> Services / utilities layer: how endpoints are consumed, plus helpers for toasts, alerts, formatting, permissions and table actions.
 
-## Ruta
+## Route
 
-`interno` — `src/utils/handlerApp.jsx`, `src/hooks/*`.
+`internal` — `src/utils/handlerApp.jsx`, `src/hooks/*`.
 
-## Descripción
+## Description
 
-La app no tiene un "service" clásico por dominio. En su lugar hay:
+The app has no classic per-domain "service". Instead there is:
 
-1. Un hook `useFetch` (archivo mal escrito como `useFecth.js`) que expone `get/post/put/deleteMethod` sobre `axios` con headers de sesión.
-2. Un helper `HandlerApp` (`utils/handlerApp.jsx`) que encapsula alertas, toasts, formateo de fechas/moneda/porcentaje, permisos, generación de botones de acciones para tablas, y el control del loader global.
-3. Hooks específicos: `useOnboarding` (progreso del onboarding), `useCalendarGetUpdateByAllBarbers` / `useCalendarGetUpdateByBarber` (suscripciones a Firestore).
+1. A `useFetch` hook (file misspelled as `useFecth.js`) that exposes `get/post/put/deleteMethod` over `axios` with session headers.
+2. A `HandlerApp` helper (`utils/handlerApp.jsx`) that encapsulates alerts, toasts, date/currency/percent formatting, permissions, generation of table action buttons, and control of the global loader.
+3. Specific hooks: `useOnboarding` (onboarding progress), `useCalendarGetUpdateByAllBarbers` / `useCalendarGetUpdateByBarber` (Firestore subscriptions).
 
-## `hooks/useFecth.js` — cliente HTTP
+## `hooks/useFecth.js` — HTTP client
 
-**Nota**: el archivo se llama `useFecth.js` (typo histórico: falta la 'h'). El hook exportado se llama `useFetch`. Existen imports en todo el proyecto como `import { useFetch } from "../hooks/useFecth"`.
+**Note**: the file is named `useFecth.js` (historical typo: missing the 'h'). The exported hook is called `useFetch`. Imports throughout the project look like `import { useFetch } from "../hooks/useFecth"`.
 
 ### API
 
@@ -24,15 +30,15 @@ La app no tiene un "service" clásico por dominio. En su lugar hay:
 const api = useFetch();
 const { get, post, put, deleteMethod, nav } = api;
 
-api.get("url", params?);            // params se convierte a URLSearchParams
+api.get("url", params?);            // params is converted to URLSearchParams
 api.post("url", body, params?);
 api.put("url", body, params?);
 api.deleteMethod("url", body, params?);
 ```
 
-### Instancia axios
+### axios instance
 
-- `baseURL = env.urlBackend` (ver `[[Environments]]`).
+- `baseURL = env.urlBackend` (see `[[Environments]]`).
 - Headers:
   - `Authorization: app.token`
   - `Profile: app.profile`
@@ -40,20 +46,20 @@ api.deleteMethod("url", body, params?);
   - `Location: app.locationId`
   - `Timezone: app.timezone` (fallback `America/Bogota`)
 
-Los headers se leen de `AppContext` en cada llamada al hook — al cambiar de sucursal o perfil las siguientes requests salen actualizadas.
+The headers are read from `AppContext` on every call to the hook — when switching location or profile, subsequent requests go out with updated values.
 
-### Convención de respuesta
+### Response convention
 
-Todos los verbos revisan `response.data.success`:
+Every verb checks `response.data.success`:
 
 - `success === true` → `resolve(response.data)`.
-- `success === false` con `action === "closeSession"` → `logout()` (limpia `localStorage`, Swal "Session Expired", nav `/authenticate`).
-- `success === false` con `code === "0001"` → Swal "Not permission", loader off, nav `/`.
-- Cualquier otro `success === false` → `resolve(response.data)` (el consumidor decide).
-- Error de red (`ERR_NETWORK`) → `reject({message: "Network Error"})`.
-- Otro error → `reject(error.response.data)`.
+- `success === false` with `action === "closeSession"` → `logout()` (clears `localStorage`, Swal "Session Expired", navigates to `/authenticate`).
+- `success === false` with `code === "0001"` → Swal "Not permission", loader off, navigates to `/`.
+- Any other `success === false` → `resolve(response.data)` (the consumer decides).
+- Network error (`ERR_NETWORK`) → `reject({message: "Network Error"})`.
+- Any other error → `reject(error.response.data)`.
 
-### Patrón de consumo típico
+### Typical consumption pattern
 
 ```jsx
 const api = useFetch();
@@ -65,92 +71,92 @@ api.get("/customers")
         if (response.success) {
             setData(response.data);
         } else {
-            handlerApp.handlerResponse(response); // toast warning con response.message
+            handlerApp.handlerResponse(response); // warning toast with response.message
         }
     })
     .catch(error => handlerApp.showError(t(error.message)))
     .finally(() => handlerApp.setLoader(false));
 ```
 
-## `utils/handlerApp.jsx` — helpers UI + utilidades
+## `utils/handlerApp.jsx` — UI helpers + utilities
 
-Fábrica: `const handlerApp = HandlerApp();` — es un **hook custom** aunque no lleva el prefijo `use` (llama internamente a `useContext`, `useState`, `useEffect`, `useTranslation`). **Debe llamarse en el top-level de un componente**.
+Factory: `const handlerApp = HandlerApp();` — it is a **custom hook** even though it lacks the `use` prefix (internally it calls `useContext`, `useState`, `useEffect`, `useTranslation`). **It must be called at the top level of a component.**
 
-### Helpers principales
+### Main helpers
 
 #### Loader
-- `setLoader(bool)` — wrapper de `LoaderContext.setLoaderInner`.
+- `setLoader(bool)` — wrapper for `LoaderContext.setLoaderInner`.
 
-#### Alertas y toasts
-- `handlerResponse(response)` — toast **warning** con `t(response.message)` (2s, icono `fa-circle-exclamation`).
-- `showOk(response)` — toast **success** con `t(response.message)` (2s, icono `fa-circle-check`).
-- `showError(msg = null)` — toast **error** con `msg` o `"An error has ocurred"` (2s, icono `fa-circle-xmark`).
-- `showAlert(msg = null)` — `Swal.fire` icono `warning` con `msg` o `t("invalidOption")` (bloqueante).
-- `showAlertLocation()` — `Swal.fire` pidiendo seleccionar sucursal (**mensaje hardcodeado en español**).
+#### Alerts and toasts
+- `handlerResponse(response)` — **warning** toast with `t(response.message)` (2s, `fa-circle-exclamation` icon).
+- `showOk(response)` — **success** toast with `t(response.message)` (2s, `fa-circle-check` icon).
+- `showError(msg = null)` — **error** toast with `msg` or `"An error has ocurred"` (2s, `fa-circle-xmark` icon).
+- `showAlert(msg = null)` — `Swal.fire` with `warning` icon and `msg` or `t("invalidOption")` (blocking).
+- `showAlertLocation()` — `Swal.fire` asking to select a location (**message hardcoded in Spanish**).
 
-#### Ubicación / usuario
+#### Location / user
 - `getLocation()` → `localStorage.getItem('locationId')`.
-- `getUser()` → decodifica `numberInformation` de localStorage (útil en flow de OTP).
-- `encode(str)` / `decode(str)` — `btoa(btoa(str))` / `atob(atob(str))`. Solo ofuscación, **no criptografía**.
+- `getUser()` → decodes `numberInformation` from localStorage (useful in the OTP flow).
+- `encode(str)` / `decode(str)` — `btoa(btoa(str))` / `atob(atob(str))`. Obfuscation only, **not cryptography**.
 
-#### Parsing de respuestas
-- `getResult(data, key)` → parsea `data[0][key]` como JSON y devuelve un array `[{code, name}]`. Convierte claves numéricas a int.
-- `getResultFromObject(data, key)` → igual pero devuelve el JSON parseado sin transformar.
+#### Response parsing
+- `getResult(data, key)` → parses `data[0][key]` as JSON and returns an array `[{code, name}]`. Converts numeric keys to int.
+- `getResultFromObject(data, key)` → same but returns the parsed JSON without transforming it.
 
-#### Formateo
-- `formatCurrency(value)` → `Intl.NumberFormat("en-US", { style:'currency', currency:'USD' })`. **Siempre USD**, no respeta `app.currency`.
+#### Formatting
+- `formatCurrency(value)` → `Intl.NumberFormat("en-US", { style:'currency', currency:'USD' })`. **Always USD**, does not respect `app.currency`.
 - `formatPercent(value)` → `value.toFixed(2) + " %"`.
 - `formatPercentRound(value)` → `Intl.NumberFormat percent` (value / 100).
 - `getDate(date)` → `Date.toLocaleString("en-US", ...)`.
-- `getFormatDate(date)` → `DD/MMM/YYYY` en `es-ES` o `en-EN` según i18n.
+- `getFormatDate(date)` → `DD/MMM/YYYY` in `es-ES` or `en-EN` depending on i18n.
 - `formatDateAndTime(value)` → `moment(value).locale(app.language).format("DD/MMM/YYYY - HH:mm")`.
-- `formatDateShort(date)` → `Intl.DateTimeFormat` con weekday/day/month/year cortos.
+- `formatDateShort(date)` → `Intl.DateTimeFormat` with short weekday/day/month/year.
 - `getFormatDateMoment(date)` → `DD/MM/YYYY`.
-- `formatTime(time)` → 12h o 24h según `app.formatHour`.
-- `formatAppDate(date, withTime, hourFormat)` — formato oficial `DD/MMM/YYYY [hh:mm A|HH:mm]`. Autor: Vicente Bolivar.
+- `formatTime(time)` → 12h or 24h depending on `app.formatHour`.
+- `formatAppDate(date, withTime, hourFormat)` — official format `DD/MMM/YYYY [hh:mm A|HH:mm]`. Author: Vicente Bolivar.
 
-#### Fechas / semana
-- `DayOfWeek(n)` → nombre del día i18n (Sun..Sat).
-- `DayOfWeekNumber(name)` → número (Monday=1..Sunday=7).
+#### Dates / week
+- `DayOfWeek(n)` → i18n day name (Sun..Sat).
+- `DayOfWeekNumber(name)` → number (Monday=1..Sunday=7).
 - `getDayName(n)` — `moment().day(n).format('dddd')`.
 - `nextDay(date, setDate)` / `backDay(date, setDate)` — `moment.add ±1 day`.
 
-#### Actions de tabla (permisos)
-- `actions(row, permissions, prefix, action)` → renderiza botones inline (view/update/delete + toggle active/inactive). Los permisos vienen de `app.permissions[<module>]`, `prefix` es `"brand"` para leer `row["brand_id"]` y `row["brand_active"]`.
-- `actions2(row, permissions, prefix, action)` → dropdown Bootstrap con view/update/delete.
-- `actionsCustomers(row, permissions, prefix, action)` → variante que pasa `blocked` y `active` como args extra al handler.
-- `customizedActions(icon, options[])` → dropdown genérico con array de `{name, icon, onClick}`.
-- `tableRowEditProps(permissions, prefix, action)` — devuelve `{onRowClicked, highlightOnHover, pointerOnHover}` para `<DataTable/>` si el user tiene permiso `update`. Autor: Carlos Mendez.
-- `returnDropDownActions(permissions, handler)` — **marcado como deprecado en el código**, no usar.
+#### Table actions (permissions)
+- `actions(row, permissions, prefix, action)` → renders inline buttons (view/update/delete + toggle active/inactive). Permissions come from `app.permissions[<module>]`; `prefix` is `"brand"` to read `row["brand_id"]` and `row["brand_active"]`.
+- `actions2(row, permissions, prefix, action)` → Bootstrap dropdown with view/update/delete.
+- `actionsCustomers(row, permissions, prefix, action)` → variant that passes `blocked` and `active` as extra args to the handler.
+- `customizedActions(icon, options[])` → generic dropdown with an array of `{name, icon, onClick}`.
+- `tableRowEditProps(permissions, prefix, action)` — returns `{onRowClicked, highlightOnHover, pointerOnHover}` for `<DataTable/>` if the user has the `update` permission. Author: Carlos Mendez.
+- `returnDropDownActions(permissions, handler)` — **marked as deprecated in the code**, do not use.
 
-#### Otros
-- `ChipCustomer(option)` — chip visual para tipos de cliente/estados de cita (NEW, RETENTION, CHURN, VIP, COMPLETE, PAID, COMING, CANCELLED, CHECKIN, SITTING, CHECKOUT, NO_SHOW, etc.).
-- `ChipActive(option)` — chip active/inactive.
-- `borderColumn(row)` — conditional style para `react-data-table-component`.
-- `getStatusClass(status)` — mapea Missed/Complete/Comming/Rescheduled/Pending/Charge/Cancel a clases CSS.
-- `filterData(data, formData)` — inicializa un form con defaults según los tipos de `formData`.
-- `filterDataForm(data, form, setValue)` — carga valores en `react-hook-form` a partir de `data`, ignorando keys no presentes.
-- `getFiltersFromData(data, key)` — genera opciones únicas `[{code, name, value}]` a partir de un array.
-- `cardNumberMask(number)` — enmascara la tarjeta a `**** **** **** 1234`.
-- `getBankAccount(account)` — retorna `**** **** **** 1234`.
-- `getValuesForPayment(currency, amount)` — sugiere denominaciones para POS.
-- `getLabelFromColor(hex)` / `getLabelFromHour(hh:mm)` — mapeos de tabla estática.
-- `getRandom()` / `randomNumber()` — números al azar.
+#### Others
+- `ChipCustomer(option)` — visual chip for customer types / appointment states (NEW, RETENTION, CHURN, VIP, COMPLETE, PAID, COMING, CANCELLED, CHECKIN, SITTING, CHECKOUT, NO_SHOW, etc.).
+- `ChipActive(option)` — active/inactive chip.
+- `borderColumn(row)` — conditional style for `react-data-table-component`.
+- `getStatusClass(status)` — maps Missed/Complete/Comming/Rescheduled/Pending/Charge/Cancel to CSS classes.
+- `filterData(data, formData)` — initializes a form with defaults based on the types in `formData`.
+- `filterDataForm(data, form, setValue)` — loads values into `react-hook-form` from `data`, ignoring keys that are not present.
+- `getFiltersFromData(data, key)` — generates unique options `[{code, name, value}]` from an array.
+- `cardNumberMask(number)` — masks the card as `**** **** **** 1234`.
+- `getBankAccount(account)` — returns `**** **** **** 1234`.
+- `getValuesForPayment(currency, amount)` — suggests denominations for POS.
+- `getLabelFromColor(hex)` / `getLabelFromHour(hh:mm)` — static-table mappings.
+- `getRandom()` / `randomNumber()` — random numbers.
 
-### Estado interno
-- `permissions` local (`useState`), sincronizado con `app.permissions` via `useEffect(() => setPermissions(app.permissions), [app])`.
+### Internal state
+- Local `permissions` (`useState`), synced with `app.permissions` via `useEffect(() => setPermissions(app.permissions), [app])`.
 
 ## `hooks/useOnboarding.js`
 
-Hook que orquesta el estado del **onboarding** (primeros pasos del owner).
+A hook that orchestrates the **onboarding** state (the owner's first steps).
 
 ### API
-- `refresh()` → `GET /onboarding/status`, actualiza `app.onboarding` (`loaded, steps, completed, currentStep, progress, percentage`). Sólo se ejecuta si `app.token`, `app.company` y `app.profile ∈ {2, 3}`. Usa un `useRef inFlight` para evitar dobles llamadas.
-- `markComplete(key)` → `PUT /onboarding/step/${key}/complete` y refresca.
-- `markUncomplete(key)` → `PUT /onboarding/step/${key}/uncomplete` y refresca.
-- `resolveRoute(step)` → mapea `step.key` a una ruta del frontend:
+- `refresh()` → `GET /onboarding/status`, updates `app.onboarding` (`loaded, steps, completed, currentStep, progress, percentage`). It only runs if `app.token`, `app.company` and `app.profile ∈ {2, 3}`. Uses a `useRef inFlight` to avoid double calls.
+- `markComplete(key)` → `PUT /onboarding/step/${key}/complete` and refreshes.
+- `markUncomplete(key)` → `PUT /onboarding/step/${key}/uncomplete` and refreshes.
+- `resolveRoute(step)` → maps `step.key` to a frontend route:
 
-  | `key` | Ruta |
+  | `key` | Route |
   |-------|------|
   | `business_configured` | `/business-details/${app.company}` |
   | `schedule_configured` | `/team/barbers` |
@@ -158,41 +164,41 @@ Hook que orquesta el estado del **onboarding** (primeros pasos del owner).
   | `services_created` | `/services` |
   | `payment_methods_configured` | `/settings/manage-payment` |
   | `first_booking` | `/calendar` |
-  | otro | `step.route` o `/` |
+  | other | `step.route` or `/` |
 
-- `resolveIcon(step)` → icono FontAwesome por `step.key`.
-- `firstPendingStep()` → primer paso con `completed === false`.
+- `resolveIcon(step)` → FontAwesome icon by `step.key`.
+- `firstPendingStep()` → the first step with `completed === false`.
 
-### Consumidores
-- `components/theme/Barberlytics/Init.jsx` — refresca en cada cambio de ruta/company/location.
-- `components/organisms/OnboardingWidget/*` — muestra el progreso.
-- `components/molecules/OnboardingWelcomeModal/*` — modal de bienvenida.
+### Consumers
+- `components/theme/Barberlytics/Init.jsx` — refreshes on every route/company/location change.
+- `components/organisms/OnboardingWidget/*` — shows the progress.
+- `components/molecules/OnboardingWelcomeModal/*` — welcome modal.
 
 ## `hooks/useCalendarUpdate.js`
 
-Dos hooks para suscribirse **en tiempo real** a Firestore para el calendario. Prefijan las colecciones con `env.collectionFirebase` (`bookings_dev|staging|prod`).
+Two hooks to subscribe **in real time** to Firestore for the calendar. They prefix the collections with `env.collectionFirebase` (`bookings_dev|staging|prod`).
 
 ### `useCalendarGetUpdateByAllBarbers(company, location, date)`
 
-- Se suscribe (via `onSnapshot`) a la colección `${prefix}_bookings` con filtros `company_id`, `location_id` (si aplica) y `date`.
-- Se suscribe a `${prefix}_blocktimes` con `company_id` y `end_date >= date`. Filtra en cliente por `date <= innerDate`.
-- Retorna `{ bookingsRealTime, blockTimesRealTime }`.
-- Limpia las suscripciones anteriores al remontar y en el cleanup.
+- Subscribes (via `onSnapshot`) to the `${prefix}_bookings` collection with `company_id`, `location_id` (if applicable) and `date` filters.
+- Subscribes to `${prefix}_blocktimes` with `company_id` and `end_date >= date`. Filters client-side by `date <= innerDate`.
+- Returns `{ bookingsRealTime, blockTimesRealTime }`.
+- Cleans up previous subscriptions on remount and in the cleanup.
 
 ### `useCalendarGetUpdateByBarber(company, location, date, barber)`
 
-- Igual que el anterior pero añade `user_id == barber` en ambas queries.
-- Nota: en block-times filtra `end_date >= date` y luego en cliente `date >= innerDate` (comparación distinta al hook `AllBarbers`, potencial inconsistencia).
+- Same as the previous one but adds `user_id == barber` to both queries.
+- Note: for block-times it filters `end_date >= date` and then client-side `date >= innerDate` (a comparison different from the `AllBarbers` hook — potential inconsistency).
 
-## Patrón de consumo de endpoints (resumen)
+## Endpoint consumption pattern (summary)
 
-1. En un componente de página:
+1. In a page component:
    ```jsx
    const api        = useFetch();
    const handlerApp = HandlerApp();
    const [t]        = useTranslation("global");
    ```
-2. Cargar datos:
+2. Load data:
    ```jsx
    useEffect(() => {
        handlerApp.setLoader(true);
@@ -202,22 +208,22 @@ Dos hooks para suscribirse **en tiempo real** a Firestore para el calendario. Pr
            .finally(() => handlerApp.setLoader(false));
    }, []);
    ```
-3. Guardar:
+3. Save:
    ```jsx
    api.post("/<module>", body)
       .then(r => r.success ? handlerApp.showOk(r) : handlerApp.handlerResponse(r))
       .catch(e => handlerApp.showError(t(e.message)));
    ```
 
-## Notas / hallazgos
+## Notes / findings
 
-- **Typo en el nombre del archivo**: `useFecth.js` en lugar de `useFetch.js`. Está tan extendido que cambiarlo requeriría refactor global. Flaggeado por indicación explícita de Carlos.
-- **`formatCurrency` siempre en USD**: ignora `app.currency`. Si se soportan más monedas revisar.
-- **`showAlertLocation` mensaje hardcodeado en español** (`"Por favor seleccione una Sucursal..."`) — no pasa por i18n.
-- El `HandlerApp` inicializa `useState` y `useEffect` cada vez que se llama — recordar llamarlo **una sola vez** en el top-level del componente, no dentro de callbacks.
-- Diferencia sutil entre `useCalendarGetUpdateByAllBarbers` (`date <= innerDate`) y `useCalendarGetUpdateByBarber` (`date >= innerDate`) al filtrar block-times; verificar con el equipo de calendario si es intencional.
+- **Typo in the file name**: `useFecth.js` instead of `useFetch.js`. It is so widespread that changing it would require a global refactor. Flagged explicitly by Carlos.
+- **`formatCurrency` is always USD**: it ignores `app.currency`. Review if more currencies are supported.
+- **`showAlertLocation` has a message hardcoded in Spanish** (`"Por favor seleccione una Sucursal..."`) — it does not go through i18n.
+- `HandlerApp` initializes `useState` and `useEffect` every time it is called — remember to call it **only once** at the top level of the component, not inside callbacks.
+- Subtle difference between `useCalendarGetUpdateByAllBarbers` (`date <= innerDate`) and `useCalendarGetUpdateByBarber` (`date >= innerDate`) when filtering block-times; check with the calendar team whether it is intentional.
 
-## Enlaces
+## Links
 
 - `[[Global State & Contexts]]`
 - `[[Environments]]`

@@ -1,78 +1,84 @@
+---
+title: Dashboard — Widgets
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Widgets
 
-## Ruta
+## Route
 
-`interno` — componentes reutilizados en toda la sección de dashboard.
+`internal` — components reused across the entire dashboard section.
 
-## Funcional
+## Functional
 
-### Descripción
-Set de 4 widgets visuales que reemplazan/estandarizan los pie charts y listas del dashboard. Todos soportan estados `loading` y `empty` de forma consistente, se traducen automáticamente y usan las variables CSS del design system (`--light-*`).
+### Description
+A set of 4 visual widgets that replace/standardize the pie charts and lists of the dashboard. All support `loading` and `empty` states consistently, translate automatically, and use the design system's CSS variables (`--light-*`).
 
-Los widgets se consumen desde [[Business Tab]], [[Customers Tab]], [[Barbers Tab]], [[Marketing Tab]] y [[AI Insights Tab]] (indirectamente).
+The widgets are consumed from [[Business Tab]], [[Customers Tab]], [[Barbers Tab]], [[Marketing Tab]], and [[AI Insights Tab]] (indirectly).
 
-### Sub-funcionalidades / acciones
-- Cada widget puede renderizarse con `loading={true}` para mostrar skeleton.
-- Cada widget muestra empty state si no hay data (`emptyText` configurable, default `t("dashboard.noDataYet")`).
+### Sub-features / actions
+- Each widget can render with `loading={true}` to show a skeleton.
+- Each widget shows an empty state when there is no data (`emptyText` configurable, default `t("dashboard.noDataYet")`).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 
 #### `KpiCard`
 `src/components/Migrar/screens/Dashboard/widgets/KpiCard/KpiCard.jsx`
 
-Card simple con valor numérico grande, título y sub-label opcional.
+Simple card with a large numeric value, title, and optional sub-label.
 
 **Props**:
-- `title: string` — etiqueta del KPI.
-- `value: string | number` — valor principal.
-- `subLabel?: string` — texto secundario debajo del valor.
-- `icon?: string` — icono fontawesome regular (ej. `"fa-dollar-sign"`).
-- `tone?: "default" | "success" | "warning" | "danger"` — color acento.
-- `loading?: boolean` — muestra skeleton.
-- `emptyText?: string` — texto cuando `value` es null/undefined (default `"—"`).
+- `title: string` — the KPI label.
+- `value: string | number` — main value.
+- `subLabel?: string` — secondary text below the value.
+- `icon?: string` — fontawesome regular icon (e.g. `"fa-dollar-sign"`).
+- `tone?: "default" | "success" | "warning" | "danger"` — accent color.
+- `loading?: boolean` — shows a skeleton.
+- `emptyText?: string` — text when `value` is null/undefined (default `"—"`).
 
-**Cuándo usar**: mostrar un único número o texto corto (ticket promedio, tasa de retención, transacciones totales, mejor canal).
+**When to use**: showing a single number or short text (average ticket, retention rate, total transactions, best channel).
 
 #### `DonutChart`
 `src/components/Migrar/screens/Dashboard/widgets/DonutChart/DonutChart.jsx`
 
-Donut de recharts con total al centro y leyenda lateral con valores.
+recharts donut with the total in the center and a side legend with values.
 
 **Props**:
 - `title: string`
 - `data: [{name, value, color}]`
-- `centerValue?: string | number` — default: suma de los valores.
+- `centerValue?: string | number` — default: sum of the values.
 - `centerLabel?: string`
 - `formatValue?: (v:number) => string`
 - `loading?, emptyText?`
 
-**Cuándo usar**: pie charts con 3+ categorías donde importa el total (sales, appointments, distributionPayment, schedulingMethod, appointmentsByTypeOfClient).
+**When to use**: pie charts with 3+ categories where the total matters (sales, appointments, distributionPayment, schedulingMethod, appointmentsByTypeOfClient).
 
-**Detalle**: `getCenterFontSize()` escala el font-size del centro entre 22px y 11px según la longitud del string, para evitar overflow en el hueco del donut.
+**Detail**: `getCenterFontSize()` scales the center font-size between 22px and 11px based on the string length, to avoid overflow in the donut hole.
 
 #### `RankingBar`
 `src/components/Migrar/screens/Dashboard/widgets/RankingBar/RankingBar.jsx`
 
-Lista ordenada con barras horizontales proporcionales al máximo del set y valor inline al final. CSS puro, sin recharts.
+Ordered list with horizontal bars proportional to the set maximum and an inline value at the end. Pure CSS, no recharts.
 
 **Props**:
 - `title: string`
 - `items: [{name, value, color?, id?}]`
-- `accentColor?: string` — color por defecto si el item no trae color.
+- `accentColor?: string` — default color if the item has no color.
 - `formatValue?: (v) => string`
 - `limit?: number` — top N.
 - `loading?, emptyText?, emptyIcon?`
 
-**Cuándo usar**: rankings y breakdowns categóricos largos (income, totalNetTeam, salesServices, salesProducts, digitalChannels, campaignPerformance, conversionByChannel, fovDistribution).
+**When to use**: long categorical rankings and breakdowns (income, totalNetTeam, salesServices, salesProducts, digitalChannels, campaignPerformance, conversionByChannel, fovDistribution).
 
 #### `StackedSegmentBar`
 `src/components/Migrar/screens/Dashboard/widgets/StackedSegmentBar/StackedSegmentBar.jsx`
 
-Una única barra horizontal dividida en 2-4 segmentos proporcionales con labels debajo.
+A single horizontal bar split into 2-4 proportional segments with labels below.
 
 **Props**:
 - `title: string`
@@ -81,21 +87,21 @@ Una única barra horizontal dividida en 2-4 segmentos proporcionales con labels 
 - `showPercent?: boolean` — default true.
 - `loading?, emptyText?`
 
-**Cuándo usar**: pie charts con pocas categorías (2-4), como `physicalSale`, `appointmentRequestTime`, `barberPreference`, `newVsReturning`.
+**When to use**: pie charts with few categories (2-4), such as `physicalSale`, `appointmentRequestTime`, `barberPreference`, `newVsReturning`.
 
-### Estado y contextos
-- Ninguno. Todos los widgets son presentacionales puros.
-- Consumen `useTranslation` solo para el texto de fallback (`noDataYet`).
+### State & contexts
+- None. All widgets are pure presentational components.
+- They consume `useTranslation` only for the fallback text (`noDataYet`).
 
-### Endpoints consumidos
-- Ninguno. Los datos vienen ya procesados desde el padre.
+### Endpoints consumed
+- None. The data arrives already processed from the parent.
 
-### Dependencias externas
-- `recharts` (sólo `DonutChart`).
+### External dependencies
+- `recharts` (`DonutChart` only).
 - `react-i18next` (empty text).
 
-### Notas de implementación
-- Todos escritos con JSDoc completo por `@author Carlos Mendez`.
-- Los CSS files están al lado de cada componente (`KpiCard.css`, `DonutChart.css`, etc.).
-- Los tonos de `KpiCard` usan la clase `dash-kpi-{tone}` para colorear el valor.
-- Enlaces cruzados: [[Widgets Preview]] (ruta oculta para validación), [[Business Tab]], [[Customers Tab]], [[Barbers Tab]], [[Marketing Tab]].
+### Implementation notes
+- All written with full JSDoc by `@author Carlos Mendez`.
+- The CSS files live next to each component (`KpiCard.css`, `DonutChart.css`, etc.).
+- `KpiCard` tones use the `dash-kpi-{tone}` class to color the value.
+- Cross-links: [[Widgets Preview]] (hidden route for validation), [[Business Tab]], [[Customers Tab]], [[Barbers Tab]], [[Marketing Tab]].

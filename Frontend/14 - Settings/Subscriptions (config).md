@@ -1,58 +1,64 @@
+---
+title: Subscriptions (config)
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Subscriptions (config)
 
-## Ruta
+## Route
 
-- `/configuration/subscriptions` — listado.
-- `/configuration/subscriptions/view/:id` — detalle.
-- `/configuration/subscriptions/create` — crear plan.
-- `/configuration/subscriptions/edit/:id` — editar plan.
+- `/configuration/subscriptions` — listing.
+- `/configuration/subscriptions/view/:id` — detail.
+- `/configuration/subscriptions/create` — create plan.
+- `/configuration/subscriptions/edit/:id` — edit plan.
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD del **catálogo de planes de suscripción** de la plataforma (rol super-admin). Aquí se administran los planes que después ven los owners al suscribirse. **No es la pantalla donde el owner compra su plan** — esa es [[Buy Subscription]] (`/buy-subscription`) y [[Plans Subscriptions]] (`/plans-subscription`).
+### Description
+CRUD of the platform's **subscription plan catalog** (super-admin role). Here the plans that owners later see when subscribing are managed. **This is not the screen where the owner buys their plan** — that is [[Buy Subscription]] (`/buy-subscription`) and [[Plans Subscriptions]] (`/plans-subscription`).
 
-### Flujos
-1. Super-admin entra a `/configuration/subscriptions`.
-2. `GET configuration/subscriptions` devuelve el catálogo.
-3. Tabla con columnas: `id`, `subscription_name`, `subscription_type`, `subscription_price`, `subscription_duration`, `action`.
-4. Acciones por fila: view, create, update, delete, activate/inactivate, refresh.
+### Flows
+1. Super-admin goes to `/configuration/subscriptions`.
+2. `GET configuration/subscriptions` returns the catalog.
+3. Table with columns: `id`, `subscription_name`, `subscription_type`, `subscription_price`, `subscription_duration`, `action`.
+4. Per-row actions: view, create, update, delete, activate/inactivate, refresh.
 
-**Flujos alternativos / edge cases**
-- Filtros de duration/type comentados/no implementados.
+**Alternative flows / edge cases**
+- Duration/type filters commented out / not implemented.
 
-### Roles con acceso
-- Solo super-admin o rol con `app.permissions["configuration/subscriptions"]`.
-- **Los owners y barbers NO deben entrar acá**.
+### Roles with access
+- Only super-admin or a role with `app.permissions["configuration/subscriptions"]`.
+- **Owners and barbers must NOT enter here**.
 
-### Sub-funcionalidades / acciones
-- CRUD estándar.
-- Activate/Inactivate plan.
+### Sub-features / actions
+- Standard CRUD.
+- Activate/Inactivate a plan.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Subscriptions/Subscriptions.jsx` — listado.
-- `src/components/pages/Subscriptions/SubscriptionsView.jsx` — detalle.
-- `src/components/pages/Subscriptions/SubscriptionsForms.jsx` — form create/edit.
+### Components
+- `src/components/pages/Subscriptions/Subscriptions.jsx` — listing.
+- `src/components/pages/Subscriptions/SubscriptionsView.jsx` — detail.
+- `src/components/pages/Subscriptions/SubscriptionsForms.jsx` — create/edit form.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.permissions`, `app.menus`.
-- Estado local: `data`, `permissions`, `menus`, `filters`.
+- Local state: `data`, `permissions`, `menus`, `filters`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET   | `configuration/subscriptions` | On mount | — |
-| PUT   | `configuration/subscriptions/:id` | Al cambiar status | `action: 'updateStatus'`. |
-| DELETE| `configuration/subscriptions/:id` | Al borrar | — |
+| PUT   | `configuration/subscriptions/:id` | On status change | `action: 'updateStatus'`. |
+| DELETE| `configuration/subscriptions/:id` | On delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`, `react-i18next`.
 
-### Notas de implementación
-- No confundir con el flujo comercial de compra en `03 - Subscription & Billing`.
-- Enlaces cruzados: [[Buy Subscription]], [[Plans Subscriptions]], [[Settings Root]].
+### Implementation notes
+- Not to be confused with the commercial purchase flow in `03 - Subscription & Billing`.
+- Cross-links: [[Buy Subscription]], [[Plans Subscriptions]], [[Settings Root]].

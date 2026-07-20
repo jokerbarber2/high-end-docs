@@ -1,58 +1,64 @@
+---
+title: Customer Giftcards
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer Giftcards
 
-## Ruta
+## Route
 
 `/customers/view/:id/giftcards`
 
-## Funcional
+## Functional
 
-### Descripción
-Lista las giftcards asociadas a un cliente, separadas por dos pestañas: **Bought** (compradas por el cliente) y **Given** (recibidas como regalo). Cada tarjeta muestra código enmascarado, valor formateado y estado (Charged / Pending) según `giftcard_consumed`.
+### Description
+Lists the giftcards associated with a customer, split into two tabs: **Bought** (bought by the customer) and **Given** (received as a gift). Each card shows a masked code, a formatted value, and a status (Charged / Pending) based on `giftcard_consumed`.
 
-### Flujos
-1. On mount se llama `GET customers/:id/giftcards`.
-2. Los datos se filtran localmente por `giftcard_type`: `bought` vs `receiver`.
-3. Se muestra `TabFilters` con las dos opciones.
-4. Cada giftcard "bought" es clickeable y navega a `/giftcards/view/:id` (ver [[Giftcard View]]).
-5. Si no hay datos, `EmptyState`.
+### Flows
+1. On mount, `GET customers/:id/giftcards` is called.
+2. The data is filtered locally by `giftcard_type`: `bought` vs `receiver`.
+3. `TabFilters` is shown with the two options.
+4. Each "bought" giftcard is clickable and navigates to `/giftcards/view/:id` (see [[Giftcard View]]).
+5. If there is no data, `EmptyState`.
 
-**Flujos alternativos / edge cases**
-- Acciones del dropdown (edit, message, call, create giftcard, appointment, sale, add family, delete) están definidas pero con endpoints placeholder — hay TODOs por vincular.
+**Alternative flows / edge cases**
+- The dropdown actions (edit, message, call, create giftcard, appointment, sale, add family, delete) are defined but with placeholder endpoints — there are TODOs to wire them up.
 
-### Roles con acceso
-Se muestra al acceder desde la vista del cliente. Los permisos concretos dependen de `app.permissions` (no se filtra en este componente actualmente).
+### Roles with access
+Shown when accessed from the customer view. The specific permissions depend on `app.permissions` (not currently filtered in this component).
 
-### Sub-funcionalidades / acciones
-- Cambiar tab Bought / Given.
-- Navegar al detalle de giftcard (solo bought).
-- Acciones dropdown: la mayoría son placeholders.
+### Sub-features / actions
+- Switch Bought / Given tab.
+- Navigate to the giftcard detail (bought only).
+- Dropdown actions: most are placeholders.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Customers/CustomersGiftCards.jsx` — pantalla.
-- `src/components/pages/Customers/Navbar.jsx` — navegación secundaria del cliente.
-- `atoms/Tabs/TabFilters` — chips Bought/Given.
-- `atoms/Cards/Customer/Giftcard/CardWithButtonRight` — tarjeta con acción a la derecha.
+### Components
+- `src/components/pages/Customers/CustomersGiftCards.jsx` — screen.
+- `src/components/pages/Customers/Navbar.jsx` — secondary customer navigation.
+- `atoms/Tabs/TabFilters` — Bought/Given chips.
+- `atoms/Cards/Customer/Giftcard/CardWithButtonRight` — card with an action on the right.
 - `Migrar/componentes/emptyState/EmptyState` + `ListEmptyState.giftcards`.
 - `Migrar/HeaderScreen/HeaderViewScreen`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `permissions`, `menus`, `data`, `dataBought`, `dataGiven`, `type`, `showResult`.
 - `useContext(AppContext)`.
 - `useFetch`, `HandlerApp` (`cardNumberMask`, `formatCurrency`, `getStatusClass`).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `customers/:id/giftcards` | On mount | Devuelve todas las giftcards del cliente. |
+| GET | `customers/:id/giftcards` | On mount | Returns all of the customer's giftcards. |
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom` (`useParams`, `useNavigate`).
 
-### Notas de implementación
-- Filtrado por `giftcard_type === 'receiver'` (given) vs `giftcard_type === 'bought'`.
-- Las acciones del dropdown están hardcoded con endpoints placeholder — algunas comentadas.
-- Enlaces cruzados: [[Customer View (Tabs)]], [[Giftcard View]].
+### Implementation notes
+- Filtered by `giftcard_type === 'receiver'` (given) vs `giftcard_type === 'bought'`.
+- The dropdown actions are hardcoded with placeholder endpoints — some are commented out.
+- Cross-links: [[Customer View (Tabs)]], [[Giftcard View]].

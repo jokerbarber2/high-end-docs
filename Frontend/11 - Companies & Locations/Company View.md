@@ -1,50 +1,56 @@
+---
+title: Company View
+tags: [barberlytics, frontend, companies-locations, feature]
+updated: 2026-07-20
+type: feature
+---
 # Company View
 
-## Ruta
+## Route
 
 `/companies/view/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Detalle de una empresa: nombre legal, nombre corto, identificación fiscal, website, teléfono, país.
+### Description
+Detail of a company: legal name, short name, tax identification, website, phone, country.
 
-### Flujos
-1. `GET companies/:id` al montar.
-2. `HeaderViewScreen` con acción única "Update company" → `/companies/edit/:id`.
-3. Renderiza dos columnas con `ViewField`.
+### Flows
+1. `GET companies/:id` on mount.
+2. `HeaderViewScreen` with a single action "Update company" → `/companies/edit/:id`.
+3. Renders two columns with `ViewField`.
 
-**Flujos alternativos / edge cases**
-- Traducción del nombre del país según `i18n.language` (`country_name` o `country_name_spanish`).
+**Alternative flows / edge cases**
+- Country name translation based on `i18n.language` (`country_name` or `country_name_spanish`).
 
-### Roles con acceso
-- `view` en `app.permissions["companies"]`.
+### Roles with access
+- `view` in `app.permissions["companies"]`.
 
-### Sub-funcionalidades / acciones
-- Editar empresa.
+### Sub-features / actions
+- Edit company.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Companies/CompaniesView.jsx` — pantalla.
+### Components
+- `src/components/Migrar/screens/Companies/CompaniesView.jsx` — screen.
 - `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx`.
 - `src/components/Migrar/componentes/ViewField.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`.
 - Hooks: `useFetch`, `HandlerApp`.
 - `useParams` (`id`).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET | `companies/:id` | On mount | — |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`.
 
-### Notas de implementación
-- Sólo lectura; no incluye delete (se maneja desde la tabla).
-- Enlaces cruzados: [[Companies]], [[Company Form]].
+### Implementation notes
+- Read-only; it does not include delete (handled from the table).
+- Cross-links: [[Companies]], [[Company Form]].

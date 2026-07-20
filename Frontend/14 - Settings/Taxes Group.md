@@ -1,62 +1,68 @@
+---
+title: Taxes Group
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Taxes Group
 
-## Ruta
+## Route
 
-- `/configuration/taxesgroup` — listado.
-- `/configuration/taxesgroup/view/:id` — detalle.
-- `/configuration/taxesgroup/create` — crear.
-- `/configuration/taxesgroup/edit/:id` — editar.
+- `/configuration/taxesgroup` — listing.
+- `/configuration/taxesgroup/view/:id` — detail.
+- `/configuration/taxesgroup/create` — create.
+- `/configuration/taxesgroup/edit/:id` — edit.
 
-## Funcional
+## Functional
 
-### Descripción
-Vista legacy (basada en `DataTable`) para gestionar grupos de impuestos. Coexiste con `/sales-taxes` (que es la versión nueva basada en cards + modal). Ambas apuntan al mismo recurso backend `configuration/taxesgroup` / `settings/taxesgroup`.
+### Description
+Legacy view (based on `DataTable`) to manage tax groups. It coexists with `/sales-taxes` (which is the new version based on cards + modal). Both point to the same backend resource `configuration/taxesgroup` / `settings/taxesgroup`.
 
-### Flujos
-1. Usuario entra a `/configuration/taxesgroup`.
-2. Valida que `app.locationId` esté seleccionado (`handlerApp.showAlertLocation()` si no).
-3. `GET configuration/taxesgroup?location=<id>` → devuelve grupos con `taxes[]`.
-4. Se listan en `DataTable` con columnas `id`, `taxgroup_name`, `tax_associated`, `action`.
-5. Acciones por fila (create, view, update, delete) vía `handlerApp.actions()`.
+### Flows
+1. The user goes to `/configuration/taxesgroup`.
+2. It validates that `app.locationId` is selected (`handlerApp.showAlertLocation()` otherwise).
+3. `GET configuration/taxesgroup?location=<id>` → returns groups with `taxes[]`.
+4. They are listed in a `DataTable` with columns `id`, `taxgroup_name`, `tax_associated`, `action`.
+5. Per-row actions (create, view, update, delete) via `handlerApp.actions()`.
 
-**Flujos alternativos / edge cases**
-- Sin locación seleccionada: `data = []` y muestra alerta.
-- Botón `create` requiere `permissions?.indexOf("create") !== -1`.
-- Filtros de la UI están comentados (dead code).
+**Alternative flows / edge cases**
+- No location selected: `data = []` and shows an alert.
+- The `create` button requires `permissions?.indexOf("create") !== -1`.
+- The UI filters are commented out (dead code).
 
-### Roles con acceso
-- Depende de `app.permissions["configuration/taxesgroup"]`.
+### Roles with access
+- Depends on `app.permissions["configuration/taxesgroup"]`.
 
-### Sub-funcionalidades / acciones
-- Ver / crear / editar / borrar grupo.
-- Cambiar status active/inactive.
-- Refrescar.
+### Sub-features / actions
+- View / create / edit / delete a group.
+- Change active/inactive status.
+- Refresh.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/TaxesGroup/TaxesGroup.jsx` — listado.
+### Components
+- `src/components/pages/TaxesGroup/TaxesGroup.jsx` — listing.
 - `src/components/pages/TaxesGroup/TaxesGroupForm.jsx` — create/edit.
-- `src/components/pages/TaxesGroup/TaxesGroupView.jsx` — detalle.
+- `src/components/pages/TaxesGroup/TaxesGroupView.jsx` — detail.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.permissions`, `app.menus`, `app.locationId`.
-- Estado local: `data`, `permissions`, `menus`, `filterText`, `resetPaginationToggle`.
+- Local state: `data`, `permissions`, `menus`, `filterText`, `resetPaginationToggle`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `configuration/taxesgroup?location=<id>` | On mount y al cambiar location | — |
-| PUT   | `configuration/taxesgroup/:id` | Al cambiar status | Envía `action: 'updateStatus'`. |
-| DELETE| `configuration/taxesgroup/:id` | Al borrar | — |
+| GET   | `configuration/taxesgroup?location=<id>` | On mount and when location changes | — |
+| PUT   | `configuration/taxesgroup/:id` | On status change | Sends `action: 'updateStatus'`. |
+| DELETE| `configuration/taxesgroup/:id` | On delete | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`, `react-i18next`.
 
-### Notas de implementación
-- **Duplica funcionalidad** con [[Sales Taxes]] (`TaxesScreen.jsx`). Deuda: consolidar en una sola vista.
-- El texto "En esta sección podrás tener todo el control de tus taxes." está hardcoded en español.
-- Enlaces cruzados: [[Sales Taxes]], [[Settings Root]].
+### Implementation notes
+- **Duplicates functionality** with [[Sales Taxes]] (`TaxesScreen.jsx`). Debt: consolidate into a single view.
+- The text "In this section you can have full control of your taxes." is hardcoded in Spanish.
+- Cross-links: [[Sales Taxes]], [[Settings Root]].

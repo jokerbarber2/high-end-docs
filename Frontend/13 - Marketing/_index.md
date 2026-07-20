@@ -1,15 +1,21 @@
+---
+title: 13 - Marketing
+tags: [barberlytics, frontend, marketing, index]
+updated: 2026-07-20
+type: index
+---
 # 13 - Marketing
 
-Documentación de todo lo relacionado con marketing, canales digitales, notificaciones y reputación del cliente en Barberlytics Web.
+Documentation of everything related to marketing, digital channels, notifications, and customer reputation in Barberlytics Web.
 
-## Contenido
+## Contents
 
-- [[Notifications Center]] — Centro de configuración de notificaciones push/email por perfil (owner, admin, barbero comisión, barbero renta, front-desk, cliente).
-- [[Channels]] — Canales digitales rastreados en el dashboard de marketing (Google, Facebook, Instagram, TikTok, WhatsApp, direct).
-- [[Reputation Overview]] — Estrategia general de reputación y satisfacción del cliente. Cross-link a [[Customer Reputation]].
+- [[Notifications Center]] — Center for configuring push/email notifications per profile (owner, admin, commission barber, rent barber, front-desk, customer).
+- [[Channels]] — Digital channels tracked in the marketing dashboard (Google, Facebook, Instagram, TikTok, WhatsApp, direct).
+- [[Reputation Overview]] — General strategy for customer reputation and satisfaction. Cross-link to [[Customer Reputation]].
 
-## Notas transversales
+## Cross-cutting notes
 
-- Los canales digitales son **solo de reporte**: no hay integración activa con APIs de Meta/Google Ads. La atribución se ingresa manualmente al crear/editar reservas online (parámetros UTM) o desde `Online Booking` cuando se comparte el link.
-- Las notificaciones dependen del backend (endpoint `notifications/center`) y del token de FCM emitido por Firebase Messaging. Ver [[Firebase]] y [[In-app Notifications]].
-- La reputación pertenece al módulo de Customers pero se conecta a marketing por reseñas y NPS.
+- Digital channels are **reporting only**: there is no active integration with Meta/Google Ads APIs. Attribution is entered manually when creating/editing online bookings (UTM parameters) or from `Online Booking` when the link is shared.
+- Notifications depend on the backend (endpoint `notifications/center`) and on the FCM token issued by Firebase Messaging. See [[Firebase]] and [[In-app Notifications]].
+- Reputation belongs to the Customers module but connects to marketing through reviews and NPS.

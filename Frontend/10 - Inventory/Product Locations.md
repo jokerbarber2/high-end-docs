@@ -1,59 +1,65 @@
+---
+title: Product Locations
+tags: [barberlytics, frontend, inventory, feature]
+updated: 2026-07-20
+type: feature
+---
 # Product Locations
 
-## Ruta
+## Route
 
-`/configuration/locations/products` — listado
-`/configuration/locations/products/view/:id` — vista
-`/configuration/locations/products/create` — crear
-`/configuration/locations/products/edit/:id` — editar
+`/configuration/locations/products` — listing
+`/configuration/locations/products/view/:id` — view
+`/configuration/locations/products/create` — create
+`/configuration/locations/products/edit/:id` — edit
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD alterno para la relación producto-sucursal. A diferencia de [[Add Products to Locations]] (que sólo activa/desactiva), esta pantalla permite editar el detalle del producto en la sucursal (stock, precio, umbrales, etc.).
+### Description
+Alternate CRUD for the product-location relationship. Unlike [[Add Products to Locations]] (which only activates/deactivates), this screen allows editing the product's detail in the location (stock, price, thresholds, etc.).
 
-### Flujos
-1. Requiere `app.locationId`. Si no hay, muestra alerta.
-2. Listado: `GET configuration/locations/products?location=<id>&action=frontendLocation`.
-3. Acciones estándar: view/update/delete (delete deshabilitado en el switch), active/inactive/refresh.
-4. Formulario propio para editar detalle de un producto en la sucursal.
+### Flows
+1. Requires `app.locationId`. If there is none, it shows an alert.
+2. Listing: `GET configuration/locations/products?location=<id>&action=frontendLocation`.
+3. Standard actions: view/update/delete (delete disabled on the switch), active/inactive/refresh.
+4. Its own form to edit the detail of a product in the location.
 
-**Flujos alternativos / edge cases**
-- Este flujo tiene autor "PAULA" según comentario en Router.jsx.
-- Es un flujo administrativo, no aparece en el menú principal del módulo de productos.
+**Alternative flows / edge cases**
+- This flow has author "PAULA" per a comment in Router.jsx.
+- It is an administrative flow; it does not appear in the main menu of the products module.
 
-### Roles con acceso
-- `configuration/locations/products` en `app.permissions`.
+### Roles with access
+- `configuration/locations/products` in `app.permissions`.
 
-### Sub-funcionalidades / acciones
-- Ver, editar, activar/desactivar producto en la sucursal.
+### Sub-features / actions
+- View, edit, activate/deactivate a product in the location.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/ProductsLocation2/ProductLocation2.jsx` — listado.
-- `src/components/pages/ProductsLocation2/ProductLocation2View.jsx` — detalle.
+### Components
+- `src/components/pages/ProductsLocation2/ProductLocation2.jsx` — listing.
+- `src/components/pages/ProductsLocation2/ProductLocation2View.jsx` — detail.
 - `src/components/pages/ProductsLocation2/ProductLocation2Form.jsx` — create/edit.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `filteredItems`, `permissions`.
 - `useContext(AppContext)` — `app.permissions`, `app.locationId`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `configuration/locations/products?location=&action=frontendLocation` | Listado | — |
+| GET | `configuration/locations/products?location=&action=frontendLocation` | Listing | — |
 | GET | `configuration/locations/products/:id` | View / Edit | — |
-| POST | `configuration/locations/products` | Crear | — |
-| PUT | `configuration/locations/products/:id` | Editar / active / inactive | — |
+| POST | `configuration/locations/products` | Create | — |
+| PUT | `configuration/locations/products/:id` | Edit / active / inactive | — |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`.
 
-### Notas de implementación
-- La carpeta se llama `ProductsLocation2` — la versión previa fue reemplazada.
-- Enlaces cruzados: [[Products]], [[Add Products to Locations]], [[Locations]].
+### Implementation notes
+- The folder is named `ProductsLocation2` — the previous version was replaced.
+- Cross-links: [[Products]], [[Add Products to Locations]], [[Locations]].

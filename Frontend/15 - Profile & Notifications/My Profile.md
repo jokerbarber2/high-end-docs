@@ -1,67 +1,73 @@
+---
+title: My Profile
+tags: [barberlytics, frontend, profile-notifications, feature]
+updated: 2026-07-20
+type: feature
+---
 # My Profile
 
-## Ruta
+## Route
 
 `/profile`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla "Mi perfil" para el usuario logueado. Agrupa en cards: información de la cuenta (nombre, teléfono, email, idioma, timezone), plan actual con precio y fecha de renovación, métodos de pago guardados y últimas 5 facturas descargables. Incluye un modal embebido con la pantalla de planes para cambiar suscripción.
+### Description
+"My profile" screen for the logged-in user. It groups into cards: account information (name, phone, email, language, timezone), current plan with price and renewal date, saved payment methods, and the last 5 downloadable invoices. It includes an embedded modal with the plans screen to change the subscription.
 
-### Flujos
-1. Usuario entra a `/profile`.
-2. Se ejecutan en paralelo:
+### Flows
+1. The user goes to `/profile`.
+2. The following run in parallel:
    - `GET settings/billing-details` — plan, cards, transactions.
-   - `GET /data-login/<username_encoded>` — email extra del usuario.
-3. Se renderizan 4 cards:
-   - **Cuenta** — avatar (o icono), nombre, phone, email, idioma (`ES`/`EN`), timezone.
-   - **Plan** — nombre, precio, fecha de próxima renovación. Botón "Change" abre modal con `PlansSubscriptionsScreen`.
-   - **Métodos de pago** — lista con icono por brand (`fa-brands fa-cc-visa`, `mastercard`, `amex`, `discover`). Botón "Manage" navega a `/settings/manage-payment`.
-   - **Facturas** — últimas 5, con fecha, monto (dividido entre 100) y botón de descarga PDF. Si son > 5, botón "See all" navega a `/settings/billing-details`.
-4. Descargar factura: `axios GET /settings/billing-details/download/:reference` con headers manuales (`Authorization`, `Profile`, `Company`, `Location`). Genera blob y dispara `<a download>`.
+   - `GET /data-login/<username_encoded>` — the user's extra email.
+3. Four cards are rendered:
+   - **Account** — avatar (or icon), name, phone, email, language (`ES`/`EN`), timezone.
+   - **Plan** — name, price, next renewal date. The "Change" button opens a modal with `PlansSubscriptionsScreen`.
+   - **Payment methods** — list with an icon per brand (`fa-brands fa-cc-visa`, `mastercard`, `amex`, `discover`). The "Manage" button navigates to `/settings/manage-payment`.
+   - **Invoices** — the last 5, with date, amount (divided by 100), and a download PDF button. If there are more than 5, a "See all" button navigates to `/settings/billing-details`.
+4. Download invoice: `axios GET /settings/billing-details/download/:reference` with manual headers (`Authorization`, `Profile`, `Company`, `Location`). Generates a blob and triggers an `<a download>`.
 
-**Flujos alternativos / edge cases**
-- Si no hay plan: muestra empty state con CTA "Subscribe".
-- Si no hay tarjetas: mensaje empty.
-- El modal de planes usa el `PlansSubscriptionsScreen` completo embebido (misma pantalla que en el flujo comercial).
-- Las transacciones se filtran por `bill_delete === 0` y ordenan desc por `bill_created_at`.
+**Alternative flows / edge cases**
+- If there is no plan: shows an empty state with a "Subscribe" CTA.
+- If there are no cards: empty message.
+- The plans modal uses the full `PlansSubscriptionsScreen` embedded (the same screen as in the commercial flow).
+- Transactions are filtered by `bill_delete === 0` and sorted desc by `bill_created_at`.
 
-### Roles con acceso
-- Cualquier usuario autenticado. Los owners y admins verán más info (plan, facturas); los barberos verán su plan solo si el backend lo devuelve.
+### Roles with access
+- Any authenticated user. Owners and admins will see more info (plan, invoices); barbers will only see their plan if the backend returns it.
 
-### Sub-funcionalidades / acciones
-- Descargar factura.
-- Ver todas las facturas.
-- Cambiar plan (abre modal).
-- Ir a Manage Payment Method.
+### Sub-features / actions
+- Download an invoice.
+- View all invoices.
+- Change plan (opens a modal).
+- Go to Manage Payment Method.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/MyProfile/MyProfile.jsx` — pantalla.
-- `src/components/pages/Subscriptions/PlansSubscriptionsScreen.jsx` — embebido en modal.
+### Components
+- `src/components/pages/MyProfile/MyProfile.jsx` — screen.
+- `src/components/pages/Subscriptions/PlansSubscriptionsScreen.jsx` — embedded in a modal.
 - `src/components/atoms/CentralModal/CentralModal.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.userFullname`, `app.userPhoto`, `app.language`, `app.timezone`, `app.token`, `app.profile`, `app.company`, `app.locationId`.
-- Estado local: `billing`, `loading`, `accountExtra`, `plansModalOpen`.
+- Local state: `billing`, `loading`, `accountExtra`, `plansModalOpen`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/billing-details` | On mount y al cambiar `locationId` | Devuelve plan, cards, transactions. |
-| GET   | `/data-login/<username_encoded>` | On mount | Email y datos extra. `username` viene de localStorage y se pasa por `handlerApp.encode`. |
-| GET   | `/settings/billing-details/download/:reference` | Al descargar factura | Blob PDF con headers manuales. |
+| GET   | `settings/billing-details` | On mount and when `locationId` changes | Returns plan, cards, transactions. |
+| GET   | `/data-login/<username_encoded>` | On mount | Email and extra data. `username` comes from localStorage and is passed through `handlerApp.encode`. |
+| GET   | `/settings/billing-details/download/:reference` | On downloading an invoice | Blob PDF with manual headers. |
 
-### Dependencias externas
-- `axios` directo (para blob).
-- `moment-timezone` para formateo de fechas.
+### External dependencies
+- Direct `axios` (for the blob).
+- `moment-timezone` for date formatting.
 - `react-i18next`, `react-router-dom`.
 
-### Notas de implementación
-- `@author Carlos Mendez` en el JSDoc.
-- Se ejecuta el fetch dependiente de `app.locationId`, pero la pantalla es global del usuario (no de sucursal); esto puede refrescar innecesariamente.
-- Enlaces cruzados: [[Billing Details]], [[Manage Payment Method]], [[Buy Subscription]], [[Profile Configuration]].
+### Implementation notes
+- `@author Carlos Mendez` in the JSDoc.
+- The fetch dependent on `app.locationId` runs, but the screen is global to the user (not per location); this may refresh unnecessarily.
+- Cross-links: [[Billing Details]], [[Manage Payment Method]], [[Buy Subscription]], [[Profile Configuration]].

@@ -1,75 +1,81 @@
+---
+title: Business Details
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Business Details
 
-## Ruta
+## Route
 
 `/business-details/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración del negocio (empresa) y sus locaciones: logo, nombre, timezone, formato de hora, día de inicio de semana, horario laboral, días feriados no laborables, links de redes sociales (Website, Instagram, Facebook) y Google Maps por sucursal.
+### Description
+Configuration of the business (company) and its locations: logo, name, timezone, time format, week start day, working hours, non-working holidays, social media links (Website, Instagram, Facebook), and Google Maps per location.
 
-### Flujos
-1. Usuario llega desde `SettingsScreen > Business details` con `/business-details/:companyId`.
-2. `GET settings/business-details/params` devuelve `timezones`, `time_format`, `days`, `holidays`, `locations`, `languages`.
-3. `GET settings/business-details/:id` devuelve los datos actuales.
-4. La UI se ramifica:
-   - **Owner (profile 3) sin locación o con una sola** — ve `businessInfo` (logo + nombre) + `timeAndCalendar` + `onlineLinks` con `ButtonAddLocation` (múltiples URLs por sucursal).
-   - **Profile 4 o (profile 3 con locationId)** — ve `timeAndCalendar` + `onlineLinks` con un solo input `settingbusiness_google_maps_locations` para la sucursal activa.
-5. Editar campos y guardar (`POST settings/business-details`):
-   - Convierte `settingbusiness_holidays` a `[{name, name_spanish}]`.
-   - Convierte `start_hour`/`end_hour` a `YYYY-MM-DD HH:mm` con `moment`.
-   - Si hay locación seleccionada, envía `settingbusiness_google_maps: [{location_google_maps, location_id}]`.
-6. Al guardar, actualiza `AppContext` con `startHour`, `endHour`, `formatHour` y los persiste en `localStorage`.
+### Flows
+1. The user arrives from `SettingsScreen > Business details` with `/business-details/:companyId`.
+2. `GET settings/business-details/params` returns `timezones`, `time_format`, `days`, `holidays`, `locations`, `languages`.
+3. `GET settings/business-details/:id` returns the current data.
+4. The UI branches:
+   - **Owner (profile 3) with no location or with a single one** — sees `businessInfo` (logo + name) + `timeAndCalendar` + `onlineLinks` with `ButtonAddLocation` (multiple URLs per location).
+   - **Profile 4 or (profile 3 with locationId)** — sees `timeAndCalendar` + `onlineLinks` with a single `settingbusiness_google_maps_locations` input for the active location.
+5. Edit fields and save (`POST settings/business-details`):
+   - Converts `settingbusiness_holidays` into `[{name, name_spanish}]`.
+   - Converts `start_hour`/`end_hour` into `YYYY-MM-DD HH:mm` with `moment`.
+   - If there is a selected location, it sends `settingbusiness_google_maps: [{location_google_maps, location_id}]`.
+6. On save, it updates `AppContext` with `startHour`, `endHour`, `formatHour` and persists them in `localStorage`.
 
-**Flujos alternativos / edge cases**
-- La comparación de perfiles usa `app.profile === 3` (dueño) con múltiples ramas según cantidad de locaciones.
-- Los holidays vienen como JSON string y se parsean en `filterData`.
-- No usa Google Places API — el input de Google Maps es solo un textbox que guarda la URL.
+**Alternative flows / edge cases**
+- The profile comparison uses `app.profile === 3` (owner) with multiple branches depending on the number of locations.
+- Holidays come as a JSON string and are parsed in `filterData`.
+- Does not use the Google Places API — the Google Maps input is just a textbox that stores the URL.
 
-### Roles con acceso
-- **Owner** (profile 1/2/3 según context) — sí.
-- **Manager** (profile 3 con location) — vista reducida.
-- **Receptionist** (profile 4) — vista reducida.
+### Roles with access
+- **Owner** (profile 1/2/3 depending on context) — yes.
+- **Manager** (profile 3 with location) — reduced view.
+- **Receptionist** (profile 4) — reduced view.
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Subir/cambiar logo (`BoldUploadImage`).
-- Editar timezone, formato de hora, week start.
-- Configurar horas de operación.
-- Marcar holidays (multi-select).
-- Editar URLs de website, Instagram, Facebook.
-- Editar Google Maps link por sucursal.
+### Sub-features / actions
+- Upload/change logo (`BoldUploadImage`).
+- Edit timezone, time format, week start.
+- Configure operating hours.
+- Mark holidays (multi-select).
+- Edit website, Instagram, Facebook URLs.
+- Edit Google Maps link per location.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Settings/BusinessDetailsScreen.jsx`.
 - `src/components/Migrar/BoldUploadImage/BoldUploadImage.jsx`.
 - `InputTime`, `InputSelect`, `InputSelectCheck`, `InputTextValidate`.
 - `ButtonAddLocation`, `CardBlueMessages`.
 - `HeaderViewScreen`.
 
-### Estado y contextos
-- `AppContext` — `app.profile`, `app.locationId`, `app.locations`, `setApp` para persistir hora/formato.
-- `useForm` con `trigger` y validaciones custom.
-- Estado local: `timeZone`, `timeFormat`, `startWeek`, `holidays`, `locations`, `languages`, `form`.
-- `moment-timezone` para formateo.
+### State & contexts
+- `AppContext` — `app.profile`, `app.locationId`, `app.locations`, `setApp` to persist time/format.
+- `useForm` with `trigger` and custom validations.
+- Local state: `timeZone`, `timeFormat`, `startWeek`, `holidays`, `locations`, `languages`, `form`.
+- `moment-timezone` for formatting.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/business-details/params` | On mount | Devuelve catálogos. |
-| GET   | `settings/business-details/:id` | Después de params | Config actual. |
-| POST  | `settings/business-details` | Al guardar | — |
+| GET   | `settings/business-details/params` | On mount | Returns catalogs. |
+| GET   | `settings/business-details/:id` | After params | Current config. |
+| POST  | `settings/business-details` | On save | — |
 
-### Dependencias externas
+### External dependencies
 - `moment-timezone`.
 - MUI `Divider`, `react-hook-form`, `react-i18next`.
-- **NO** usa Google Maps SDK.
+- Does **NOT** use the Google Maps SDK.
 
-### Notas de implementación
-- El input de Google Maps guarda un string libre; el usuario debería pegar el link de Google Maps del negocio.
-- Enlaces cruzados: [[Settings Root]], [[Online Booking]], [[Google Maps - Places]].
+### Implementation notes
+- The Google Maps input stores a free string; the user should paste the business's Google Maps link.
+- Cross-links: [[Settings Root]], [[Online Booking]], [[Google Maps - Places]].

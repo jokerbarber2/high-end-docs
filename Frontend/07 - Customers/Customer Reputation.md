@@ -1,63 +1,69 @@
+---
+title: Customer Reputation
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer Reputation
 
-## Rutas
+## Route
 
-- `/customer/reputation` — listado.
-- `/customer/reputation/view/:id` — vista.
-- `/customer/reputation/create` — creación.
-- `/customer/reputation/edit/:id` — edición.
+- `/customer/reputation` — listing.
+- `/customer/reputation/view/:id` — view.
+- `/customer/reputation/create` — creation.
+- `/customer/reputation/edit/:id` — editing.
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD de reputación (valoración) de clientes. Cada registro asocia un cliente con un `customerreputation_rating`. Sirve como refuerzo del comportamiento del cliente en la barbería (independiente del sistema de "attitude" que se reporta desde el detalle del cliente).
+### Description
+CRUD of customer reputation (rating). Each record associates a customer with a `customerreputation_rating`. It serves as a reinforcement of the customer's behavior in the barbershop (independent of the "attitude" system reported from the customer detail).
 
-### Flujos
-1. **Listado**: `GET customer/reputation` → tabla con id, nombre del cliente y rating. Filtro por cliente y búsqueda por texto.
-2. **Crear/editar** (`CustomerReputationForms`): flujo estándar `POST/PUT customer/reputation`.
-3. **Vista** (`CustomerReputationView`): solo lectura.
-4. Acciones estándar: view / update / delete / active / inactive / refresh.
+### Flows
+1. **Listing**: `GET customer/reputation` → table with id, customer name, and rating. Filter by customer and text search.
+2. **Create/edit** (`CustomerReputationForms`): standard `POST/PUT customer/reputation` flow.
+3. **View** (`CustomerReputationView`): read-only.
+4. Standard actions: view / update / delete / active / inactive / refresh.
 
-**Flujos alternativos / edge cases**
-- El componente comparte la misma estructura genérica que [[Customer Notes]].
+**Alternative flows / edge cases**
+- The component shares the same generic structure as [[Customer Notes]].
 
-### Roles con acceso
-- Requiere `app.permissions["customer/reputation"]` con `view`/`create`/`update`/`delete`.
+### Roles with access
+- Requires `app.permissions["customer/reputation"]` with `view`/`create`/`update`/`delete`.
 
-### Sub-funcionalidades / acciones
-- Filtrar por cliente.
-- Buscar.
-- CRUD estándar.
+### Sub-features / actions
+- Filter by customer.
+- Search.
+- Standard CRUD.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/CustomerReputation/CustomerReputation.jsx` — listado.
+### Components
+- `src/components/pages/CustomerReputation/CustomerReputation.jsx` — listing.
 - `src/components/pages/CustomerReputation/CustomerReputationForms.jsx` — form.
-- `src/components/pages/CustomerReputation/CustomerReputationView.jsx` — vista.
+- `src/components/pages/CustomerReputation/CustomerReputationView.jsx` — view.
 - `react-data-table-component`.
 - `utils/BoldSelect`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `permissions`, `menus`, `filters` (customer list), `filterText`, `resetPaginationToggle`.
 - `useContext(AppContext)`.
 - `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `customer/reputation` | On mount lista | Lista completa. |
-| GET | `customer/reputation/:id` | On mount edit/view | Detalle. |
-| POST | `customer/reputation` | Submit create | Crear. |
-| PUT | `customer/reputation/:id` | Submit edit / active / inactive | Actualiza. |
-| DELETE | `customer/reputation/:id` | Delete | Elimina. |
+| GET | `customer/reputation` | On mount, list | Full list. |
+| GET | `customer/reputation/:id` | On mount, edit/view | Detail. |
+| POST | `customer/reputation` | Create submit | Create. |
+| PUT | `customer/reputation/:id` | Edit submit / active / inactive | Updates. |
+| DELETE | `customer/reputation/:id` | Delete | Deletes. |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`.
 
-### Notas de implementación
-- Estructura casi idéntica a [[Customer Notes]] (mismo patrón de `handlerAction`, `optionRequest`, `deleteRow`).
-- Texto "En esta sección podrás tener todo el control de tus productos." también hardcoded — mismo bug menor.
-- Enlaces cruzados: [[Customer Notes]], [[Customer View (Tabs)]].
+### Implementation notes
+- Almost identical structure to [[Customer Notes]] (same `handlerAction`, `optionRequest`, `deleteRow` pattern).
+- The text "En esta sección podrás tener todo el control de tus productos." is also hardcoded — the same minor bug.
+- Cross-links: [[Customer Notes]], [[Customer View (Tabs)]].

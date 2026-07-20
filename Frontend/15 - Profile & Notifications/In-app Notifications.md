@@ -1,68 +1,74 @@
+---
+title: In-app Notifications
+tags: [barberlytics, frontend, profile-notifications, feature]
+updated: 2026-07-20
+type: feature
+---
 # In-app Notifications
 
-## Ruta
+## Route
 
-`interno` — no es una pantalla, es un dropdown modal montado desde `MainHeader` (organism global).
+`internal` — not a screen; it is a dropdown modal mounted from `MainHeader` (global organism).
 
-## Funcional
+## Functional
 
-### Descripción
-Sistema de notificaciones en tiempo real para el dashboard del owner/admin. Recibe notificaciones push desde Firebase Cloud Messaging y las combina con el historial persistente que devuelve el backend. El usuario ve una campanita con contador; al hacer click abre un modal lateral con la lista filtrable por All / Unread.
+### Description
+Real-time notification system for the owner/admin dashboard. It receives push notifications from Firebase Cloud Messaging and combines them with the persistent history the backend returns. The user sees a bell with a counter; clicking it opens a side modal with the list filterable by All / Unread.
 
-### Flujos
-1. Al montar `MainHeader`, se ejecuta:
-   - `onMessage(messaging, callback)` — escucha mensajes push en foreground.
-   - `GET notifications/dashboard/<user>/user?type=0` — historial persistente.
-2. Cuando llega un push nuevo, se actualiza el contador y (si el modal está abierto) la lista.
-3. Usuario abre modal:
-   - `NavbarFilter` con opciones `All` y `Unread` (filtra `notificationdashboard_status`).
-   - `ListNotifications` renderiza cada `notificationdashboard_*` con título, descripción (ES/EN según localStorage), fecha y estado.
-4. Click en una notificación:
-   - Si `status === "READ"` → navega a la ruta (`notificationdashboard_accion`).
-   - Si `status !== "READ"` → `PUT notifications/dashboard/:id/status` con `{notificationdashboard_status: "READ"}`, luego dispara reload.
+### Flows
+1. When `MainHeader` mounts, the following run:
+   - `onMessage(messaging, callback)` — listens for foreground push messages.
+   - `GET notifications/dashboard/<user>/user?type=0` — persistent history.
+2. When a new push arrives, the counter is updated and (if the modal is open) the list too.
+3. The user opens the modal:
+   - `NavbarFilter` with `All` and `Unread` options (filters `notificationdashboard_status`).
+   - `ListNotifications` renders each `notificationdashboard_*` with title, description (ES/EN based on localStorage), date, and status.
+4. Click on a notification:
+   - If `status === "READ"` → navigates to the route (`notificationdashboard_accion`).
+   - If `status !== "READ"` → `PUT notifications/dashboard/:id/status` with `{notificationdashboard_status: "READ"}`, then triggers a reload.
 
-**Flujos alternativos / edge cases**
-- Sin notificaciones: `EmptyState` "notes".
-- El componente `NotificationsDashModal` recibe `notifications` como prop desde el header (ya cargadas).
-- El VAPID key para FCM está hardcoded en `FirebaseUtil.generateToken`.
+**Alternative flows / edge cases**
+- No notifications: `EmptyState` "notes".
+- The `NotificationsDashModal` component receives `notifications` as a prop from the header (already loaded).
+- The VAPID key for FCM is hardcoded in `FirebaseUtil.generateToken`.
 
-### Roles con acceso
-- Todos los usuarios autenticados que reciban notificaciones dirigidas.
+### Roles with access
+- All authenticated users who receive targeted notifications.
 
-### Sub-funcionalidades / acciones
-- Filtrar All / Unread.
-- Marcar como leída al clickear.
-- Navegar a la ruta destino de la notificación.
+### Sub-features / actions
+- Filter All / Unread.
+- Mark as read on click.
+- Navigate to the notification's target route.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Notifications_Dash/NotificationsDashModal.jsx` — modal con lista.
-- `src/components/organisms/MainHeader.jsx` — monta el modal, escucha Firebase, carga historial.
-- `src/components/atoms/SimpleList/ListNotifications/ListNotifications` — item de la lista.
-- `src/components/Migrar/componentes/filter/NavbarFilter` — filtro.
+### Components
+- `src/components/Migrar/screens/Notifications_Dash/NotificationsDashModal.jsx` — modal with the list.
+- `src/components/organisms/MainHeader.jsx` — mounts the modal, listens to Firebase, loads history.
+- `src/components/atoms/SimpleList/ListNotifications/ListNotifications` — list item.
+- `src/components/Migrar/componentes/filter/NavbarFilter` — filter.
 - `src/components/Migrar/componentes/emptyState/EmptyState`.
 
-### Estado y contextos
-- Estado local (en el modal): `data`, `dataFiltered`, `showResult`.
-- `MainHeader` mantiene `notifications`, `isReloadNotification`.
+### State & contexts
+- Local state (in the modal): `data`, `dataFiltered`, `showResult`.
+- `MainHeader` maintains `notifications`, `isReloadNotification`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `notifications/dashboard/<user>/user?type=0` | On mount de `MainHeader` y al `isReloadNotification` cambiar | Devuelve el histórico. |
-| PUT   | `notifications/dashboard/:id/status` | Al abrir una no-leída | Marca como READ. |
+| GET   | `notifications/dashboard/<user>/user?type=0` | On mount of `MainHeader` and when `isReloadNotification` changes | Returns the history. |
+| PUT   | `notifications/dashboard/:id/status` | On opening an unread one | Marks as READ. |
 
-### Dependencias externas
-- **Firebase Messaging** (`firebase/messaging`) — `onMessage`, `getToken` con VAPID key.
-- `src/firebase/config-firebase.jsx` exporta `messaging`.
-- `public/firebase-messaging-sw.js` — service worker de FCM.
-- `public/notification-sound.mp3` — sonido opcional.
+### External dependencies
+- **Firebase Messaging** (`firebase/messaging`) — `onMessage`, `getToken` with a VAPID key.
+- `src/firebase/config-firebase.jsx` exports `messaging`.
+- `public/firebase-messaging-sw.js` — FCM service worker.
+- `public/notification-sound.mp3` — optional sound.
 - `react-i18next`, `react-router-dom`.
 
-### Notas de implementación
-- El VAPID key vive hardcoded en `src/utils/FirebaseUtil.jsx`; considerar moverlo a `env-local`.
-- El token FCM se envía al backend en el login para asociarlo al usuario.
-- Enlaces cruzados: [[Firebase]], [[Notifications Center]], [[SMS & OTP]].
+### Implementation notes
+- The VAPID key lives hardcoded in `src/utils/FirebaseUtil.jsx`; consider moving it to `env-local`.
+- The FCM token is sent to the backend at login to associate it with the user.
+- Cross-links: [[Firebase]], [[Notifications Center]], [[SMS & OTP]].

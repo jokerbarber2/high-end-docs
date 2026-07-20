@@ -1,63 +1,69 @@
+---
+title: Terms and Conditions
+tags: [barberlytics, frontend, legal-public, feature]
+updated: 2026-07-20
+type: feature
+---
 # Terms and Conditions
 
-## Ruta
+## Route
 
 `/terms/terms-and-conditions`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla pública que muestra los Términos y Condiciones legales de la plataforma. Se puede acceder sin autenticación (desde el link en el login) o durante el flujo de aceptación de políticas del signup/verify OTP. El texto proviene del backend y se puede consultar en español o inglés.
+### Description
+Public screen that displays the platform's legal Terms and Conditions. It can be accessed without authentication (from the link in the login) or during the policy acceptance flow of signup/verify OTP. The text comes from the backend and can be viewed in Spanish or English.
 
-### Flujos
-1. Usuario navega a `/terms/terms-and-conditions` (o click desde login).
-2. Se lee `localStorage.language` (default `es`).
-3. `GET configuration/public-policies` devuelve ambos tipos de políticas.
-4. Se filtra el registro con `policy_type === "Terms and Conditions"` y se muestra `policy_content_spanish` o `policy_content` según el idioma.
-5. El HTML se inyecta con `dangerouslySetInnerHTML` en `.text-links-policies-barber`.
-6. Botones inferiores:
-   - "Continue" → navega a `/terms/privacy-policies`.
-   - "Back" → navega a `/authenticate`.
-7. Selector de idioma superior derecho (ES/EN) refresca la vista.
-8. Botón flotante `?` en el footer navega a `/authenticate/contact`.
+### Flows
+1. The user navigates to `/terms/terms-and-conditions` (or clicks from login).
+2. `localStorage.language` is read (default `es`).
+3. `GET configuration/public-policies` returns both policy types.
+4. The record with `policy_type === "Terms and Conditions"` is filtered and `policy_content_spanish` or `policy_content` is shown based on the language.
+5. The HTML is injected with `dangerouslySetInnerHTML` in `.text-links-policies-barber`.
+6. Bottom buttons:
+   - "Continue" → navigates to `/terms/privacy-policies`.
+   - "Back" → navigates to `/authenticate`.
+7. The top-right language selector (ES/EN) refreshes the view.
+8. The floating `?` button in the footer navigates to `/authenticate/contact`.
 
-**Flujos alternativos / edge cases**
-- Si el backend responde error → SweetAlert con `error.data.message`.
-- El código guarda todo el objeto de policies y sobre-escribe `TyC` con el último match del loop (funciona porque solo hay uno).
+**Alternative flows / edge cases**
+- If the backend responds with an error → SweetAlert with `error.data.message`.
+- The code stores the entire policies object and overwrites `TyC` with the last match of the loop (it works because there is only one).
 
-### Roles con acceso
-- **Público** — cualquier persona sin sesión.
+### Roles with access
+- **Public** — anyone without a session.
 
-### Sub-funcionalidades / acciones
-- Cambiar idioma.
-- Navegar a Privacy Policies.
-- Volver a login.
-- Abrir contacto.
+### Sub-features / actions
+- Change language.
+- Navigate to Privacy Policies.
+- Return to login.
+- Open contact.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/pages/TermsAndConditionsScreen.jsx`.
 - `src/components/atoms/Buttons/ButtonPrimary`, `ButtonLink`.
-- `src/components/theme/Barberlytics/pages/Container.jsx` — layout con i18n + dark mode.
+- `src/components/theme/Barberlytics/pages/Container.jsx` — layout with i18n + dark mode.
 
-### Estado y contextos
-- Estado local: `loader`, `language`, `TyC`.
-- Sin `AppContext` (pantalla pública sin login).
+### State & contexts
+- Local state: `loader`, `language`, `TyC`.
+- No `AppContext` (public screen without login).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `configuration/public-policies` | On mount | Endpoint público, sin auth. Devuelve `Terms and Conditions` y `Privacy Policies`. |
+| GET   | `configuration/public-policies` | On mount | Public endpoint, no auth. Returns `Terms and Conditions` and `Privacy Policies`. |
 
-### Dependencias externas
-- `axios` directo (sin `useFetch`).
-- `sweetalert2` para errores.
+### External dependencies
+- Direct `axios` (no `useFetch`).
+- `sweetalert2` for errors.
 - `react-i18next`, `react-router-dom`, MUI `CircularProgress`.
 
-### Notas de implementación
-- Usa `env.urlBackend` directo — cualquier cambio de host requiere rebuild.
-- Footer con Webtronick attribution — ver [[Footer]].
-- Enlaces cruzados: [[Privacy Policies]], [[Policies]] (editor).
+### Implementation notes
+- Uses `env.urlBackend` directly — any host change requires a rebuild.
+- Footer with Webtronick attribution — see [[Footer]].
+- Cross-links: [[Privacy Policies]], [[Policies]] (editor).

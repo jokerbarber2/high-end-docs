@@ -1,25 +1,31 @@
+---
+title: Routing
+tags: [barberlytics, frontend, overview, overview]
+updated: 2026-07-20
+type: overview
+---
 # Routing
 
-> Estructura del router: layouts, jerarquía completa de rutas por dominio y comentarios sobre guardas de auth.
+> Router structure: layouts, the full route hierarchy by domain, and notes on auth guards.
 
-## Ruta
+## Route
 
-`interno` — `src/router/Router.jsx`.
+`internal` — `src/router/Router.jsx`.
 
-## Descripción
+## Description
 
-El router se crea con `createBrowserRouter` de `react-router-dom` v6 y se monta en `src/index.js` con `<RouterProvider router={router} />`. Cada bloque top-level define un `element` que actúa como layout raíz para sus hijos vía `<Outlet/>`. Todas las rutas top-level definen `errorElement: <Error404/>`.
+The router is created with `createBrowserRouter` from `react-router-dom` v6 and mounted in `src/index.js` with `<RouterProvider router={router} />`. Each top-level block defines an `element` that acts as a root layout for its children via `<Outlet/>`. All top-level routes define `errorElement: <Error404/>`.
 
 ## Layouts
 
-| Layout | Componente | Rutas que lo usan | Propósito |
+| Layout | Component | Routes that use it | Purpose |
 |--------|------------|-------------------|-----------|
-| **Container** (público) | `components/theme/Barberlytics/pages/Container.jsx` | `/authenticate/*`, `/change-number/:id`, `/transaction-bill/:id`, `/buy-subscription`, `/payment-declined`, `/payment-aproved`, `/plans-subscription`, `/download-app`, `/terms/*` | I18n + dark-mode + `<Outlet/>`. Sin contextos globales, sin aside, sin header. |
-| **App** (privado) | `components/App.jsx` | `/` (y todos sus hijos) | Providers globales, `Init` shell con Aside/Header/Footer/Loader/Onboarding. |
+| **Container** (public) | `components/theme/Barberlytics/pages/Container.jsx` | `/authenticate/*`, `/change-number/:id`, `/transaction-bill/:id`, `/buy-subscription`, `/payment-declined`, `/payment-aproved`, `/plans-subscription`, `/download-app`, `/terms/*` | I18n + dark-mode + `<Outlet/>`. No global contexts, no aside, no header. |
+| **App** (private) | `components/App.jsx` | `/` (and all its children) | Global providers, `Init` shell with Aside/Header/Footer/Loader/Onboarding. |
 
-## Guardas de autenticación
+## Authentication guards
 
-**No hay guardas declarativas** (no se usa `loader`, `action` ni componentes tipo `<PrivateRoute/>`). El control se hace en runtime dentro de `Init.jsx`:
+**There are no declarative guards** (no `loader`, `action`, or `<PrivateRoute/>`-type components). Control is done at runtime inside `Init.jsx`:
 
 ```js
 let initData = returnInitInfo();
@@ -30,16 +36,16 @@ if (initData.userFullname === null && initData.token === null) {
 }
 ```
 
-Adicionalmente `hooks/useFecth.js` intercepta respuestas con `action === "closeSession"` y `code === "0001"` para hacer logout / bloquear por permisos:
+Additionally, `hooks/useFecth.js` intercepts responses with `action === "closeSession"` and `code === "0001"` to log out / block by permissions:
 
-- `closeSession` → limpia `localStorage`, muestra `Swal` "Session Expired", navega a `/authenticate`.
-- `code === "0001"` → muestra `Swal` "Not permission" y navega a `/`.
+- `closeSession` → clears `localStorage`, shows a `Swal` "Session Expired", navigates to `/authenticate`.
+- `code === "0001"` → shows a `Swal` "Not permission" and navigates to `/`.
 
-`Login.jsx` y `VerifyOTP.jsx` redirigen a `/` (o `/calendar` para perfiles 5/6) si detectan `token` en `localStorage`.
+`Login.jsx` and `VerifyOTP.jsx` redirect to `/` (or `/calendar` for profiles 5/6) if they detect a `token` in `localStorage`.
 
-## Jerarquía de rutas
+## Route hierarchy
 
-### Bloque público `/authenticate/*` (layout `Container`)
+### Public block `/authenticate/*` (layout `Container`)
 
 - `""` → `Login`
 - `verifyotp` → `VerifyOTP`
@@ -49,7 +55,7 @@ Adicionalmente `hooks/useFecth.js` intercepta respuestas con `action === "closeS
 - `blocked` → `BlockedUser`
 - `import-customer` → `ImportCustomerI`
 
-### Otros bloques públicos (layout `Container`)
+### Other public blocks (layout `Container`)
 
 - `/change-number/:id` → `ChangeNumberScreen`
 - `/transaction-bill/:id` → `TransactionBillScreen`
@@ -61,14 +67,14 @@ Adicionalmente `hooks/useFecth.js` intercepta respuestas con `action === "closeS
 - `/terms/terms-and-conditions` → `TermsAndConditionsScreen`
 - `/terms/privacy-policies` → `PrivacyPoliciesScreen`
 
-### Bloque privado `/*` (layout `App`)
+### Private block `/*` (layout `App`)
 
 #### Dashboard / Home
 
 - `/` → `DashboardTabs`
 - `dashboard/widgets-preview` → `DashboardWidgetsPreview`
 
-#### Perfil / Usuario
+#### Profile / User
 
 - `profile` → `MyProfile`
 - `configuration/profile/:id` → `UserProfileForm`
@@ -93,7 +99,7 @@ Adicionalmente `hooks/useFecth.js` intercepta respuestas con `action === "closeS
 - `team/barbers` → `TeamListTabs`
 - `team/barbers/lineup` → `WalkinAndOnlineTabs`
 - `team/booking/lineup` → `BookingLineUpTabs`
-- `team/workinghours` → `""` (¡ruta declarada pero sin componente — bug potencial!)
+- `team/workinghours` → `""` (route declared but with no component — potential bug!)
 - `team/activate` → `ActivateTabs`
 - `team/usersbarber/view/:id` → `BarbersView`
 - `team/usersbarber/permissions/:id` → `BarbersPermissionsForms`
@@ -244,14 +250,14 @@ Adicionalmente `hooks/useFecth.js` intercepta respuestas con `action === "closeS
 
 - `booking` → `TestScreen` (`components/Migrar/BookingFlow/screens/TestScreen`).
 
-## Notas y hallazgos
+## Notes and findings
 
-- La ruta `team/workinghours` está declarada con `element: ""` — no renderiza nada. Es un bug o un placeholder.
-- Hay rutas mezcladas con y sin slash inicial en el bloque `/`: `path: "/categories/create"` conviven con `path: "categories/edit/:id"`. React Router v6 acepta ambas (las trata como relativas al parent), pero es inconsistente estilísticamente.
-- Muchas pantallas del área privada usan el mismo `TeamFormTabs`/`TeamViewTabs` para distintos flujos (comisión/renta/manager/business/receptionist) y discriminan por el segmento `:type` o por match de path.
-- El bloque `/booking` es un `TestScreen` de flujo público — parece la landing del booking externo (no en subdominio separado).
+- The `team/workinghours` route is declared with `element: ""` — it renders nothing. It is a bug or a placeholder.
+- The `/` block mixes routes with and without a leading slash: `path: "/categories/create"` coexists with `path: "categories/edit/:id"`. React Router v6 accepts both (treating them as relative to the parent), but it is stylistically inconsistent.
+- Many private-area screens use the same `TeamFormTabs`/`TeamViewTabs` for different flows (commission/rent/manager/business/receptionist) and discriminate by the `:type` segment or by path match.
+- The `/booking` block is a `TestScreen` for a public flow — it appears to be the external booking landing (not on a separate subdomain).
 
-## Enlaces
+## Links
 
-- `[[Architecture]]` — cómo se monta el router.
-- `[[User Profiles & Permissions]]` — quién puede ver qué (control por menú + permisos, no por rutas).
+- `[[Architecture]]` — how the router is mounted.
+- `[[User Profiles & Permissions]]` — who can see what (control by menu + permissions, not by routes).

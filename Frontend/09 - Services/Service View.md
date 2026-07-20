@@ -1,67 +1,73 @@
+---
+title: Service View
+tags: [barberlytics, frontend, services, feature]
+updated: 2026-07-20
+type: feature
+---
 # Service View
 
-## Ruta
+## Route
 
 `/services/view/:id`
 
-## Funcional
+## Functional
 
-### Descripción
-Detalle de un servicio individual con tabs por sección. Igual que el formulario, la estructura cambia según haya sucursal seleccionada.
+### Description
+Detail of an individual service with tabs per section. Like the form, the structure changes depending on whether a location is selected.
 
-### Flujos
-1. Se carga la data del servicio (`GET services/:id`) para la tab General.
-2. Se muestran las tabs:
-   - Sin sucursal (business admin, profile 3): **General** y **Locations**.
-   - Con sucursal: **General**, **Team**, **Advanced**.
-3. `HeaderViewScreen` muestra acciones: Update (navega a edit) y Delete (modal + `DELETE services/:id`).
-4. Botón "Back" vuelve a `/services` en la tab Services (`state.screen = 1`).
-5. Cambio de tab por URL: `?tab=n` o param `:screen`.
+### Flows
+1. The service data is loaded (`GET services/:id`) for the General tab.
+2. The tabs are shown:
+   - No location (business admin, profile 3): **General** and **Locations**.
+   - With location: **General**, **Team**, **Advanced**.
+3. `HeaderViewScreen` shows actions: Update (navigates to edit) and Delete (modal + `DELETE services/:id`).
+4. The "Back" button returns to `/services` on the Services tab (`state.screen = 1`).
+5. Tab change via URL: `?tab=n` or the `:screen` param.
 
-**Flujos alternativos / edge cases**
-- Delete elimina y navega de vuelta al listado.
-- La navegación entre tabs actualiza `serviceLocationId` que luego alimenta Team y Advanced.
+**Alternative flows / edge cases**
+- Delete removes it and navigates back to the listing.
+- Navigation between tabs updates `serviceLocationId`, which then feeds Team and Advanced.
 
-### Roles con acceso
-- Requiere `view` en `services`. Update/Delete requieren `update`/`delete`.
+### Roles with access
+- Requires `view` on `services`. Update/Delete require `update`/`delete`.
 
-### Sub-funcionalidades / acciones
-- Tab General (`ServicesView`): imagen, nombre, categoría, precio, duración, descripción, visibilidad.
-- Tab Team (`ServicesViewTeam`): barberos asignados.
-- Tab Advanced (`ServicesViewAdvance`): recursos, buffer time, add-ons.
-- Tab Locations (`ServicesViewLocations`): sucursales activas.
-- Delete servicio.
+### Sub-features / actions
+- General tab (`ServicesView`): image, name, category, price, duration, description, visibility.
+- Team tab (`ServicesViewTeam`): assigned barbers.
+- Advanced tab (`ServicesViewAdvance`): resources, buffer time, add-ons.
+- Locations tab (`ServicesViewLocations`): active locations.
+- Delete service.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Services/ServicesView/ServicesViewTabs.jsx` — contenedor tabs.
-- `src/components/Migrar/screens/Services/ServicesView/ServicesView.jsx` — tab General.
-- `src/components/Migrar/screens/Services/ServicesView/ServicesViewTeam.jsx` — tab Team.
-- `src/components/Migrar/screens/Services/ServicesView/ServicesViewAdvance.jsx` — tab Advanced.
-- `src/components/Migrar/screens/Services/ServicesView/ServicesViewLocations.jsx` — tab Locations.
-- `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx` — cabecera con back + acciones.
+### Components
+- `src/components/Migrar/screens/Services/ServicesView/ServicesViewTabs.jsx` — tabs container.
+- `src/components/Migrar/screens/Services/ServicesView/ServicesView.jsx` — General tab.
+- `src/components/Migrar/screens/Services/ServicesView/ServicesViewTeam.jsx` — Team tab.
+- `src/components/Migrar/screens/Services/ServicesView/ServicesViewAdvance.jsx` — Advanced tab.
+- `src/components/Migrar/screens/Services/ServicesView/ServicesViewLocations.jsx` — Locations tab.
+- `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx` — header with back + actions.
 - `src/components/atoms/Tabs/TabsNavigationsList.jsx` — tabs.
-- `src/components/atoms/CentralModal/CentralModal.jsx` — confirmación de delete.
+- `src/components/atoms/CentralModal/CentralModal.jsx` — delete confirmation.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `options`, `actions`, `activeTab`, `openModal`, `serviceLocationId`.
 - `useContext(AppContext)` — `app.permissions`, `app.profile`, `app.locationId`.
 - `useParams` (`id`, `screen`), `useSearchParams` (`tab`).
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `services/:id` | On mount | Trae `service_*` y `servicelocation_id`. |
-| DELETE | `services/:id` | Confirmar delete | Redirige a `/services` (screen 1). |
+| GET | `services/:id` | On mount | Brings `service_*` and `servicelocation_id`. |
+| DELETE | `services/:id` | Confirm delete | Redirects to `/services` (screen 1). |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, MUI.
 
-### Notas de implementación
-- `ServicesView` propaga `servicelocation_id` al padre para que las siguientes tabs (Team, Advanced) puedan hacer sus requests parametrizadas.
-- Business admin sin sucursal usa perfil == 3 y ve la tab Locations en lugar de Team/Advanced.
-- Enlaces cruzados: [[Services List]], [[Service Form]], [[Service Combos]].
+### Implementation notes
+- `ServicesView` propagates `servicelocation_id` to the parent so the following tabs (Team, Advanced) can make their parameterized requests.
+- Business admin without a location uses profile == 3 and sees the Locations tab instead of Team/Advanced.
+- Cross-links: [[Services List]], [[Service Form]], [[Service Combos]].

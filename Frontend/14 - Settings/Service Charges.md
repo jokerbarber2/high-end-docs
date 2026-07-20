@@ -1,68 +1,74 @@
+---
+title: Service Charges
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Service Charges
 
-## Ruta
+## Route
 
-- `/settings/services-charges` — listado.
-- `/settings/services-charges/create` — creación.
-- `/settings/services-charges/:id` — edición.
+- `/settings/services-charges` — listing.
+- `/settings/services-charges/create` — creation.
+- `/settings/services-charges/:id` — editing.
 
-## Funcional
+## Functional
 
-### Descripción
-Gestión de cargos extra que se pueden aplicar a servicios y/o productos en el checkout (ejemplo: recargo por procesamiento, service fee, cargo por sanitización). Permite definir cargos por porcentaje, monto fijo o ambos.
+### Description
+Management of extra charges that can be applied to services and/or products at checkout (example: processing surcharge, service fee, sanitization charge). It allows defining charges by percentage, fixed amount, or both.
 
-### Flujos
-1. Owner entra a `/settings/services-charges` y ve la lista de cargos existentes en `CardEditAndDelete`.
-2. Click "Create" → `/settings/services-charges/create` con formulario vacío.
-3. Rellena `nombre`, elige si aplica a "Full sale" o "Solo items seleccionados" (services y/o products), decide si es "aplicable automáticamente en checkout", elige tipo de tasa (`fixed`, `percentage`, `both`) y valores.
-4. Guardar → `POST settings/services-charges`.
-5. Editar existente → `GET settings/services-charges/:id` → prellena → `PUT settings/services-charges/:id`.
-6. Delete desde la card → `DELETE settings/services-charges/:id`.
+### Flows
+1. Owner goes to `/settings/services-charges` and sees the list of existing charges in `CardEditAndDelete`.
+2. Click "Create" → `/settings/services-charges/create` with an empty form.
+3. Fills in `name`, chooses whether it applies to "Full sale" or "Only selected items" (services and/or products), decides whether it is "applicable automatically at checkout", chooses the rate type (`fixed`, `percentage`, `both`) and values.
+4. Save → `POST settings/services-charges`.
+5. Edit existing → `GET settings/services-charges/:id` → prefills → `PUT settings/services-charges/:id`.
+6. Delete from the card → `DELETE settings/services-charges/:id`.
 
-**Flujos alternativos / edge cases**
-- Si no hay cargos, muestra `EmptyState` con botón directo a crear.
-- Si el porcentaje es > 100 el input marca error (validación `max: 100`).
+**Alternative flows / edge cases**
+- If there are no charges, it shows `EmptyState` with a button directly to create.
+- If the percentage is > 100, the input flags an error (validation `max: 100`).
 
-### Roles con acceso
-- **Owner** (profile 1) — sí.
-- **Admin** (profile 2) — sí.
-- **Manager / Receptionist** — según `app.permissions["settings/services-charges"]` (no cargado en el menú principal a estos perfiles).
+### Roles with access
+- **Owner** (profile 1) — yes.
+- **Admin** (profile 2) — yes.
+- **Manager / Receptionist** — per `app.permissions["settings/services-charges"]` (not loaded into the main menu for these profiles).
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Crear cargo.
-- Editar cargo (mismo componente que create con `id` en la URL).
-- Borrar cargo.
+### Sub-features / actions
+- Create a charge.
+- Edit a charge (same component as create with `id` in the URL).
+- Delete a charge.
 - Toggle "Apply automatically at checkout".
-- Toggle "Apply only to selected items" con checkboxes services/products.
+- Toggle "Apply only to selected items" with services/products checkboxes.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Settings/ServicesChargesScreen.jsx` — listado.
+### Components
+- `src/components/Migrar/screens/Settings/ServicesChargesScreen.jsx` — listing.
 - `src/components/Migrar/screens/Settings/ServicesChargesForm.jsx` — form (create + edit).
-- `src/components/atoms/Cards/CardEditAndDelete.jsx` — card de la lista.
+- `src/components/atoms/Cards/CardEditAndDelete.jsx` — list card.
 - `src/components/Migrar/componentes/emptyState/EmptyState.jsx`.
 
-### Estado y contextos
-- `useForm` (react-hook-form) — validaciones de required, patrones numéricos, min/max.
+### State & contexts
+- `useForm` (react-hook-form) — required, numeric pattern, min/max validations.
 - `AppContext` — `app.permissions`, `app.menus`.
-- Estado local: `selectedSettings` (`charge_full_sale_value` | `charge_only_selected_items`), `selectedRate` (`fixed` | `percentage` | `both`), `selectedCheckboxes` (products/services/checkout).
+- Local state: `selectedSettings` (`charge_full_sale_value` | `charge_only_selected_items`), `selectedRate` (`fixed` | `percentage` | `both`), `selectedCheckboxes` (products/services/checkout).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/services-charges` | On mount listado | — |
+| GET   | `settings/services-charges` | On mount listing | — |
 | GET   | `settings/services-charges/:id` | On mount edit | — |
-| POST  | `settings/services-charges` | Al crear | — |
-| PUT   | `settings/services-charges/:id` | Al editar | — |
-| DELETE| `settings/services-charges/:id` | Desde card | — |
+| POST  | `settings/services-charges` | On create | — |
+| PUT   | `settings/services-charges/:id` | On edit | — |
+| DELETE| `settings/services-charges/:id` | From the card | — |
 
-### Dependencias externas
+### External dependencies
 - `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- `processFormData` convierte booleanos a 0/1 antes de mandar al backend.
-- Enlaces cruzados: [[Settings Root]], [[Sales Pricing]].
+### Implementation notes
+- `processFormData` converts booleans to 0/1 before sending to the backend.
+- Cross-links: [[Settings Root]], [[Sales Pricing]].

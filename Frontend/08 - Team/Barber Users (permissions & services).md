@@ -1,70 +1,76 @@
+---
+title: Barber Users (permissions & services)
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barber Users (permissions & services)
 
-## Rutas
+## Route
 
-- `/team/usersbarber/view/:id` — vista simple de un barbero (perfil clásico).
-- `/team/usersbarber/permissions/:id` — matriz de permisos por endpoint.
-- `/team/usersbarber/services/:id` — asignación de servicios que atiende.
+- `/team/usersbarber/view/:id` — simple barber view (classic profile).
+- `/team/usersbarber/permissions/:id` — permissions matrix per endpoint.
+- `/team/usersbarber/services/:id` — assignment of the services they perform.
 
-## Funcional
+## Functional
 
-### Descripción
-Conjunto de pantallas clásicas para un barbero (previas a la migración a `TeamViewTabs`). Aún se usan para: mostrar el perfil, configurar permisos por endpoint (matriz view/update/create/delete/inactive) y asignar servicios que puede realizar con su precio, duración y fee.
+### Description
+A set of classic screens for a barber (predating the migration to `TeamViewTabs`). They are still used to: show the profile, configure permissions per endpoint (view/update/create/delete/inactive matrix), and assign the services they can perform along with price, duration, and fee.
 
-### Sub-pantallas
-1. **View** (`BarbersView`) — perfil de solo lectura con nombre, nivel, tipo de pago, teléfono, áreas de interés, email, tipo de cliente y toggle de "Scheduling visibility".
-2. **Permissions** (`BarbersPermissionsForms`) — matriz enorme con checkbox por endpoint (companies, calendar, booking, customer, customer/notes, customer/reputation, y más). El body respeta la clave del endpoint como propiedad del objeto formData.
-3. **Services** (`TeamServicesScreen`) — lista de servicios del negocio con checkbox de activación, precio, precio para cliente nuevo, duración y fee.
+### Sub-screens
+1. **View** (`BarbersView`) — read-only profile with name, level, payment type, phone, areas of interest, email, customer type, and a "Scheduling visibility" toggle.
+2. **Permissions** (`BarbersPermissionsForms`) — huge matrix with a checkbox per endpoint (companies, calendar, booking, customer, customer/notes, customer/reputation, and more). The body uses the endpoint key as a property of the formData object.
+3. **Services** (`TeamServicesScreen`) — list of the business's services with an activation checkbox, price, new-customer price, duration, and fee.
 
-### Flujos
-- **View**: `GET team/usersbarber/:id` → rellena TextFields readonly.
-- **Permissions**: `GET configuration/permissions/:id` (por deducción del endpoint declarado) → formData → checkboxes.
-- **Services**: `GET services/services-barber/:id?action=getAllBarberForServices` → lista con checkboxes; permite guardar activos por barbero.
+### Flows
+- **View**: `GET team/usersbarber/:id` → fills read-only TextFields.
+- **Permissions**: `GET configuration/permissions/:id` (inferred from the declared endpoint) → formData → checkboxes.
+- **Services**: `GET services/services-barber/:id?action=getAllBarberForServices` → list with checkboxes; allows saving the active ones per barber.
 
-**Flujos alternativos / edge cases**
-- Los "areas of interest" en `BarbersView` están hardcoded (Haircut, Beard, Color…) — TODO: conectar a datos reales.
-- `BarbersView` no tiene submit; es solo lectura.
-- Las acciones del dropdown "Actions" en el header están vacías (links `#`).
+**Alternative flows / edge cases**
+- The "areas of interest" in `BarbersView` are hardcoded (Haircut, Beard, Color…) — TODO: connect to real data.
+- `BarbersView` has no submit; it is read-only.
+- The "Actions" dropdown items in the header are empty (`#` links).
 
-### Roles con acceso
-- Requiere permisos configurados por endpoint específico.
+### Roles with access
+- Requires permissions configured per specific endpoint.
 
-### Sub-funcionalidades / acciones
-- Ver perfil de barbero.
-- Toggle "Select all" en services.
-- Editar permisos por endpoint.
+### Sub-features / actions
+- View barber profile.
+- Toggle "Select all" in services.
+- Edit permissions per endpoint.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Barbers (users)/BarbersView.jsx` — vista perfil.
-- `src/components/pages/Team/BarbersPermissionsForms.jsx` — matriz de permisos.
-- `src/components/pages/Barbers (users)/TeamServicesScreen.jsx` — asignación de servicios.
-- `src/components/pages/Barbers (users)/NavbarBarbers.jsx`, `NavbarEditBarbers.jsx` — navegación entre las 3 sub-pantallas.
-- `Migrar/screens/Services/ServicesLocations/CardSimpleWithImageServices` — card por servicio.
+### Components
+- `src/components/pages/Barbers (users)/BarbersView.jsx` — profile view.
+- `src/components/pages/Team/BarbersPermissionsForms.jsx` — permissions matrix.
+- `src/components/pages/Barbers (users)/TeamServicesScreen.jsx` — service assignment.
+- `src/components/pages/Barbers (users)/NavbarBarbers.jsx`, `NavbarEditBarbers.jsx` — navigation between the 3 sub-screens.
+- `Migrar/screens/Services/ServicesLocations/CardSimpleWithImageServices` — card per service.
 - `atoms/Inputs/SwitchObject`.
 - `@mui/material` `TextField`, `Checkbox`, `FormControlLabel`.
 
-### Estado y contextos
-- `useState` local en cada pantalla.
+### State & contexts
+- Local `useState` in each screen.
 - `useContext(AppContext)` — permissions.
 - `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `team/usersbarber/:id` | View | Perfil. |
-| GET | `configuration/permissions/:id` | Permissions | Matriz por endpoint. |
-| GET | `services/services-barber/:id?action=getAllBarberForServices` | Services | Lista de servicios con estado por barbero. |
-| POST/PUT | (según screen) | Submit | Guardar cambios. |
+| GET | `team/usersbarber/:id` | View | Profile. |
+| GET | `configuration/permissions/:id` | Permissions | Matrix per endpoint. |
+| GET | `services/services-barber/:id?action=getAllBarberForServices` | Services | Service list with per-barber state. |
+| POST/PUT | (depends on screen) | Submit | Save changes. |
 
-### Dependencias externas
-- `react-hook-form` en `TeamServicesScreen`.
+### External dependencies
+- `react-hook-form` in `TeamServicesScreen`.
 - `@mui/material`.
 
-### Notas de implementación
-- Estas pantallas son legadas (pre `TeamViewTabs`) — probablemente candidatas a migración/deprecación.
-- La matriz de permisos declara literalmente todos los endpoints del sistema como claves; considerar generar dinámicamente desde backend.
-- Enlaces cruzados: [[Barber View]], [[Users]].
+### Implementation notes
+- These screens are legacy (pre `TeamViewTabs`) — likely candidates for migration/deprecation.
+- The permissions matrix literally declares every system endpoint as keys; consider generating them dynamically from the backend.
+- Cross-links: [[Barber View]], [[Users]].

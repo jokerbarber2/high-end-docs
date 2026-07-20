@@ -1,17 +1,23 @@
+---
+title: 16 - Legal & Public
+tags: [barberlytics, frontend, legal-public, index]
+updated: 2026-07-20
+type: index
+---
 # 16 - Legal & Public
 
-Documentación de pantallas públicas (accesibles sin autenticación) y elementos legales globales.
+Documentation of public screens (accessible without authentication) and global legal elements.
 
-## Contenido
+## Contents
 
 - [[Terms and Conditions]] — `/terms/terms-and-conditions`.
 - [[Privacy Policies]] — `/terms/privacy-policies`.
-- [[404]] — errorElement global de `react-router-dom`.
-- [[SEO & Robots]] — `public/robots.txt` y meta `noindex` en `index.html`.
-- [[Footer]] — componente global "Developed by Webtronick LLC" que aparece en todas las páginas públicas.
+- [[404]] — global `errorElement` of `react-router-dom`.
+- [[SEO & Robots]] — `public/robots.txt` and the `noindex` meta in `index.html`.
+- [[Footer]] — global "Developed by Webtronick LLC" component that appears on all public pages.
 
-## Notas transversales
+## Cross-cutting notes
 
-- La plataforma está **explícitamente no indexada**: `robots.txt` bloquea todos los bots y `<meta name="robots" content="noindex, nofollow, ...">` refuerza en HTML.
-- Las páginas públicas usan `Container.jsx` como layout (aplica i18n y dark mode) y `errorElement={<Error404 />}` en cada rama del router.
-- El branch/attribution del footer es `Developed by Webtronick LLC © <año>` con link a `https://webtronick.com`.
+- The platform is **explicitly not indexed**: `robots.txt` blocks all bots and `<meta name="robots" content="noindex, nofollow, ...">` reinforces it in HTML.
+- Public pages use `Container.jsx` as the layout (applies i18n and dark mode) and `errorElement={<Error404 />}` in each router branch.
+- The footer's branch/attribution is `Developed by Webtronick LLC © <year>` with a link to `https://webtronick.com`.

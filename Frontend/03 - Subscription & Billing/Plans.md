@@ -1,72 +1,78 @@
+---
+title: Plans
+tags: [barberlytics, frontend, subscription-billing, feature]
+updated: 2026-07-20
+type: feature
+---
 # Plans
 
-## Ruta
+## Route
 
 `/plans-subscription`
 
-## Funcional
+## Functional
 
-### Descripción
-Landing pública que muestra el plan Profesional de Barberlytics con las opciones Annual/Monthly, sus features destacadas y CTAs para probar gratis o comprar. También sirve como pantalla de actualización de plan cuando un usuario existente proviene de una suscripción expirada.
+### Description
+Public landing page that shows Barberlytics' Professional plan with the Annual/Monthly options, its highlighted features, and CTAs to try it for free or buy. It also serves as a plan-upgrade screen when an existing user comes from an expired subscription.
 
-### Flujos
-1. Usuario aterriza en `/plans-subscription` (por URL directa, desde marketing, o desde el modal `SubscriptionExpired` disparado en [[OTP Verification]] con error `0276`).
-2. Al montar, `GET /subscriptions` carga los planes disponibles.
-3. Se selecciona por default `Annual` (subscription `Anual` con `duration: 12`). Al cambiar a `Monthly` selecciona `Grow` con `duration: 1`.
-4. El precio se recalcula dinámicamente y se muestran las features en cards.
-5. Botón "Try it for free" (solo si `isUpdatePlan === false`) → navega a `/buy-subscription` con `state: { subscription, planType: "Monthly", free: true }`.
-6. Botón "Buy now":
-   - Si `isUpdatePlan === false` → navega a `/buy-subscription` con `state: { subscription, planType }`.
-   - Si `isUpdatePlan === true` → `POST /subscriptions/update/plan` con `{ username, subscription_uuid, subscription_total_paid }`; en éxito abre en nueva ventana el link de pago devuelto (`response.data.data.link`).
+### Flows
+1. The user lands on `/plans-subscription` (via direct URL, from marketing, or from the `SubscriptionExpired` modal triggered in [[OTP Verification]] with error `0276`).
+2. On mount, `GET /subscriptions` loads the available plans.
+3. `Annual` is selected by default (the `Anual` subscription with `duration: 12`). Switching to `Monthly` selects `Grow` with `duration: 1`.
+4. The price is recalculated dynamically and the features are shown in cards.
+5. "Try it for free" button (only if `isUpdatePlan === false`) → navigates to `/buy-subscription` with `state: { subscription, planType: "Monthly", free: true }`.
+6. "Buy now" button:
+   - If `isUpdatePlan === false` → navigates to `/buy-subscription` with `state: { subscription, planType }`.
+   - If `isUpdatePlan === true` → `POST /subscriptions/update/plan` with `{ username, subscription_uuid, subscription_total_paid }`; on success, it opens the returned payment link (`response.data.data.link`) in a new window.
 
-**Flujos alternativos / edge cases**
-- Parámetros de query alternativos (usados por la app móvil): `?isUpdatePlan=true&phone=...` — se leen con `useSearchParams` y sirven como fallback si no hay `state`.
-- Cambio de idioma ES/EN.
-- Si `GET /subscriptions` falla, la pantalla queda sin planes visibles.
+**Alternative flows / edge cases**
+- Alternative query params (used by the mobile app): `?isUpdatePlan=true&phone=...` — read with `useSearchParams` and used as a fallback when there is no `state`.
+- ES/EN language switch.
+- If `GET /subscriptions` fails, the screen is left with no visible plans.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí (upgrade de plan)
-- **Admin** (profile 2) — sí (upgrade)
+### Roles with access
+- **Owner** (profile 1) — yes (plan upgrade)
+- **Admin** (profile 2) — yes (upgrade)
 - **Manager** (profile 3) — n/a
 - **Receptionist** (profile 4) — n/a
 - **Barber** (profile 5) — n/a
 - **Barber (self-employed)** (profile 6) — n/a
-- Público sin cuenta — sí (comprar/probar)
+- Public without an account — yes (buy/try)
 
-### Sub-funcionalidades / acciones
-- Cambiar Anual/Mensual (`TabsFilter`).
-- Iniciar prueba gratuita.
-- Comprar plan.
-- Actualizar plan (flujo `isUpdatePlan`).
-- Cambio de idioma.
+### Sub-features / actions
+- Switch Annual/Monthly (`TabsFilter`).
+- Start a free trial.
+- Buy a plan.
+- Upgrade a plan (`isUpdatePlan` flow).
+- Language switch.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET   | `{urlBackend}/subscriptions` | On mount | Lista de planes con `subscription_name`, `subscription_duration`, `subscription_price`, `subscription_uuid`, `subscription_discount`. |
-| POST  | `{urlBackend}/subscriptions/update/plan` | Botón "Buy now" en modo `isUpdatePlan` | Body: `{ username, subscription_uuid, subscription_total_paid }`. Respuesta contiene `data.link` que se abre en nueva pestaña. |
+| GET   | `{urlBackend}/subscriptions` | On mount | List of plans with `subscription_name`, `subscription_duration`, `subscription_price`, `subscription_uuid`, `subscription_discount`. |
+| POST  | `{urlBackend}/subscriptions/update/plan` | "Buy now" button in `isUpdatePlan` mode | Body: `{ username, subscription_uuid, subscription_total_paid }`. The response contains `data.link`, opened in a new tab. |
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Subscriptions/PlansSubscriptionsScreen.jsx` — pantalla completa.
-- `src/components/Migrar/componentes/filter/TabsFilter` — selector Annual/Monthly.
-- `src/components/atoms/Cards/Calendar/CardDetailsWithIconSimple` — cada card de feature.
+### Components
+- `src/components/pages/Subscriptions/PlansSubscriptionsScreen.jsx` — complete screen.
+- `src/components/Migrar/componentes/filter/TabsFilter` — Annual/Monthly selector.
+- `src/components/atoms/Cards/Calendar/CardDetailsWithIconSimple` — each feature card.
 - `ButtonPrimary`, `ButtonOutline`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `isUpdatePlan`, `phone`, `loader`, `language`, `data`, `dataFilter`, `planType`, `error`.
-- `useLocation`, `useSearchParams` — para leer `state` (viene de OTP/otras pantallas) o los query params (viene de mobile app).
+- `useLocation`, `useSearchParams` — to read `state` (comes from OTP/other screens) or the query params (comes from the mobile app).
 - `useTranslation`.
 
-### Dependencias externas
+### External dependencies
 - `axios`, `react-i18next`, MUI.
 
-### Notas de implementación
-- Selección de plan **hardcodea** los nombres (`"Anual"` / `"Grow"`). Si cambian en el backend, la UI queda vacía.
-- `calcTotal()` en modo update usa `dataFilter?.subscription_price * dataFilter?.subscription_duration` y aplica `subscription_discount` como porcentaje.
-- `handleNavigateFree` fuerza el plan `Grow`/`Monthly` con `free: true`.
-- El pago se maneja fuera del dominio via `window.open(link, "_blank")` — ver [[Buy Subscription]].
-- Enlaces cruzados: [[Buy Subscription]], [[Payment Approved]], [[Payment Declined]], [[OTP Verification]].
+### Implementation notes
+- Plan selection **hardcodes** the names (`"Anual"` / `"Grow"`). If they change in the backend, the UI ends up empty.
+- `calcTotal()` in update mode uses `dataFilter?.subscription_price * dataFilter?.subscription_duration` and applies `subscription_discount` as a percentage.
+- `handleNavigateFree` forces the `Grow`/`Monthly` plan with `free: true`.
+- Payment is handled outside the domain via `window.open(link, "_blank")` — see [[Buy Subscription]].
+- Cross-links: [[Buy Subscription]], [[Payment Approved]], [[Payment Declined]], [[OTP Verification]].

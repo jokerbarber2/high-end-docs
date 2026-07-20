@@ -1,70 +1,76 @@
+---
+title: Services Lineup
+tags: [barberlytics, frontend, services, feature]
+updated: 2026-07-20
+type: feature
+---
 # Services Lineup
 
-## Ruta
+## Route
 
-`/services/lineup` — line up de servicios (booking).
-`/services/lineup/combo` — line up de combos por sucursal.
+`/services/lineup` — services line up (booking).
+`/services/lineup/combo` — combos line up per location.
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla que permite a un administrador ordenar cómo aparecen las categorías y servicios/combos en el flujo de booking del cliente. Existen dos vistas: la general (`services/lineup`) que se centra en categorías + servicios de la sucursal actual, y la de combos (`services/lineup/combo`) que solo ordena combos de la sucursal.
+### Description
+Screen that lets an administrator order how categories and services/combos appear in the customer booking flow. There are two views: the general one (`services/lineup`) focused on categories + services of the current location, and the combos one (`services/lineup/combo`) that only orders the location's combos.
 
-### Flujos
+### Flows
 **`/services/lineup` (`ServicesBookingLineUpTabs`)**
-1. Redirige a `/services` si no hay `app.locationId`.
-2. Muestra un tab único "Categorías" con `CategoriesLineUpScreen`.
-3. `CategoriesLineUpScreen` carga `GET services/categories/line_up` (si no hay `dataForm` cacheado) y presenta un `DragAndDropChildren`.
-4. Al pulsar Save envía `POST services/categories/booking_line_up` con el array y redirige a `/services`.
+1. Redirects to `/services` if there is no `app.locationId`.
+2. Shows a single "Categories" tab with `CategoriesLineUpScreen`.
+3. `CategoriesLineUpScreen` loads `GET services/categories/line_up` (if there is no cached `dataForm`) and presents a `DragAndDropChildren`.
+4. On Save it sends `POST services/categories/booking_line_up` with the array and redirects to `/services`.
 
 **`/services/lineup/combo` (`ServicesComboLineUp`)**
-1. Requiere `app.locationId`. Si no hay, muestra alerta y no carga data.
-2. Carga `GET services/lineup/combo/:locationId`.
-3. Muestra `DragAndDrop` (flat) con los combos.
-4. Save envía `PUT services/lineup/combo/:locationId` con la lista ordenada y redirige a `/services/lineup/combo`.
+1. Requires `app.locationId`. If there is none, it shows an alert and does not load data.
+2. Loads `GET services/lineup/combo/:locationId`.
+3. Shows a `DragAndDrop` (flat) with the combos.
+4. Save sends `PUT services/lineup/combo/:locationId` with the ordered list and redirects to `/services/lineup/combo`.
 
-**Flujos alternativos / edge cases**
-- La navegación entre las dos vistas está hardcoded en `ServicesComboLineUp` mediante `NavLink` a `/services/lineup` y `/services/lineup/combo`.
-- El cancel navega a `/services`.
+**Alternative flows / edge cases**
+- Navigation between the two views is hardcoded in `ServicesComboLineUp` via `NavLink` to `/services/lineup` and `/services/lineup/combo`.
+- Cancel navigates to `/services`.
 
-### Roles con acceso
-- Requiere `update` en permisos relacionados a categorías/servicios y una sucursal seleccionada.
+### Roles with access
+- Requires `update` in category/service-related permissions and a selected location.
 
-### Sub-funcionalidades / acciones
-- Reordenar categorías con servicios anidados (line up general).
-- Reordenar combos por sucursal.
-- Cancelar / Guardar.
+### Sub-features / actions
+- Reorder categories with nested services (general line up).
+- Reorder combos per location.
+- Cancel / Save.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Services/LineUp/ServicesBookingLineUpTabs.jsx` — contenedor de tabs para `/services/lineup`.
-- `src/components/Migrar/screens/Services/LineUp/CategoriesLineUpScreen.jsx` — subtab de categorías con drag & drop.
-- `src/components/Migrar/screens/Services/LineUp/ServicesComboLineUp.jsx` — vista dedicada a combos.
-- `src/components/Migrar/screens/Services/LineUp/ServicesLineUp.jsx` — variante alternativa (parece legacy).
-- `src/components/atoms/LineUp/DragAndDropChildren.jsx` — drag & drop jerárquico.
-- `src/utils/DragAndDrop.jsx` — drag & drop flat (usado por combos).
-- `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` — header + modal de cancel.
+### Components
+- `src/components/Migrar/screens/Services/LineUp/ServicesBookingLineUpTabs.jsx` — tabs container for `/services/lineup`.
+- `src/components/Migrar/screens/Services/LineUp/CategoriesLineUpScreen.jsx` — categories subtab with drag & drop.
+- `src/components/Migrar/screens/Services/LineUp/ServicesComboLineUp.jsx` — view dedicated to combos.
+- `src/components/Migrar/screens/Services/LineUp/ServicesLineUp.jsx` — alternative variant (appears to be legacy).
+- `src/components/atoms/LineUp/DragAndDropChildren.jsx` — hierarchical drag & drop.
+- `src/utils/DragAndDrop.jsx` — flat drag & drop (used by combos).
+- `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` — header + cancel modal.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `index`, `categoriesForm`, `data`.
 - `useContext(AppContext)` — `app.locationId`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `services/categories/line_up` | On mount tab categorías | Categorías con servicios anidados. |
-| POST | `services/categories/booking_line_up` | Save categorías | Envía array actualizado. |
-| GET | `services/lineup/combo/:locationId` | On mount vista combos | Devuelve combos de la sucursal. |
+| GET | `services/categories/line_up` | On mount categories tab | Categories with nested services. |
+| POST | `services/categories/booking_line_up` | Save categories | Sends the updated array. |
+| GET | `services/lineup/combo/:locationId` | On mount combos view | Returns the location's combos. |
 | PUT | `services/lineup/combo/:locationId` | Save combos | — |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`.
 
-### Notas de implementación
-- Existe cierta duplicación con [[Categories Booking Lineup]] (`/services/categories/booking/lineup`) que consume endpoints similares (`services/categories` GET + `services/categories/booking_line_up` PUT). El `ServicesBookingLineUpTabs` es la versión más nueva estilo wizard; la otra sigue un modelo antiguo.
-- `ServicesComboLineUp` tiene un NavLink a `#` para categorías (deuda técnica), lo que sugiere que el flujo unificado aún se está construyendo.
-- Enlaces cruzados: [[Services List]], [[Services Categories]], [[Categories Booking Lineup]], [[Service Combos]].
+### Implementation notes
+- There is some duplication with [[Categories Booking Lineup]] (`/services/categories/booking/lineup`), which consumes similar endpoints (`services/categories` GET + `services/categories/booking_line_up` PUT). `ServicesBookingLineUpTabs` is the newer wizard-style version; the other follows an old model.
+- `ServicesComboLineUp` has a `NavLink` to `#` for categories (technical debt), suggesting the unified flow is still being built.
+- Cross-links: [[Services List]], [[Services Categories]], [[Categories Booking Lineup]], [[Service Combos]].

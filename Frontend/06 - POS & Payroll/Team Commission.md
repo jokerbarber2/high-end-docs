@@ -1,60 +1,66 @@
+---
+title: Team Commission
+tags: [barberlytics, frontend, pos-payroll, feature]
+updated: 2026-07-20
+type: feature
+---
 # Team Commission
 
-## Ruta
+## Route
 
-`/team-commission` — configuración de reglas de comisión para el equipo.
+`/team-commission` — configuration of commission rules for the team.
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de configuración de "qué se deduce" antes de calcular la comisión del barbero. Es un formulario con 4 checkboxes que determinan si al calcular la comisión sobre ventas se deducen descuentos, taxes, costo del servicio y costo del producto.
+### Description
+Configuration screen for "what gets deducted" before calculating a barber's commission. It is a form with 4 checkboxes that determine whether discounts, taxes, service cost, and product cost are deducted when calculating the commission on sales.
 
-### Flujos
-1. `sendRequest` → `GET commissions` → devuelve `data[0]` con los 4 flags `settingcommission_deduct_*`.
-2. `filterData` popula el `form` local y llama `setValue` de react-hook-form.
-3. El usuario marca/desmarca los checkboxes.
-4. Botón "save" → `handleSubmitForm` → `POST commissions` con los 4 flags como 0/1 (convertidos desde booleans del form).
+### Flows
+1. `sendRequest` → `GET commissions` → returns `data[0]` with the 4 `settingcommission_deduct_*` flags.
+2. `filterData` populates the local `form` and calls react-hook-form's `setValue`.
+3. The user checks/unchecks the checkboxes.
+4. "save" button → `handleSubmitForm` → `POST commissions` with the 4 flags as 0/1 (converted from the form's booleans).
 
-**Flujos alternativos / edge cases**
-- Cambio de `app.locationId` o `app.profile` reejecuta `sendRequest`.
-- Si `response.data` es vacío, el form queda con los defaults (todos en 0).
+**Alternative flows / edge cases**
+- A change of `app.locationId` or `app.profile` re-runs `sendRequest`.
+- If `response.data` is empty, the form keeps its defaults (all set to 0).
 
-### Roles con acceso
-- No hay check de perfil en el componente. Depende del acceso al item de sidebar (backend/permission `commissions`).
+### Roles with access
+- There is no profile check in the component. It depends on access to the sidebar item (backend/`commissions` permission).
 
-### Sub-funcionalidades / acciones
+### Sub-features / actions
 - Toggle "Deduct Discounts" — `settingcommission_deduct_discounts`.
 - Toggle "Deduct Taxes" — `settingcommission_deduct_taxes`.
 - Toggle "Deduct Service Cost" — `settingcommission_deduct_service_cost`.
 - Toggle "Deduct Product Cost" — `settingcommission_deduct_product_cost`.
-- Guardar.
+- Save.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Settings/CommissionsScreen.jsx` (176 líneas).
-- `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx` — header estándar.
+### Components
+- `src/components/Migrar/screens/Settings/CommissionsScreen.jsx` (176 lines).
+- `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx` — standard header.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `locationId`, `profile`.
-- Estado local: `data`, `form` con los 4 flags.
-- Hooks: `useForm` (react-hook-form), `useFetch`, `useTranslation`, `useNavigate` (importado pero no usado).
+- Local state: `data`, `form` with the 4 flags.
+- Hooks: `useForm` (react-hook-form), `useFetch`, `useTranslation`, `useNavigate` (imported but not used).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `commissions` | On mount / cambio location/profile | Devuelve `data[0]` con los 4 flags. |
-| POST | `commissions` | Al guardar | Body con 4 flags como 0/1. |
+| GET | `commissions` | On mount / location/profile change | Returns `data[0]` with the 4 flags. |
+| POST | `commissions` | On save | Body with the 4 flags as 0/1. |
 
-### Dependencias externas
+### External dependencies
 - `react-hook-form`.
 - `@mui/material` (Checkbox, Divider).
 
-### Notas de implementación
-- Bug HTML: línea 150 usa `<o>` (elemento inválido) en vez de `<p>`. Copy-paste error.
-- Los `register(...)` de react-hook-form están duplicados con `checked` + `onChange` manuales que actualizan el `form` local — el `register` no aporta y podría eliminarse (ya no se usa el value de RHF).
-- `id` state se declara pero nunca se setea (línea 21: `const [id] = useState();`).
-- No hay validación del formulario (`errors` importado pero no se usa).
-- Enlaces cruzados: [[Payroll]], [[Sales Tips]].
+### Implementation notes
+- HTML bug: line 150 uses `<o>` (invalid element) instead of `<p>`. Copy-paste error.
+- The react-hook-form `register(...)` calls are duplicated with manual `checked` + `onChange` that update the local `form` — `register` adds nothing and could be removed (the RHF value is no longer used).
+- The `id` state is declared but never set (line 21: `const [id] = useState();`).
+- There is no form validation (`errors` is imported but not used).
+- Cross-links: [[Payroll]], [[Sales Tips]].

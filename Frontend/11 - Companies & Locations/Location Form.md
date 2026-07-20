@@ -1,65 +1,71 @@
+---
+title: Location Form
+tags: [barberlytics, frontend, companies-locations, feature]
+updated: 2026-07-20
+type: feature
+---
 # Location Form
 
-## Ruta
+## Route
 
-`/companies/locations/create` — creación
-`/companies/locations/edit/:id` — edición
+`/companies/locations/create` — creation
+`/companies/locations/edit/:id` — editing
 
-## Funcional
+## Functional
 
-### Descripción
-Formulario robusto para crear/editar una sucursal. Recoge datos legales, geográficos, de contacto, configuración regional (idioma, moneda, zona horaria) y galería de fotos.
+### Description
+Robust form to create/edit a location. It collects legal, geographic, and contact data, regional configuration (language, currency, timezone), and a photo gallery.
 
-### Flujos
-1. Al montar carga `GET companies/locations/params` con listas: companies, countries, currencies, languages, timezones.
-2. Si hay `:id` carga `GET companies/locations/:id` y rellena.
-3. Selección país → dispara estados; selección estado → dispara ciudades (via `HandlerCountriesStatesCities`).
-4. Usuario completa: nombre, nombre legal, tax_id, empresa, país/estado/ciudad, dirección, código postal, teléfono, descripción, idioma, moneda, zona horaria, imagen, galería.
-5. Submit: `POST companies/locations` o `PUT companies/locations/:id`. Redirige al listado.
-6. Cancel: modal de confirmación via `HeaderEditScreen`.
+### Flows
+1. On mount it loads `GET companies/locations/params` with lists: companies, countries, currencies, languages, timezones.
+2. If there is an `:id`, it loads `GET companies/locations/:id` and fills in.
+3. Selecting a country → triggers states; selecting a state → triggers cities (via `HandlerCountriesStatesCities`).
+4. The user fills in: name, legal name, tax_id, company, country/state/city, address, zip code, phone, description, language, currency, timezone, image, gallery.
+5. Submit: `POST companies/locations` or `PUT companies/locations/:id`. Redirects to the listing.
+6. Cancel: confirmation modal via `HeaderEditScreen`.
 
-**Flujos alternativos / edge cases**
-- Sube imagen principal (`BoldUploadImage`) y galería adicional (`UploadGallery`).
-- Puede actualizar el `app.locationId` en el contexto (uso de `setApp` importado).
+**Alternative flows / edge cases**
+- Uploads a main image (`BoldUploadImage`) and an additional gallery (`UploadGallery`).
+- It can update `app.locationId` in the context (uses the imported `setApp`).
 
-### Roles con acceso
-- `create`/`update` en `app.permissions["companies/locations"]`.
+### Roles with access
+- `create`/`update` in `app.permissions["companies/locations"]`.
 
-### Sub-funcionalidades / acciones
-- Cascada país/estado/ciudad.
-- Selección de zona horaria con formato local.
-- Subida de imagen principal + galería.
-- Guardar / Cancelar.
+### Sub-features / actions
+- Country/state/city cascade.
+- Timezone selection with local formatting.
+- Main image + gallery upload.
+- Save / Cancel.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Locations/NewLocationsForm.jsx` — form.
 - `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx`.
 - Inputs: `InputTextValidate`, `InputPhone`, `InputSelect`, `BoldSelectValidated`.
 - `src/components/Migrar/BoldUploadImage/BoldUploadImage.jsx`.
 - `src/components/Migrar/componentes/files/UploadGallery.jsx`.
-- `src/utils/handlerCountriesStatesCities.js` — cascada geográfica.
+- `src/utils/handlerCountriesStatesCities.js` — geographic cascade.
 
-### Estado y contextos
-- `useState`: `companies`, `currencies`, `languages`, `countries`, `states`, `cities`, `country`, `state`, `city`, `timezones`, `formData` (nombre, legal, tax_id, ubicación, contacto, config regional, imagen, galería).
+### State & contexts
+- `useState`: `companies`, `currencies`, `languages`, `countries`, `states`, `cities`, `country`, `state`, `city`, `timezones`, `formData` (name, legal, tax_id, location, contact, regional config, image, gallery).
 - `useContext(AppContext)` — `app`, `setApp`.
 - `react-hook-form`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET | `companies/locations/params` | On mount | Params: companies, countries, currencies, languages, timezones. |
-| GET | `companies/locations/:id` | Editar | — |
-| POST | `companies/locations` | Crear | — |
-| PUT | `companies/locations/:id` | Editar | — |
+| GET | `companies/locations/:id` | Edit | — |
+| POST | `companies/locations` | Create | — |
+| PUT | `companies/locations/:id` | Edit | — |
 
-### Dependencias externas
+### External dependencies
 - MUI (`Divider`), `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- La configuración regional (idioma, moneda, timezone) afecta al calendario y a los reportes.
-- Enlaces cruzados: [[Locations]], [[Location View]], [[Companies]].
+### Implementation notes
+- The regional configuration (language, currency, timezone) affects the calendar and the reports.
+- Cross-links: [[Locations]], [[Location View]], [[Companies]].

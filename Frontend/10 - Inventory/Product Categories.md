@@ -1,80 +1,86 @@
+---
+title: Product Categories
+tags: [barberlytics, frontend, inventory, feature]
+updated: 2026-07-20
+type: feature
+---
 # Product Categories
 
-## Ruta
+## Route
 
-Listado embebido en tab "Categorías" de [[Products]] (`ProductList/Categories.jsx`).
-`/categories/create` — creación
-`/categories/edit/:id` — edición
-`/categories/view/:id` — detalle con lista de productos
-`/addProductsCategories/:id` — agregar productos existentes a la categoría
-`/removeProductsCategories/:id` — quitar productos de la categoría
+Listing embedded in the "Categories" tab of [[Products]] (`ProductList/Categories.jsx`).
+`/categories/create` — creation
+`/categories/edit/:id` — editing
+`/categories/view/:id` — detail with product list
+`/addProductsCategories/:id` — add existing products to the category
+`/removeProductsCategories/:id` — remove products from the category
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD de categorías de productos. Cada categoría agrupa productos y aparece en filtros y reportes. Existe una categoría reservada "Uncategorized" con opciones limitadas.
+### Description
+CRUD of product categories. Each category groups products and appears in filters and reports. There is a reserved "Uncategorized" category with limited options.
 
-### Flujos
-1. **Listado (tab Categorías)**: `GET products-categories` → cards con imagen, nombre, contador de productos y precio. Click en card navega a `/categories/view/:id`.
-2. **View (`CategoriesView`)**: carga `GET products-categories/:id`; muestra header con acciones y `DataTable` con los productos asociados.
-   - Acciones: Add products → `/addProductsCategories/:id`; Remove products → `/removeProductsCategories/:id`; Update → `/categories/edit/:id`; Delete → confirm + `DELETE products-categories/:id`.
-   - Si el nombre es "Uncategorized" se ocultan Update y Delete.
-3. **Create/Edit (`CategoriesForms`)**: nombre, descripción, imagen. `POST products-categories` (crear) o `PUT products-categories/:id` (editar). Redirige a `/products` screen 1.
-4. **AddProductsCategories**: lista todos los productos (`GET products-categories/add/products/:id`) con preselección de los ya asociados; permite marcar/desmarcar y guardar (por definir endpoint POST/PUT).
-5. **RemoveProductsCategories**: lista los productos actualmente en la categoría (`GET products-categories/remove/...`) para quitar en batch.
+### Flows
+1. **Listing (Categories tab)**: `GET products-categories` → cards with image, name, product count, and price. Clicking a card navigates to `/categories/view/:id`.
+2. **View (`CategoriesView`)**: loads `GET products-categories/:id`; shows a header with actions and a `DataTable` with the associated products.
+   - Actions: Add products → `/addProductsCategories/:id`; Remove products → `/removeProductsCategories/:id`; Update → `/categories/edit/:id`; Delete → confirm + `DELETE products-categories/:id`.
+   - If the name is "Uncategorized", Update and Delete are hidden.
+3. **Create/Edit (`CategoriesForms`)**: name, description, image. `POST products-categories` (create) or `PUT products-categories/:id` (edit). Redirects to `/products` screen 1.
+4. **AddProductsCategories**: lists all products (`GET products-categories/add/products/:id`) with the already-associated ones preselected; allows checking/unchecking and saving (final POST/PUT endpoint to be defined).
+5. **RemoveProductsCategories**: lists the products currently in the category (`GET products-categories/remove/...`) to remove in batch.
 
-**Flujos alternativos / edge cases**
-- Filtro por sucursal: `GET products-categories/filter?location_id=` (usado en la tab Categorías del listado).
-- Uncategorized: Delete/Update ocultos, evitar borrado accidental.
-- Delete redirige a `/products` screen 1 (tab Categorías).
+**Alternative flows / edge cases**
+- Filter by location: `GET products-categories/filter?location_id=` (used in the Categories tab of the listing).
+- Uncategorized: Delete/Update hidden to avoid accidental deletion.
+- Delete redirects to `/products` screen 1 (Categories tab).
 
-### Roles con acceso
-- `products-categories` en `app.permissions` (create/update/delete/view).
+### Roles with access
+- `products-categories` in `app.permissions` (create/update/delete/view).
 
-### Sub-funcionalidades / acciones
-- Crear/Editar/Eliminar categoría.
-- Agregar productos existentes a una categoría (batch).
-- Quitar productos (batch).
-- Ver productos de una categoría.
+### Sub-features / actions
+- Create/Edit/Delete category.
+- Add existing products to a category (batch).
+- Remove products (batch).
+- View a category's products.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Products/ProductList/Categories.jsx` — tab listado dentro de Products.
-- `src/components/pages/Products/ProductsCategories/CategoriesView.jsx` — detalle + tabla productos.
+### Components
+- `src/components/pages/Products/ProductList/Categories.jsx` — listing tab inside Products.
+- `src/components/pages/Products/ProductsCategories/CategoriesView.jsx` — detail + products table.
 - `src/components/pages/Products/ProductsCategories/CategoriesForms.jsx` — create/edit.
-- `src/components/pages/Products/ProductsCategories/AddProductsCategories.jsx` — selector productos a asociar.
-- `src/components/pages/Products/ProductsCategories/RemoveProductsCategories.jsx` — selector productos a quitar.
+- `src/components/pages/Products/ProductsCategories/AddProductsCategories.jsx` — selector of products to associate.
+- `src/components/pages/Products/ProductsCategories/RemoveProductsCategories.jsx` — selector of products to remove.
 - `src/components/pages/Products/ProductsCategories/CategorieStyle.css`.
-- `src/components/atoms/Cards/Categories/CategoriesCard.jsx` — card usada en listado.
-- `src/components/atoms/CentralModal/CentralModal.jsx` — confirm delete.
+- `src/components/atoms/Cards/Categories/CategoriesCard.jsx` — card used in the listing.
+- `src/components/atoms/CentralModal/CentralModal.jsx` — delete confirmation.
 - `src/components/Migrar/HeaderScreen/HeaderViewScreen.jsx` / `HeaderEditScreen.jsx`.
-- `src/components/Migrar/BoldUploadImage/BoldUploadImage.jsx` — subir imagen.
+- `src/components/Migrar/BoldUploadImage/BoldUploadImage.jsx` — upload image.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `dataFilter`, `title`, `description`, `optionsVisible`, `actions`, `modalType`, `filterText`, `rowsSelected`, `selectedIds`, `formData`, `showResult`.
 - `useContext(AppContext)` — `app.permissions`, `app.locations`, `app.locationId`, `app.profile`.
 - `react-hook-form`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `products-categories` | Listado | — |
-| GET | `products-categories/filter?location_id=` | Filtro sucursal | — |
-| GET | `products-categories/:id` | View + Edit | View incluye array `products`. |
-| POST | `products-categories` | Crear | — |
-| PUT | `products-categories/:id` | Editar | — |
+| GET | `products-categories` | Listing | — |
+| GET | `products-categories/filter?location_id=` | Location filter | — |
+| GET | `products-categories/:id` | View + Edit | View includes a `products` array. |
+| POST | `products-categories` | Create | — |
+| PUT | `products-categories/:id` | Edit | — |
 | DELETE | `products-categories/:id` | Delete | — |
-| GET | `products-categories/add/products/:id` | Cargar productos disponibles | Retorna `productcategory_active` para preselección. |
-| GET | `products-categories/remove/...` | Cargar productos removibles | — |
+| GET | `products-categories/add/products/:id` | Load available products | Returns `productcategory_active` for preselection. |
+| GET | `products-categories/remove/...` | Load removable products | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`, `react-i18next`, MUI (`Avatar`, `Divider`).
 
-### Notas de implementación
-- Los endpoints add/remove exponen listas para batch pero el POST/PUT final para persistir la selección debe verificarse en `AddProductsCategories.jsx` (fuera del snippet leído).
-- Uncategorized se filtra por nombre exacto ("uncategorized") en `CategoriesView` — deuda técnica: mejor usar flag desde backend.
-- Enlaces cruzados: [[Products]], [[Product Form]], [[Subcategories]].
+### Implementation notes
+- The add/remove endpoints expose lists for batch operations, but the final POST/PUT to persist the selection should be verified in `AddProductsCategories.jsx` (outside the read snippet).
+- Uncategorized is filtered by exact name ("uncategorized") in `CategoriesView` — technical debt: better to use a flag from the backend.
+- Cross-links: [[Products]], [[Product Form]], [[Subcategories]].

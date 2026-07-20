@@ -1,49 +1,55 @@
+---
+title: Booking (public)
+tags: [barberlytics, frontend, calendar-appointments, feature]
+updated: 2026-07-20
+type: feature
+---
 # Booking (public)
 
-## Ruta
+## Route
 
-`/booking` — pantalla stub del booking público.
+`/booking` — public booking stub screen.
 
-## Funcional
+## Functional
 
-### Descripción
-Placeholder / test screen del flow de booking público (cliente final que reserva en línea sin estar logueado a la barbería). Actualmente NO tiene flow real: sólo muestra un botón "Open modal" que abre un modal vacío con la palabra "Children". El módulo real de booking público está en desarrollo.
+### Description
+Placeholder / test screen for the public booking flow (end customer booking online without being logged into the barbershop). It currently has NO real flow: it only shows an "Open modal" button that opens an empty modal with the word "Children". The real public booking module is under development.
 
-### Flujos
-1. Usuario abre `/booking`.
-2. Ve un botón "Open modal".
-3. Click → abre `ModalBooking` con contenido dummy.
+### Flows
+1. User opens `/booking`.
+2. Sees an "Open modal" button.
+3. Click → opens `ModalBooking` with dummy content.
 
-**Flujos alternativos / edge cases**
-- Ninguno funcional. Es una pantalla de test.
+**Alternative flows / edge cases**
+- None functional. It is a test screen.
 
-### Roles con acceso
-- La ruta está dentro del layout autenticado (`<App />` en `Router.jsx`), lo que es inconsistente con la idea de "booking público". Cualquier usuario logueado la puede ver, pero no hay acción real.
+### Roles with access
+- The route is inside the authenticated layout (`<App />` in `Router.jsx`), which is inconsistent with the idea of "public booking". Any logged-in user can see it, but there is no real action.
 
-### Sub-funcionalidades / acciones
-- Abrir modal placeholder.
+### Sub-features / actions
+- Open a placeholder modal.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes existentes en `src/components/Migrar/BookingFlow/`
-- `screens/TestScreen.jsx` — la pantalla stub actual (25 líneas). Es el componente montado en `/booking`.
-- `components/Modal/ModalBooking.jsx` — modal derecho reusable (variante "booking" del `RightModal2` general, con clases CSS propias `rightmodal-*-booking`).
+### Components in `src/components/Migrar/BookingFlow/`
+- `screens/TestScreen.jsx` — the current stub screen (25 lines). It is the component mounted at `/booking`.
+- `components/Modal/ModalBooking.jsx` — reusable right modal ("booking" variant of the general `RightModal2`, with its own CSS classes `rightmodal-*-booking`).
 - `components/Modal/ModalBooking.css`.
-- `components/AppointmentSummaryCard/AppointmentSummaryCard.jsx` + `.css` — card resumen de appointment; NB: existe otra versión en `src/components/atoms/Cards/Categories/AppointmentSummaryCard.jsx` que es la que se usa en el resto de la app (checkout, calendar view, modales POS). La versión de `BookingFlow/` parece un fork independiente sin consumidores.
+- `components/AppointmentSummaryCard/AppointmentSummaryCard.jsx` + `.css` — appointment summary card; NB: another version exists at `src/components/atoms/Cards/Categories/AppointmentSummaryCard.jsx`, which is the one used across the rest of the app (checkout, calendar view, POS modals). The `BookingFlow/` version looks like an independent fork with no consumers.
 
-### Estado y contextos
-- Sólo `useState` local para la visibilidad del modal.
+### State & contexts
+- Only local `useState` for the modal's visibility.
 
-### Endpoints consumidos
-- Ninguno.
+### Endpoints consumed
+- None.
 
-### Dependencias externas
-- Ninguna especial.
+### External dependencies
+- None special.
 
-### Notas de implementación
-- **Feature en construcción**: el módulo `BookingFlow/` está prácticamente vacío. Sólo hay 1 screen (`TestScreen`) y 2 componentes reusables (uno de los cuales duplica funcionalidad ya existente en `atoms/`).
-- **Deuda técnica**: consolidar la duplicación de `AppointmentSummaryCard` — decidir si `BookingFlow/components/AppointmentSummaryCard` es un fork intencional o si conviene borrar y usar la versión de `atoms/`.
-- **TestScreen** en producción (importado en Router.jsx:159 y montado en `/booking`) — considerar sacar de la ruta hasta que el flow real esté listo, o al menos moverlo detrás de un feature flag.
-- Enlaces cruzados: [[Calendar]] (calendario interno, no público).
+### Implementation notes
+- **Feature under construction**: the `BookingFlow/` module is practically empty. There is only 1 screen (`TestScreen`) and 2 reusable components (one of which duplicates functionality already existing in `atoms/`).
+- **Technical debt**: consolidate the `AppointmentSummaryCard` duplication — decide whether `BookingFlow/components/AppointmentSummaryCard` is an intentional fork or whether it should be deleted in favor of the `atoms/` version.
+- **TestScreen** in production (imported in Router.jsx:159 and mounted at `/booking`) — consider removing it from the route until the real flow is ready, or at least putting it behind a feature flag.
+- Cross-links: [[Calendar]] (internal calendar, not public).

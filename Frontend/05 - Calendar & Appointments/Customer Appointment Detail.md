@@ -1,57 +1,63 @@
+---
+title: Customer Appointment Detail
+tags: [barberlytics, frontend, calendar-appointments, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer Appointment Detail
 
-## Ruta
+## Route
 
-`/customer/appointments/:id/view/:appoinmentId` — detalle de una cita vista desde el perfil del cliente.
+`/customer/appointments/:id/view/:appoinmentId` — detail of an appointment viewed from the customer profile.
 
-> Nota: la ruta usa `:appoinmentId` con typo (falta la `t`).
+> Note: the route uses `:appoinmentId` with a typo (missing the `t`).
 
-## Funcional
+## Functional
 
-### Descripción
-Vista read-only del detalle completo de una appointment específica de un cliente. Muestra los servicios que se realizaron (concept, valor, usuario que recibió el servicio, fecha, hora) y las transacciones asociadas (payment method, tipo, monto, fecha, estado). Al final se pinta un timeline (`AppointmentStatus`) con la línea de estados por la que pasó el appointment.
+### Description
+Read-only view of the full detail of a specific customer appointment. Shows the services that were performed (concept, value, user who received the service, date, time) and the associated transactions (payment method, type, amount, date, status). At the bottom, a timeline (`AppointmentStatus`) is rendered showing the status line the appointment went through.
 
-### Flujos
-1. Se llega desde `Customer view` → tab de appointments → click en un card.
-2. `sendRequest` → `GET customers/:appoinmentId/appointments/detail` (ojo: usa `appoinmentId` como bill/booking id, no como customer id).
-3. Renderiza el detalle en secciones:
-   - Lista de servicios (`bills_details.filter(x.service_id)`).
-   - Lista de transacciones (`transactions[]`).
-   - Timeline de estados (`AppointmentStatus states={data?.time_line}`).
-4. Botón back (`fa-arrow-left`) → `nav(-1)`.
+### Flows
+1. Reached from `Customer view` → appointments tab → click on a card.
+2. `sendRequest` → `GET customers/:appoinmentId/appointments/detail` (note: uses `appoinmentId` as the bill/booking id, not as the customer id).
+3. Renders the detail in sections:
+   - Services list (`bills_details.filter(x.service_id)`).
+   - Transactions list (`transactions[]`).
+   - Status timeline (`AppointmentStatus states={data?.time_line}`).
+4. Back button (`fa-arrow-left`) → `nav(-1)`.
 
-**Flujos alternativos / edge cases**
-- Si el bill no tiene `service_id` en un item, se salta.
-- Si no hay `transactions`, no se muestra la sección de "informationPay".
-- El `TODO` comentado en línea 63 sugiere que en fase 2 se agregará un botón de refund.
+**Alternative flows / edge cases**
+- If the bill has no `service_id` in an item, it is skipped.
+- If there are no `transactions`, the "informationPay" section is not shown.
+- The `TODO` comment on line 63 suggests a refund button will be added in phase 2.
 
-### Roles con acceso
-- Todos los perfiles autenticados con acceso al módulo de customers.
+### Roles with access
+- All authenticated profiles with access to the customers module.
 
-### Sub-funcionalidades / acciones
-- Read-only. Sin acciones destructivas ni edición.
+### Sub-features / actions
+- Read-only. No destructive actions or editing.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Customers/CustomerView/AppointmentDetailScreen.jsx` (133 líneas).
+### Components
+- `src/components/Migrar/screens/Customers/CustomerView/AppointmentDetailScreen.jsx` (133 lines).
 - `src/components/Migrar/componentes/ViewField.jsx` — labeled read-only field.
 - `src/components/atoms/Buttons/ButtonLink.jsx`.
-- `src/components/atoms/timeLine/AppointmentStatus.jsx` — timeline vertical con los estados.
+- `src/components/atoms/timeLine/AppointmentStatus.jsx` — vertical timeline with the statuses.
 
-### Estado y contextos
-- `AppContext` — para `formatHour`.
-- Estado local: `data`.
+### State & contexts
+- `AppContext` — for `formatHour`.
+- Local state: `data`.
 - Hooks: `useFetch`, `useTranslation`, `useNavigate`, `useParams`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `customers/:appoinmentId/appointments/detail` | On mount | El path usa `appoinmentId` (typo del route param). |
+| GET | `customers/:appoinmentId/appointments/detail` | On mount | The path uses `appoinmentId` (route param typo). |
 
-### Estructura esperada
+### Expected structure
 ```
 data = {
   bills_details: [{ tx_id, service_id, billdetail_concept, service_price, customer_name, day, time }],
@@ -60,8 +66,8 @@ data = {
 }
 ```
 
-### Notas de implementación
-- Typo `appoinment` (falta t) tanto en el nombre del parámetro de la ruta (`Router.jsx`) como en el hook `useParams` — mantener consistencia si se refactoriza.
-- El param `:id` de la ruta no se usa en el request (se usa `appoinmentId`); revisar si es correcto o si se debería pasar como header/otra ruta.
-- El botón de refund está comentado desde una tarea futura ("2da fase").
-- Enlaces cruzados: [[Calendar]], [[Checkout Appointment]].
+### Implementation notes
+- The `appoinment` typo (missing t) exists both in the route parameter name (`Router.jsx`) and in the `useParams` hook — keep consistency if refactored.
+- The route's `:id` param is not used in the request (`appoinmentId` is used instead); check whether this is correct or whether it should be passed as a header/another route.
+- The refund button is commented out as a future task ("2nd phase").
+- Cross-links: [[Calendar]], [[Checkout Appointment]].

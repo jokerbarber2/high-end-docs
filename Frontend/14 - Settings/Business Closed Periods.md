@@ -1,60 +1,66 @@
+---
+title: Business Closed Periods
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Business Closed Periods
 
-## Ruta
+## Route
 
 `/business-closed`
 
-## Funcional
+## Functional
 
-### Descripción
-Gestión de períodos en los que la sucursal está cerrada (vacaciones, feriados no cubiertos, cierres por remodelación, etc.). Estos rangos bloquean la creación de reservas en el calendario para esas fechas.
+### Description
+Management of periods in which the location is closed (vacations, uncovered holidays, closures for remodeling, etc.). These ranges block the creation of bookings in the calendar for those dates.
 
-### Flujos
-1. Usuario entra a `/business-closed` desde `SettingsScreen > Business Closed`.
-2. `GET closed-periods` devuelve el listado.
-3. Se muestran en `CardEditAndDelete` con `start_date - end_date`, descripción y sucursal.
-4. Click "Add new" → `RightModal2` con `BodyClosedPeriodsModal` (form para dates + descripción + location).
-5. Guardar → callback `reloadData` que reejecuta `sendRequest`.
-6. Editar → mismo modal con `id` de item seleccionado.
-7. Borrar → `CentralModal` de confirmación → `DELETE closed-periods/:id`.
+### Flows
+1. The user goes to `/business-closed` from `SettingsScreen > Business Closed`.
+2. `GET closed-periods` returns the listing.
+3. They are shown in `CardEditAndDelete` with `start_date - end_date`, description, and location.
+4. Click "Add new" → `RightModal2` with `BodyClosedPeriodsModal` (form for dates + description + location).
+5. Save → `reloadData` callback that re-runs `sendRequest`.
+6. Edit → same modal with the selected item's `id`.
+7. Delete → `CentralModal` confirmation → `DELETE closed-periods/:id`.
 
-**Flujos alternativos / edge cases**
-- Sin períodos: muestra `EmptyState` con imagen `closedPeriods`.
-- El estado `showResult` evita mostrar el empty state antes de recibir la respuesta.
+**Alternative flows / edge cases**
+- No periods: shows `EmptyState` with the `closedPeriods` image.
+- The `showResult` state prevents showing the empty state before the response is received.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí.
-- **Admin** (profile 2) — sí.
-- **Manager** (profile 3) — si tiene `app.permissions["closed-periods"]?.includes("view")`.
-- **Receptionist / Barbers** — no en el menú.
+### Roles with access
+- **Owner** (profile 1) — yes.
+- **Admin** (profile 2) — yes.
+- **Manager** (profile 3) — if they have `app.permissions["closed-periods"]?.includes("view")`.
+- **Receptionist / Barbers** — not in the menu.
 
-### Sub-funcionalidades / acciones
-- Add, edit, delete períodos.
+### Sub-features / actions
+- Add, edit, delete periods.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/pages/BusinessClosedPeriods/BusinessClosedPeriodsScreen.jsx`.
 - `src/components/atoms/RightModal/BodyClosedPeriods/BodyClosedPeriodsModal.jsx`.
 - `src/components/atoms/Cards/CardEditAndDelete.jsx`.
 - `CentralModal`, `RightModal2`.
 
-### Estado y contextos
-- Estado local: `data`, `selectedItem`, `openModalEdit`, `openModalDelete`, `showResult`.
-- `HandlerApp.formatDateShort` para mostrar fechas.
+### State & contexts
+- Local state: `data`, `selectedItem`, `openModalEdit`, `openModalDelete`, `showResult`.
+- `HandlerApp.formatDateShort` to display dates.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET   | `closed-periods` | On mount | — |
-| DELETE| `closed-periods/:id` | Al confirmar borrar | — |
-| (POST/PUT dentro de `BodyClosedPeriodsModal`) | — | Al guardar | — |
+| DELETE| `closed-periods/:id` | On confirming delete | — |
+| (POST/PUT inside `BodyClosedPeriodsModal`) | — | On save | — |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, `react-router-dom`.
 
-### Notas de implementación
-- El card tiene `navigate="customers"` como prop pero no se usa realmente (el card no navega on click).
-- Enlaces cruzados: [[Settings Root]], `Calendar & Appointments`.
+### Implementation notes
+- The card has `navigate="customers"` as a prop but it is not actually used (the card does not navigate on click).
+- Cross-links: [[Settings Root]], `Calendar & Appointments`.

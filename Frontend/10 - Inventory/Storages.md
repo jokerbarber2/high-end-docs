@@ -1,63 +1,69 @@
+---
+title: Storages
+tags: [barberlytics, frontend, inventory, feature]
+updated: 2026-07-20
+type: feature
+---
 # Storages
 
-## Ruta
+## Route
 
-`/inventory/storages` — listado
-`/inventory/storages/view/:id` — vista
-`/inventory/storages/create` — crear
-`/inventory/storages/edit/:id` — editar
+`/inventory/storages` — listing
+`/inventory/storages/view/:id` — view
+`/inventory/storages/create` — create
+`/inventory/storages/edit/:id` — edit
 
-## Funcional
+## Functional
 
-### Descripción
-CRUD de almacenes (bodegas). Representan lugares físicos donde se guarda inventario y se asocian a productos y sucursales.
+### Description
+CRUD of storages (warehouses). They represent physical places where inventory is kept and are linked to products and locations.
 
-### Flujos
-1. Listado: `GET inventory/storages`.
-2. Acciones estándar: view/update/delete/active/inactive/refresh.
-3. Formulario: nombre, tipo (storage_type), país/estado/ciudad, dirección, código postal, delivery time.
+### Flows
+1. Listing: `GET inventory/storages`.
+2. Standard actions: view/update/delete/active/inactive/refresh.
+3. Form: name, type (storage_type), country/state/city, address, zip code, delivery time.
 4. `POST inventory/storages` / `PUT inventory/storages/:id`.
 
-**Flujos alternativos / edge cases**
-- Params `?action=getParamsUpdate`: tipos de storage, countries, locations, barbers.
-- Cascada país → estados → ciudades.
+**Alternative flows / edge cases**
+- Params `?action=getParamsUpdate`: storage types, countries, locations, barbers.
+- Cascade country → states → cities.
 
-### Roles con acceso
-- `inventory/storages` en `app.permissions`.
+### Roles with access
+- `inventory/storages` in `app.permissions`.
 
-### Sub-funcionalidades / acciones
-- CRUD almacén, activar/desactivar.
+### Sub-features / actions
+- Storage CRUD, activate/deactivate.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Storages/Storages.jsx` — listado.
+### Components
+- `src/components/pages/Storages/Storages.jsx` — listing.
 - `src/components/pages/Storages/StoragesForms.jsx` — create/edit.
-- `src/components/pages/Storages/StoragesView.jsx` — detalle.
+- `src/components/pages/Storages/StoragesView.jsx` — detail.
 - `src/utils/BoldSelectValidated.jsx`.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `formData` (storage_name, storage_type, country/state/city_code, storage_address, storage_zipcode, storage_delivery_time), params, `permissions`, `menus`.
 - `useContext(AppContext)` — `app.permissions`, `app.menus`.
 - `react-hook-form`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `inventory/storages` | Listado | — |
+| GET | `inventory/storages` | Listing | — |
 | GET | `inventory/storages/:id` | View / Edit | — |
-| GET | `inventory/storages?action=getParamsUpdate` | Al abrir form | Params. |
-| POST | `inventory/storages` | Crear | — |
-| PUT | `inventory/storages/:id` | Editar / active / inactive | Toggle body `{action:'updateStatus', status}`. |
+| GET | `inventory/storages?action=getParamsUpdate` | On opening the form | Params. |
+| POST | `inventory/storages` | Create | — |
+| PUT | `inventory/storages/:id` | Edit / active / inactive | Toggle body `{action:'updateStatus', status}`. |
 | DELETE | `inventory/storages/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - MUI (`TextField`), `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- Se referencia en el tab Advanced de [[Product Form]] para asignar la ubicación física.
-- Enlaces cruzados: [[Products]], [[Product Form]].
+### Implementation notes
+- It is referenced in the Advanced tab of [[Product Form]] to assign the physical location.
+- Cross-links: [[Products]], [[Product Form]].

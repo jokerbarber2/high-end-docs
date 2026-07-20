@@ -1,43 +1,49 @@
+---
+title: Dashboard — Widgets Preview
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Widgets Preview
 
-## Ruta
+## Route
 
-`/dashboard/widgets-preview` — ruta oculta, no linkeada en la UI (no aparece en el sidebar). Se accede escribiendo la URL manualmente.
+`/dashboard/widgets-preview` — hidden route, not linked in the UI (does not appear in the sidebar). Accessed by typing the URL manually.
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de preview / validación visual de los 4 widgets del dashboard ([[Widgets]]). Renderiza cada uno con datos fake en múltiples variantes (loading, empty, con tone success/warning/danger, etc.) tanto en light como en dark mode. Sirve para validar el diseño antes de aplicarlo al dashboard real.
+### Description
+Preview / visual validation screen for the 4 dashboard widgets ([[Widgets]]). Renders each one with fake data across multiple variants (loading, empty, with success/warning/danger tone, etc.) in both light and dark mode. Used to validate the design before applying it to the real dashboard.
 
-### Flujos
-1. El usuario navega a `/dashboard/widgets-preview`.
-2. Ve las 4 secciones: KpiCard, DonutChart, RankingBar, StackedSegmentBar — cada una con varios ejemplos.
+### Flows
+1. The user navigates to `/dashboard/widgets-preview`.
+2. They see the 4 sections: KpiCard, DonutChart, RankingBar, StackedSegmentBar — each with several examples.
 
-### Roles con acceso
-- Todos los perfiles autenticados. La ruta está dentro del layout autenticado (`<App />`) pero no tiene checks adicionales.
+### Roles with access
+- All authenticated profiles. The route is inside the authenticated layout (`<App />`) but has no additional checks.
 
-### Sub-funcionalidades / acciones
-- Ninguna interactividad — pantalla puramente visual.
+### Sub-features / actions
+- No interactivity — a purely visual screen.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/widgets/DashboardWidgetsPreview.jsx` — instancia cada widget con múltiples data fixtures.
-- `src/components/Migrar/screens/Dashboard/widgets/DashboardWidgetsPreview.css` — estilos del layout de preview.
+### Components
+- `src/components/Migrar/screens/Dashboard/widgets/DashboardWidgetsPreview.jsx` — instantiates each widget with multiple data fixtures.
+- `src/components/Migrar/screens/Dashboard/widgets/DashboardWidgetsPreview.css` — preview layout styles.
 
-### Estado y contextos
-- Ninguno.
+### State & contexts
+- None.
 
-### Endpoints consumidos
-- Ninguno.
+### Endpoints consumed
+- None.
 
-### Dependencias externas
-- Los mismos widgets: [[Widgets]].
+### External dependencies
+- The same widgets: [[Widgets]].
 
-### Notas de implementación
-- Es una utilidad de dev, no producto final. Autor: Carlos Mendez.
-- Podría considerarse moverlo a un Storybook o similar en el futuro.
-- La ruta está declarada en `src/router/Router.jsx:310`.
-- Enlaces cruzados: [[Widgets]].
+### Implementation notes
+- It is a dev utility, not a final product. Author: Carlos Mendez.
+- Could be considered for moving to Storybook or similar in the future.
+- The route is declared in `src/router/Router.jsx:310`.
+- Cross-links: [[Widgets]].

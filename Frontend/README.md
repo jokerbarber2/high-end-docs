@@ -1,65 +1,71 @@
+---
+title: "Barberlytics — Frontend (Web)"
+tags: [barberlytics, frontend, moc]
+updated: 2026-07-20
+type: moc
+---
 # Barberlytics — Frontend (Web)
 
-Documentación funcional y técnica del panel administrativo **barberlytics-web** (React + CRA).
+Functional and technical documentation for the **barberlytics-web** admin panel (React + CRA).
 
-- Repositorio: `~/Documents/Proyects/barberlytics/barberlytics-web`
+- Repository: `~/Documents/Proyects/barberlytics/barberlytics-web`
 - Framework: React 18 · CRA · React Router v6 (`createBrowserRouter`)
-- Estado global: `AppContext`, `LoaderContext`, `CalendarContext`
+- Global state: `AppContext`, `LoaderContext`, `CalendarContext`
 - UI: MUI + Bootstrap grid + design system (`--light-*` / `--dark-*`)
 - i18n: `i18next` + `react-i18next` (ES/EN)
-- Auth: Firebase (SMS OTP) + token propio (`localStorage`)
-- Data: `useFetch` (axios) → `handlerApp` (helper de UX/logging)
+- Auth: Firebase (SMS OTP) + custom token (`localStorage`)
+- Data: `useFetch` (axios) → `handlerApp` (UX/logging helper)
 
-## Cómo está organizada esta bóveda
+## How this vault is organized
 
-Cada carpeta agrupa un dominio del producto. Dentro, un `_index.md` lista las funcionalidades del dominio, y luego un archivo por pantalla o feature.
+Each folder groups a product domain. Inside, an `_index.md` lists the domain's features, followed by one file per screen or feature.
 
-Cada archivo de feature sigue este esquema:
+Each feature file follows this schema:
 
 ```
-# Nombre
-## Ruta
-## Funcional
-   - Descripción
-   - Flujos (paso a paso)
-   - Roles con acceso
-   - Sub-funcionalidades / acciones
-## Técnico
-   - Componentes involucrados (con paths)
-   - Estado local y contextos usados
-   - Endpoints consumidos (verbos + rutas)
-   - Dependencias externas
-   - Notas de implementación / edge cases
+# Name
+## Route
+## Functional
+   - Description
+   - Flows (step by step)
+   - Roles with access
+   - Sub-features / actions
+## Technical
+   - Components involved (with paths)
+   - Local state and contexts used
+   - Endpoints consumed (verbs + paths)
+   - External dependencies
+   - Implementation notes / edge cases
 ```
 
-## Mapa de dominios
+## Domain map
 
-| # | Carpeta | Contenido |
+| # | Folder | Contents |
 |---|---------|-----------|
-| 01 | Overview | Arquitectura, stack, contextos, i18n, permisos, envs, capa de servicios |
+| 01 | Overview | Architecture, stack, contexts, i18n, permissions, envs, services layer |
 | 02 | Auth | Login, OTP, signup, forgot number, contact, blocked, change number, import onboarding |
-| 03 | Subscription & Billing | Planes, compra, aprobado/declinado, transaction bill, download app |
+| 03 | Subscription & Billing | Plans, purchase, approved/declined, transaction bill, download app |
 | 04 | Dashboard | 5 tabs (Business, Customers, Barbers, Marketing, AI) + widgets |
-| 05 | Calendar & Appointments | Calendario, búsqueda de citas, checkout, booking público |
-| 06 | POS & Payroll | Punto de venta, tips, transacciones, payroll |
-| 07 | Customers | CRM: lista, ficha, familia, giftcards, notas, reputación, notificaciones, importación |
-| 08 | Team | Barberos (comisión/renta), managers, receptionists, users, niveles, working hours, permisos, lineup |
-| 09 | Services | Servicios, combos, categorías, resources, lineup, activación por sucursal |
-| 10 | Inventory | Products, brands, suppliers, storages, categorías/subcategorías, product-locations |
-| 11 | Companies & Locations | Empresas y sucursales |
-| 12 | Expenses | Gastos fijos y variables |
-| 13 | Marketing | Notifications center, canales, reputación de clientes |
-| 14 | Settings | Cargos por servicio, taxes, pricing, online booking, credit card, integración pagos, devices, business closed, business details, permisos, políticas, subscriptions config |
-| 15 | Profile & Notifications | Mi perfil, configuración de perfil, notificaciones in-app |
+| 05 | Calendar & Appointments | Calendar, appointment search, checkout, public booking |
+| 06 | POS & Payroll | Point of sale, tips, transactions, payroll |
+| 07 | Customers | CRM: list, profile, family, giftcards, notes, reputation, notifications, import |
+| 08 | Team | Barbers (commission/rent), managers, receptionists, users, levels, working hours, permissions, lineup |
+| 09 | Services | Services, combos, categories, resources, lineup, per-location activation |
+| 10 | Inventory | Products, brands, suppliers, storages, categories/subcategories, product-locations |
+| 11 | Companies & Locations | Companies and locations |
+| 12 | Expenses | Fixed and variable expenses |
+| 13 | Marketing | Notifications center, channels, customer reputation |
+| 14 | Settings | Service charges, taxes, pricing, online booking, credit card, payment integration, devices, business closed, business details, permissions, policies, subscriptions config |
+| 15 | Profile & Notifications | My profile, profile configuration, in-app notifications |
 | 16 | Legal & Public | Terms, privacy, 404, download-app |
-| 17 | Integrations | Firebase, pasarelas de pago, OTP |
-| 99 | Backlog | Findings & tech debt consolidados, endpoints pendientes, TODOs |
+| 17 | Integrations | Firebase, payment gateways, OTP |
+| 99 | Backlog | Consolidated findings & tech debt, pending endpoints, TODOs |
 
-## Estado actual (2026-07-18)
+## Current status (2026-07-18)
 
-Documentación inicial completa. **143 archivos** distribuidos:
+Initial documentation complete. **143 files** distributed as:
 
-| Dominio | Archivos |
+| Domain | Files |
 |---------|---------:|
 | 01 - Overview | 10 |
 | 02 - Auth | 9 |
@@ -80,11 +86,11 @@ Documentación inicial completa. **143 archivos** distribuidos:
 | 17 - Integrations | 5 |
 | 99 - Backlog | 1 |
 
-Ver [[99 - Backlog/Findings & Tech Debt]] para el consolidado de bugs latentes, typos, código muerto y deuda técnica encontrada durante la documentación.
+See [[99 - Backlog/Findings & Tech Debt]] for the consolidated list of latent bugs, typos, dead code, and technical debt found during documentation.
 
-## Convenciones
+## Conventions
 
-- Los paths de código son relativos al repo (`src/…`).
-- Los endpoints se anotan como `METHOD /api/segment/:param` — el prefijo real vive en `env-*.js`.
-- Los roles se refieren a `app.profile` (1–6). Ver `01 - Overview/User Profiles & Permissions.md`.
-- Si un endpoint no existe todavía, va marcado con `[BACKEND PENDIENTE]` y se lista además en `99 - Backlog`.
+- Code paths are relative to the repo (`src/…`).
+- Endpoints are noted as `METHOD /api/segment/:param` — the real prefix lives in `env-*.js`.
+- Roles refer to `app.profile` (1–6). See `01 - Overview/User Profiles & Permissions.md`.
+- If an endpoint does not exist yet, it is marked with `[BACKEND PENDING]` and also listed in `99 - Backlog`.

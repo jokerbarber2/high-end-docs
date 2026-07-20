@@ -1,56 +1,62 @@
+---
+title: Activate Service (Location)
+tags: [barberlytics, frontend, services, feature]
+updated: 2026-07-20
+type: feature
+---
 # Activate Service (Location)
 
-## Ruta
+## Route
 
 `/services/location/activate-service`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla para activar o desactivar servicios existentes en la sucursal actual (`app.locationId`). Presenta un listado con switch por cada servicio.
+### Description
+Screen to activate or deactivate existing services in the current location (`app.locationId`). It presents a listing with a switch for each service.
 
-### Flujos
-1. Se ejecuta `GET services/locations/active-service` que devuelve todos los servicios con `service_active_in_location` para la sucursal en contexto.
-2. Se construye el estado local `serviceStatus` con los que actualmente están activos.
-3. El usuario alterna switches; el estado se actualiza en memoria.
-4. Save envía `PUT services/locations/active-service/:locationId` con `{services: [{service_id, servicelocation_id}, ...]}` (solo los activos) y redirige a `/services` (`state.screen = 1`).
-5. `HeaderEditScreen` permite cancelar con modal de confirmación.
+### Flows
+1. `GET services/locations/active-service` is executed, returning all services with `service_active_in_location` for the location in context.
+2. The local `serviceStatus` state is built with the ones currently active.
+3. The user toggles switches; the state updates in memory.
+4. Save sends `PUT services/locations/active-service/:locationId` with `{services: [{service_id, servicelocation_id}, ...]}` (only the active ones) and redirects to `/services` (`state.screen = 1`).
+5. `HeaderEditScreen` allows canceling with a confirmation modal.
 
-**Flujos alternativos / edge cases**
-- Empty state: si no hay servicios muestra `EmptyState` con CTA para crear un servicio.
-- La pantalla se recarga automáticamente ante cambios de `app.locationId`.
+**Alternative flows / edge cases**
+- Empty state: if there are no services it shows `EmptyState` with a CTA to create a service.
+- The screen reloads automatically on changes to `app.locationId`.
 
-### Roles con acceso
-- Aparece como acción en el header de [[Services List]] solo si `app.permissions["services/services-locations"]` incluye `update` y hay `locationId`.
+### Roles with access
+- Appears as an action in the header of [[Services List]] only if `app.permissions["services/services-locations"]` includes `update` and there is a `locationId`.
 
-### Sub-funcionalidades / acciones
-- Switch por servicio.
-- Guardar/Cancelar.
+### Sub-features / actions
+- Switch per service.
+- Save/Cancel.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Services/ServicesActive/ServicesActivateForm.jsx` — pantalla.
-- `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` — cabecera + modal.
-- `src/components/CardWithSwitch/CardWithSwitch.jsx` — card con switch por servicio.
+### Components
+- `src/components/Migrar/screens/Services/ServicesActive/ServicesActivateForm.jsx` — screen.
+- `src/components/Migrar/HeaderScreen/HeaderEditScreen.jsx` — header + modal.
+- `src/components/CardWithSwitch/CardWithSwitch.jsx` — card with a switch per service.
 - `src/components/Migrar/componentes/emptyState/EmptyState.jsx`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `serviceStatus`, `showResult`.
 - `useContext(AppContext)` — `app.locationId`.
-- Hooks: `useFetch`, `HandlerApp`, `react-hook-form` (aunque solo se usa `handleSubmit`).
+- Hooks: `useFetch`, `HandlerApp`, `react-hook-form` (although only `handleSubmit` is used).
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `services/locations/active-service` | On mount / cambio de sucursal | Devuelve todos los servicios con estado por sucursal. |
-| PUT | `services/locations/active-service/:locationId` | Al guardar | Body `{services: [{service_id, servicelocation_id}]}` — solo los activos. |
+| GET | `services/locations/active-service` | On mount / location change | Returns all services with their per-location status. |
+| PUT | `services/locations/active-service/:locationId` | On save | Body `{services: [{service_id, servicelocation_id}]}` — only the active ones. |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`, `react-hook-form`.
 
-### Notas de implementación
-- Envía solo los IDs de los servicios que quedan activos; el backend infiere los inactivos por omisión.
-- Enlaces cruzados: [[Services List]], [[Service Form]] (para crear servicios).
+### Implementation notes
+- Sends only the IDs of the services that remain active; the backend infers the inactive ones by omission.
+- Cross-links: [[Services List]], [[Service Form]] (to create services).

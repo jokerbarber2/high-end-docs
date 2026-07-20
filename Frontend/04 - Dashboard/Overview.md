@@ -1,80 +1,86 @@
+---
+title: Dashboard — Overview
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Overview
 
-## Ruta
+## Route
 
-`/` — pantalla por defecto tras login. Renderiza `<DashboardTabs />`.
+`/` — default screen after login. Renders `<DashboardTabs />`.
 
-## Funcional
+## Functional
 
-### Descripción
-Punto de entrada de la aplicación. Muestra métricas del negocio agrupadas en 5 tabs (Business, Customers, Barbers, Marketing, AI Insights). Cada tab reutiliza el mismo componente `Home` con la prop `dashboardType`, cambiando qué cards se pintan.
+### Description
+Application entry point. Displays business metrics grouped into 5 tabs (Business, Customers, Barbers, Marketing, AI Insights). Each tab reuses the same `Home` component via the `dashboardType` prop, changing which cards are rendered.
 
-### Flujos
-1. El usuario abre `/`.
-2. `DashboardTabs` construye las tabs según el `app.profile`.
-3. Al hacer click en un tab, `TabsNavigationsList` cambia el `screen` y renderiza `<Home dashboardType="..." />`.
-4. `Home` carga los filtros (`/dashboard/day/params`) y luego `sendRequest` trae la data (`/dashboard/day`) con `date`, `timezone`, `location_id`, `barber_id` y `period`.
-5. Al cambiar `date`, `barberId`, `location` o `period` desde el `FilterDashboard`, se reejecuta `sendRequest`.
+### Flows
+1. The user opens `/`.
+2. `DashboardTabs` builds the tabs based on `app.profile`.
+3. When a tab is clicked, `TabsNavigationsList` changes the `screen` and renders `<Home dashboardType="..." />`.
+4. `Home` loads the filters (`/dashboard/day/params`) and then `sendRequest` fetches the data (`/dashboard/day`) with `date`, `timezone`, `location_id`, `barber_id`, and `period`.
+5. When `date`, `barberId`, `location`, or `period` change from `FilterDashboard`, `sendRequest` re-runs.
 
-**Flujos alternativos / edge cases**
-- Tab `ai`: sobre-escribe los params — siempre pide los últimos 3 meses (`period: 'custom'`, `date_from = today - 3 months`, `date_to = today`) y anula el filtro de barbero.
-- Perfil barbero (5 o 6): fuerza `barber_id = userId` decodificado del JWT y oculta el selector de barbero (ver `FilterDashboard` y `barberId` memo en `Home.jsx:91`).
-- Cambio de idioma (`i18n.language`) reejecuta `updateChartsData` para retraducir labels.
+**Alternative flows / edge cases**
+- `ai` tab: overrides the params — always requests the last 3 months (`period: 'custom'`, `date_from = today - 3 months`, `date_to = today`) and clears the barber filter.
+- Barber profile (5 or 6): forces `barber_id = userId` decoded from the JWT and hides the barber selector (see `FilterDashboard` and the `barberId` memo in `Home.jsx:91`).
+- Language change (`i18n.language`) re-runs `updateChartsData` to re-translate labels.
 
-### Roles con acceso
-- **Owner** (profile 1) — sí, 5 tabs.
-- **Admin** (profile 2) — sí, 5 tabs.
-- **Manager** (profile 3) — sí, 5 tabs.
-- **Receptionist** (profile 4) — sí, 5 tabs.
-- **Barber** (profile 5) — sí, sólo 3 tabs (Business, Customers, Barbers).
-- **Barber self-employed** (profile 6) — sí, sólo 3 tabs.
+### Roles with access
+- **Owner** (profile 1) — yes, 5 tabs.
+- **Admin** (profile 2) — yes, 5 tabs.
+- **Manager** (profile 3) — yes, 5 tabs.
+- **Receptionist** (profile 4) — yes, 5 tabs.
+- **Barber** (profile 5) — yes, only 3 tabs (Business, Customers, Barbers).
+- **Barber self-employed** (profile 6) — yes, only 3 tabs.
 
-### Sub-funcionalidades / acciones
-- Cambio de tab (Business / Customers / Barbers / Marketing / AI).
-- Filtros globales del dashboard: location, barber, date, period.
-- Modales informativos por card (`infoNotification` → `CentralModal`).
+### Sub-features / actions
+- Tab switching (Business / Customers / Barbers / Marketing / AI).
+- Global dashboard filters: location, barber, date, period.
+- Informational modals per card (`infoNotification` → `CentralModal`).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/DashboardTabs.jsx` — orquestador de tabs. Arma el array `actions` según el perfil (barberos ven 3 tabs, no-barberos ven 5). Renderiza `<HeaderScreen />` + `<TabsNavigationsList />`.
-- `src/components/Migrar/screens/Dashboard/Home.jsx` — contenedor de todos los widgets del dashboard. Recibe `dashboardType` y usa `showCard(cardId)` para decidir qué cards pintar. 1576 líneas — incluye la lógica de fetch, transformaciones y `<SmartSuggestions />` embebido para el tab AI.
-- `src/components/Migrar/componentes/FilterDashboard/FilterDashboard.jsx` — barra de filtros superior.
-- `src/components/atoms/Tabs/TabsNavigationsList.jsx` — pestañas MUI.
-- `src/components/atoms/CentralModal/CentralModal.jsx` — modal informativo lanzado por `infoNotification`.
+### Components
+- `src/components/Migrar/screens/Dashboard/DashboardTabs.jsx` — tab orchestrator. Builds the `actions` array based on the profile (barbers see 3 tabs, non-barbers see 5). Renders `<HeaderScreen />` + `<TabsNavigationsList />`.
+- `src/components/Migrar/screens/Dashboard/Home.jsx` — container for all dashboard widgets. Receives `dashboardType` and uses `showCard(cardId)` to decide which cards to render. 1576 lines — includes fetch logic, transformations, and the embedded `<SmartSuggestions />` for the AI tab.
+- `src/components/Migrar/componentes/FilterDashboard/FilterDashboard.jsx` — top filter bar.
+- `src/components/atoms/Tabs/TabsNavigationsList.jsx` — MUI tabs.
+- `src/components/atoms/CentralModal/CentralModal.jsx` — informational modal triggered by `infoNotification`.
 
-### Estado y contextos
-- Contextos: `AppContext` (perfil, timezone, locationId, permissions), `useLocation` (screen inicial).
-- Estado clave: `dataDash` (respuesta bruta), `chartsData` (derivadas), `salesData`, `incomeData`, `appointmentsData`, `appointmentsClientsData`, `barberPreferenceData`, `teamData`, `totalNetTeam`, `period`, `date`, `selectedBarber`, `selectedLocation`, `paramsOk`, `optionsVisible`, `modalTitle`, `modalDescription`.
-- Hook propio: `useFetch` (`../../../../hooks/useFecth`) — wrapper de `HandlerApp`.
-- Decodifica el `userId` desde el JWT (`localStorage.getItem("token")`, doble `atob`) para forzar filtros en perfiles barbero.
+### State & contexts
+- Contexts: `AppContext` (profile, timezone, locationId, permissions), `useLocation` (initial screen).
+- Key state: `dataDash` (raw response), `chartsData` (derived), `salesData`, `incomeData`, `appointmentsData`, `appointmentsClientsData`, `barberPreferenceData`, `teamData`, `totalNetTeam`, `period`, `date`, `selectedBarber`, `selectedLocation`, `paramsOk`, `optionsVisible`, `modalTitle`, `modalDescription`.
+- Custom hook: `useFetch` (`../../../../hooks/useFecth`) — wrapper around `HandlerApp`.
+- Decodes the `userId` from the JWT (`localStorage.getItem("token")`, double `atob`) to force filters for barber profiles.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `/dashboard/day/params` | On mount (`getParams`) | Devuelve `locations` y `barbers` para el filtro. |
-| GET | `/dashboard/day` | Al cambiar filtros | Objeto con todas las secciones (sales, income, transactions, appointments, distributionPayment, physicalSale, salesServices, salesProducts, appointmentRequestTime, hourWithMostTraffic, appointmentsByBookingMethod, appointmentsByTypeOFClient, bookingPreference, totalNetTeam, digitalChannels, campaignPerformance, conversionByChannel, newVsReturning, fovDistribution, healthScore, clientRiskAlerts, capacityHeatmap, discountsAndRefunds). |
-| GET | `/dashboard/suggestions` | Al montar el tab AI (lazy) | Devuelve `suggestions[]` — renderizadas por `<SmartSuggestions />`. |
+| GET | `/dashboard/day/params` | On mount (`getParams`) | Returns `locations` and `barbers` for the filter. |
+| GET | `/dashboard/day` | On filter change | Object with all sections (sales, income, transactions, appointments, distributionPayment, physicalSale, salesServices, salesProducts, appointmentRequestTime, hourWithMostTraffic, appointmentsByBookingMethod, appointmentsByTypeOFClient, bookingPreference, totalNetTeam, digitalChannels, campaignPerformance, conversionByChannel, newVsReturning, fovDistribution, healthScore, clientRiskAlerts, capacityHeatmap, discountsAndRefunds). |
+| GET | `/dashboard/suggestions` | On mounting the AI tab (lazy) | Returns `suggestions[]` — rendered by `<SmartSuggestions />`. |
 
-### Redistribución de cards (`showCard`)
+### Card distribution (`showCard`)
 
-`Home.jsx:55-82` define 5 `Set`s con los IDs de card y `showCard(cardId)` retorna true si pertenece al tab actual:
+`Home.jsx:55-82` defines 5 `Set`s with the card IDs, and `showCard(cardId)` returns true if the ID belongs to the current tab:
 
 - **business**: `kpiAverageTicket`, `kpiCancellationRate`, `kpiTipsRate`, `sales`, `income`, `transactions`, `discountsAndRefunds`, `distributionPayment`, `physicalSale`, `salesServices`, `salesProducts`, `appointments`, `appointmentRequestTime`, `hourWithMostTraffic`, `schedulingMethod`.
 - **customers**: `kpiRetentionRate`, `kpiAvgIncomePerClient`, `kpiOnlineBookingRate`, `kpiWalkinRate`, `appointmentsByTypeOfClient`, `newVsReturning`, `fovDistribution`, `barberPreference`.
 - **barbers**: `kpiTeamTotal`, `kpiTeamPreferenceRate`, `totalNetTeam`.
 - **marketing**: `kpiOnlineBookingRateMkt`, `kpiBestChannel`, `digitalChannels`, `campaignPerformance`, `conversionByChannel`.
-- **ai**: `healthScore`, `clientRiskAlerts`, `capacityHeatmap` (renderizados en su propio bloque JSX, no por `showCard`; además `<SmartSuggestions />`).
+- **ai**: `healthScore`, `clientRiskAlerts`, `capacityHeatmap` (rendered in their own JSX block, not via `showCard`; plus `<SmartSuggestions />`).
 
-### Dependencias externas
-- `recharts` (BarChart, PieChart, Pie, Cell, ResponsiveContainer) — usado en `hourWithMostTraffic`.
-- `moment-timezone` — para `date` y timezone.
-- `react-i18next` — labels y modales informativos.
+### External dependencies
+- `recharts` (BarChart, PieChart, Pie, Cell, ResponsiveContainer) — used in `hourWithMostTraffic`.
+- `moment-timezone` — for `date` and timezone.
+- `react-i18next` — labels and informational modals.
 
-### Notas de implementación
-- El archivo `Home.jsx` mezcla lógica de 5 tabs; ~1576 líneas — candidato a refactor en sub-componentes por tab.
-- Hay un bloque grande de código comentado (líneas 433-509) que corresponde a versiones previas de `useEffect` reemplazadas por `useMemo`.
-- El tab AI se renderiza en un branch separado (`dashboardType === "ai"`) fuera de la grilla estándar.
-- Enlaces cruzados: [[Business Tab]], [[Customers Tab]], [[Barbers Tab]], [[Marketing Tab]], [[AI Insights Tab]], [[Widgets]].
+### Implementation notes
+- The `Home.jsx` file mixes logic from all 5 tabs; ~1576 lines — a candidate for refactoring into per-tab sub-components.
+- There is a large block of commented-out code (lines 433-509) corresponding to previous `useEffect` versions replaced by `useMemo`.
+- The AI tab renders in a separate branch (`dashboardType === "ai"`) outside the standard grid.
+- Cross-links: [[Business Tab]], [[Customers Tab]], [[Barbers Tab]], [[Marketing Tab]], [[AI Insights Tab]], [[Widgets]].

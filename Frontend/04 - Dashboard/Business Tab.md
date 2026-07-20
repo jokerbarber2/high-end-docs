@@ -1,59 +1,65 @@
+---
+title: Dashboard — Business Tab
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Business Tab
 
-## Ruta
+## Route
 
 `/` (tab 0) — `<Home dashboardType="business" />`.
 
-## Funcional
+## Functional
 
-### Descripción
-Vista financiera y operativa del día seleccionado: ventas, ingresos, transacciones, distribución de pagos, ventas de servicios y productos, appointments completados/cancelados/no-show, horas pico y método de scheduling.
+### Description
+Financial and operational view of the selected day: sales, income, transactions, payment distribution, service and product sales, completed/cancelled/no-show appointments, peak hours, and scheduling method.
 
-### Flujos
-1. Usuario abre `/` — tab por defecto.
-2. `FilterDashboard` permite ajustar `date`, `period` (day, week, month, custom), `location`, `barber`.
-3. Cada cambio de filtro reejecuta `GET /dashboard/day`.
-4. Los KPIs (`kpi*`) se calculan en frontend con los totales devueltos.
+### Flows
+1. User opens `/` — default tab.
+2. `FilterDashboard` lets the user adjust `date`, `period` (day, week, month, custom), `location`, `barber`.
+3. Each filter change re-runs `GET /dashboard/day`.
+4. The KPIs (`kpi*`) are computed on the frontend from the returned totals.
 
-### Roles con acceso
-- Todos los perfiles (1-6). Barberos ven sólo su propia data.
+### Roles with access
+- All profiles (1-6). Barbers only see their own data.
 
-### Cards visibles
+### Visible cards
 
-**KPIs derivados (frontend, sin backend)** — `Home.jsx:632-701`:
+**Derived KPIs (frontend, no backend)** — `Home.jsx:632-701`:
 - **kpiAverageTicket** → `total_sales / total_transactions`.
 - **kpiCancellationRate** → `(cancelled + no_show) / total_bookings * 100`.
 - **kpiTipsRate** → `bill_tip_total / total_services * 100`.
 
-**Cards con data del backend**:
-- **sales** — DonutChart con porcentaje services vs products (`data.sales.percentage_services` / `percentage_products`), centro con `total_sales`.
-- **income** — RankingBar con desglose: services, products, taxes, tips, fees, no-show (`data.income.*`).
-- **transactions** — KpiCard con `data.transactions.total_transaction`.
-- **discountsAndRefunds** — Dos KpiCards side-by-side: refunds y discounts (con % del total).
-- **distributionPayment** — DonutChart con card, cash, giftcard, mixed, PAYMENT_LINK (`data.distributionPayment[0..4].total_bill`).
-- **physicalSale** — StackedSegmentBar (products, giftcard) desde `data.physicalSale[]`.
-- **salesServices** — RankingBar top 10 servicios más vendidos (`data.salesServices.services[]`).
-- **salesProducts** — RankingBar top 10 productos más vendidos (`data.salesProducts.products[]`).
-- **appointments** — DonutChart con completed, pendingCollection, cancelled, noShow (`data.appointments[0..3]`). NB: el orden asumido es `[0]=cancelled, [1]=completed, [2]=noShow, [3]=pendingCollection`.
-- **appointmentRequestTime** — StackedSegmentBar morning/afternoon/evening (`data.appointmentRequestTime[0..2].total_for_slot`, con índice `[2]=morning`, `[0]=afternoon`, `[1]=evening`).
-- **hourWithMostTraffic** — BarChart de recharts con `data.hourWithMostTraffic[]` (arr de `{time, appointments}`). Muestra la hora pico calculada en frontend.
+**Cards with backend data**:
+- **sales** — DonutChart with services vs products percentage (`data.sales.percentage_services` / `percentage_products`), center showing `total_sales`.
+- **income** — RankingBar with breakdown: services, products, taxes, tips, fees, no-show (`data.income.*`).
+- **transactions** — KpiCard with `data.transactions.total_transaction`.
+- **discountsAndRefunds** — Two KpiCards side-by-side: refunds and discounts (with % of total).
+- **distributionPayment** — DonutChart with card, cash, giftcard, mixed, PAYMENT_LINK (`data.distributionPayment[0..4].total_bill`).
+- **physicalSale** — StackedSegmentBar (products, giftcard) from `data.physicalSale[]`.
+- **salesServices** — RankingBar top 10 best-selling services (`data.salesServices.services[]`).
+- **salesProducts** — RankingBar top 10 best-selling products (`data.salesProducts.products[]`).
+- **appointments** — DonutChart with completed, pendingCollection, cancelled, noShow (`data.appointments[0..3]`). NB: the assumed order is `[0]=cancelled, [1]=completed, [2]=noShow, [3]=pendingCollection`.
+- **appointmentRequestTime** — StackedSegmentBar morning/afternoon/evening (`data.appointmentRequestTime[0..2].total_for_slot`, with index `[2]=morning`, `[0]=afternoon`, `[1]=evening`).
+- **hourWithMostTraffic** — recharts BarChart with `data.hourWithMostTraffic[]` (array of `{time, appointments}`). Shows the peak hour computed on the frontend.
 - **schedulingMethod** — DonutChart internal / walkin / online (`data.appointmentsByBookingMethod.appointment_methods[]`).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/Home.jsx` — implementación directa (líneas 886-1385).
+### Components
+- `src/components/Migrar/screens/Dashboard/Home.jsx` — direct implementation (lines 886-1385).
 - Widgets: [[Widgets]] — `KpiCard`, `DonutChart`, `RankingBar`, `StackedSegmentBar`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo |
+### Endpoints consumed
+| Verb | Route | When |
 |-------|------|--------|
 | GET | `/dashboard/day/params` | On mount. |
-| GET | `/dashboard/day?date=YYYY-MM-DD&timezone=...&location_id=&barber_id=&period=day` | Al cambiar filtros. |
+| GET | `/dashboard/day?date=YYYY-MM-DD&timezone=...&location_id=&barber_id=&period=day` | On filter change. |
 
-### Estructura de la respuesta esperada
+### Expected response structure
 ```
 data = {
   sales: {total_sales, percentage_services, percentage_products, ...},
@@ -71,7 +77,7 @@ data = {
 }
 ```
 
-### Notas de implementación
-- El orden de índices para `appointments`, `distributionPayment` y `appointmentRequestTime` está hardcodeado — deuda técnica: cualquier cambio de orden en backend rompe el mapping.
-- Cards con `null` o `undefined` se muestran vacías (los widgets tienen `emptyText` por defecto `t("dashboard.noDataYet")`).
-- Enlaces cruzados: [[Overview]], [[Widgets]], [[Customers Tab]], [[Barbers Tab]].
+### Implementation notes
+- The index order for `appointments`, `distributionPayment`, and `appointmentRequestTime` is hardcoded — technical debt: any order change on the backend breaks the mapping.
+- Cards with `null` or `undefined` render empty (the widgets have `emptyText` defaulting to `t("dashboard.noDataYet")`).
+- Cross-links: [[Overview]], [[Widgets]], [[Customers Tab]], [[Barbers Tab]].

@@ -1,65 +1,71 @@
+---
+title: Booking Lineup
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Booking Lineup
 
-## Ruta
+## Route
 
 `/team/booking/lineup`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración del orden en que se asignan las citas online (booking). Presenta dos criterios de ordenamiento: por **barbero** (orden manual entre barberos) y por **nivel** (usa los niveles definidos en [[Barber Levels]] para priorizar).
+### Description
+Configuration of the order in which online appointments (booking) are assigned. It offers two ordering criteria: by **barber** (manual order among barbers) and by **level** (uses the levels defined in [[Barber Levels]] to prioritize).
 
 ### Sub-tabs
-1. **Barber** (`TeamLineUpFormScreen`) — orden por barbero individual.
-2. **Level** (`LevelLineUpFormScreen`) — orden por nivel.
+1. **Barber** (`TeamLineUpFormScreen`) — order by individual barber.
+2. **Level** (`LevelLineUpFormScreen`) — order by level.
 
-### Flujos
-1. Requiere `app.locationId`; sin ella redirige a `/team/barbers`.
-2. Cada tab carga su lista, permite reordenar y guarda el estado en `teamForm` o `levelForm`.
-3. Al pulsar Save → `POST team/booking/lineup`:
+### Flows
+1. Requires `app.locationId`; without it, it redirects to `/team/barbers`.
+2. Each tab loads its list, allows reordering, and saves the state in `teamForm` or `levelForm`.
+3. On Save → `POST team/booking/lineup`:
    ```
    {
      team_form: teamForm,
      level_form: levelForm
    }
    ```
-4. Éxito → navega a `/team/barbers` (screen 0).
+4. On success → navigates to `/team/barbers` (screen 0).
 
-**Flujos alternativos / edge cases**
-- Cancelar dispara modal.
-- Enlaza conceptualmente con [[Barber Levels]].
+**Alternative flows / edge cases**
+- Cancel triggers a modal.
+- Conceptually linked to [[Barber Levels]].
 
-### Roles con acceso
-- Requiere `app.permissions["team/barbers/lineup"]` con `view`/`update`.
+### Roles with access
+- Requires `app.permissions["team/barbers/lineup"]` with `view`/`update`.
 
-### Sub-funcionalidades / acciones
-- Reordenar (implementado en cada sub-form).
-- Cambiar tab (Barber ↔ Level).
-- Guardar ambos criterios en una sola petición.
+### Sub-features / actions
+- Reorder (implemented in each sub-form).
+- Switch tab (Barber ↔ Level).
+- Save both criteria in a single request.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/LineUp/Booking/BookingLineUpTabs.jsx` — orquestador.
+### Components
+- `src/components/Migrar/screens/Team/LineUp/Booking/BookingLineUpTabs.jsx` — orchestrator.
 - `TeamLineUpFormScreen.jsx`, `LevelLineUpFormScreen.jsx` — sub-forms.
 - `Migrar/HeaderScreen/HeaderEditScreen`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `index`, `teamForm`, `levelForm`.
 - `useContext(AppContext)` — `app.locationId`.
 - `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
 | POST | `team/booking/lineup` | Submit | Body `{team_form, level_form}`. |
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom`.
 - `react-i18next`.
 
-### Notas de implementación
-- Estructura muy similar a [[Barbers Lineup]] pero con criterios distintos (nivel vs walk-in/online).
-- Enlaces cruzados: [[Barbers Lineup]], [[Barber Levels]], [[Barbers List]].
+### Implementation notes
+- Structure very similar to [[Barbers Lineup]] but with different criteria (level vs walk-in/online).
+- Cross-links: [[Barbers Lineup]], [[Barber Levels]], [[Barbers List]].

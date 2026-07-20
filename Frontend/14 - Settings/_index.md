@@ -1,11 +1,17 @@
+---
+title: 14 - Settings
+tags: [barberlytics, frontend, settings, index]
+updated: 2026-07-20
+type: index
+---
 # 14 - Settings
 
-Documentación de todas las pantallas de configuración de Barberlytics Web. Todas cuelgan del `SettingsScreen` (menú `/settings`) excepto algunas rutas globales (`/business-closed`, `/devices`, `/sales-pricing`, etc.) que se navegan por deep-link desde otros contextos.
+Documentation of all the configuration screens of Barberlytics Web. They all hang off the `SettingsScreen` (menu `/settings`) except a few global routes (`/business-closed`, `/devices`, `/sales-pricing`, etc.) that are reached by deep-link from other contexts.
 
-## Contenido
+## Contents
 
-### Raíz
-- [[Settings Root]] — `/settings`. Menú maestro.
+### Root
+- [[Settings Root]] — `/settings`. Master menu.
 
 ### Account setup
 - [[Business Details]] — `/business-details/:id`.
@@ -14,7 +20,7 @@ Documentación de todas las pantallas de configuración de Barberlytics Web. Tod
 - [[Online Booking]] — `/online-booking`.
 - [[Business Closed Periods]] — `/business-closed`.
 - [[Payment Devices]] — `/devices`.
-- [[Delete Account]] — modal dentro de `/settings`.
+- [[Delete Account]] — modal inside `/settings`.
 
 ### Team
 - [[Team Permission]] — `/team-permission`.
@@ -22,22 +28,22 @@ Documentación de todas las pantallas de configuración de Barberlytics Web. Tod
 
 ### Sales
 - [[Sales Taxes]] — `/sales-taxes`.
-- [[Taxes Group]] — `/configuration/taxesgroup` + subrutas.
+- [[Taxes Group]] — `/configuration/taxesgroup` + subroutes.
 - [[Credit Card]] — `/credit-card`.
 - [[Sales Pricing]] — `/sales-pricing`.
 - [[Payment Integration]] — `/payment-integration`.
-- [[Service Charges]] — `/settings/services-charges` + subrutas.
+- [[Service Charges]] — `/settings/services-charges` + subroutes.
 
-### Configuración legal / global
+### Legal / global configuration
 - [[Policies]] — `/configuration/policies`.
-- [[Subscriptions (config)]] — `/configuration/subscriptions` + subrutas (catálogo de planes; no confundir con [[Buy Subscription]]).
+- [[Subscriptions (config)]] — `/configuration/subscriptions` + subroutes (plan catalog; not to be confused with [[Buy Subscription]]).
 
-### Notificaciones y cliente
-- Notifications Center — ver [[Notifications Center]] en `13 - Marketing`.
+### Notifications and customer
+- Notifications Center — see [[Notifications Center]] in `13 - Marketing`.
 
-## Notas transversales
+## Cross-cutting notes
 
-- Todas las pantallas usan `HeaderViewScreen`, `HandlerApp` y `useFetch`.
-- Muchas dependen de `app.locationId` — si no hay sucursal seleccionada, se muestra un aviso o se deshabilita el guardado.
-- Los permisos por rol se leen de `app.permissions[endpoint]` que se hidrata en el login desde el backend (`/login` / `/verifylogin`).
-- El botón `Delete Account` vive dentro del `SettingsScreen` (modal), no como pantalla independiente.
+- All screens use `HeaderViewScreen`, `HandlerApp`, and `useFetch`.
+- Many depend on `app.locationId` — if no location is selected, a notice is shown or saving is disabled.
+- Per-role permissions are read from `app.permissions[endpoint]`, which is hydrated at login from the backend (`/login` / `/verifylogin`).
+- The `Delete Account` button lives inside the `SettingsScreen` (modal), not as a standalone screen.

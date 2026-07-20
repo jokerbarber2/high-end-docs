@@ -1,56 +1,62 @@
+---
+title: Credit Card
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Credit Card
 
-## Ruta
+## Route
 
 `/credit-card`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración del fee o recargo aplicado cuando el cliente paga con tarjeta de crédito. Se puede activar/desactivar, definir un nombre visible ("CC Fee", "Recargo Visa", etc.), un valor y su tipo (`%` o monto fijo `$`).
+### Description
+Configuration of the fee or surcharge applied when the customer pays with a credit card. It can be enabled/disabled, and you can define a visible name ("CC Fee", "Visa surcharge", etc.), a value, and its type (`%` or a fixed amount `$`).
 
-### Flujos
-1. Usuario entra a `/credit-card`.
-2. `GET settings/feecreditcard` devuelve la config (puede venir vacío → reset).
-3. Toggle "Enable" (`settingfeecreditcard_enable`) habilita/deshabilita los inputs.
-4. Ingresa nombre + rate + selecciona tipo (`0` = percentage, `1` = fixed).
-5. Guardar → `POST settings/feecreditcard`.
+### Flows
+1. The user goes to `/credit-card`.
+2. `GET settings/feecreditcard` returns the config (it may come empty → reset).
+3. The "Enable" toggle (`settingfeecreditcard_enable`) enables/disables the inputs.
+4. Enters a name + rate + selects the type (`0` = percentage, `1` = fixed).
+5. Save → `POST settings/feecreditcard`.
 
-**Flujos alternativos / edge cases**
-- Si el rate es porcentaje (`cardType === 0`) valida `max: 100`.
-- Si es fijo (`cardType === 1`) valida hasta 12 enteros y 2 decimales manualmente.
-- Cuando `enable = 0` los inputs se deshabilitan.
+**Alternative flows / edge cases**
+- If the rate is a percentage (`cardType === 0`) it validates `max: 100`.
+- If it is fixed (`cardType === 1`) it manually validates up to 12 integers and 2 decimals.
+- When `enable = 0` the inputs are disabled.
 
-### Roles con acceso
-- **Owner / Admin / Manager** — según `SettingsScreen`.
+### Roles with access
+- **Owner / Admin / Manager** — per `SettingsScreen`.
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
+### Sub-features / actions
 - Toggle enable/disable.
-- Editar nombre, rate y tipo.
+- Edit name, rate, and type.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Settings/SettingsCreditCardScreen.jsx`.
 - `InputSwitch`, `ButtonToggle`, `InputTextValidate`, `HeaderViewScreen`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.locationId`, `app.profile`.
-- `useForm` con `watch` para `settingfeecreditcard_enable` y `settingfeecreditcard_type`.
-- Estado local: `settingfeecreditcardType`, `form`.
+- `useForm` with `watch` for `settingfeecreditcard_enable` and `settingfeecreditcard_type`.
+- Local state: `settingfeecreditcardType`, `form`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/feecreditcard` | On mount y al cambiar `locationId`/`profile` | Devuelve `data[0]` o vacío. |
-| POST  | `settings/feecreditcard` | Al guardar | Parsea rate a float. |
+| GET   | `settings/feecreditcard` | On mount and when `locationId`/`profile` changes | Returns `data[0]` or empty. |
+| POST  | `settings/feecreditcard` | On save | Parses rate to float. |
 
-### Dependencias externas
+### External dependencies
 - MUI `Divider`, `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- El `ButtonToggle` usa `valueButtonLeft={0}` y `valueButtonRight={1}` con iconos `fa-percent`/`fa-dollar-sign`.
-- Enlaces cruzados: [[Settings Root]], [[Sales Pricing]], [[Payment Integration]].
+### Implementation notes
+- The `ButtonToggle` uses `valueButtonLeft={0}` and `valueButtonRight={1}` with `fa-percent`/`fa-dollar-sign` icons.
+- Cross-links: [[Settings Root]], [[Sales Pricing]], [[Payment Integration]].

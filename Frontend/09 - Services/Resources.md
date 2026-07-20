@@ -1,70 +1,76 @@
+---
+title: Resources
+tags: [barberlytics, frontend, services, feature]
+updated: 2026-07-20
+type: feature
+---
 # Resources
 
-## Ruta
+## Route
 
-`/services/resources` — listado.
-`/services/resources/view/:id` — vista (nota: en la práctica se abre como modal desde el listado con `openView`).
-`/services/resources/create` — creación (modal desde listado).
-`/services/resources/edit/:id` — edición (modal desde listado).
+`/services/resources` — listing.
+`/services/resources/view/:id` — view (note: in practice it opens as a modal from the listing via `openView`).
+`/services/resources/create` — creation (modal from the listing).
+`/services/resources/edit/:id` — editing (modal from the listing).
 
-## Funcional
+## Functional
 
-### Descripción
-Recursos son elementos físicos o lógicos que se consumen o son requeridos para prestar un servicio (ej: silla, cabina, herramienta). Se asocian a servicios en el tab Advanced de [[Service Form]]. El listado y CRUD viven a nivel sucursal.
+### Description
+Resources are physical or logical elements that are consumed or required to provide a service (e.g., chair, booth, tool). They are linked to services in the Advanced tab of [[Service Form]]. The listing and CRUD live at the location level.
 
-### Flujos
-1. Al entrar valida que exista `app.locationId`. Si no, muestra alerta y no carga datos.
-2. Carga `GET services/resources?location=<id>` y muestra tabla.
-3. Botón "+" o menú abre `ResourcesForm` como Modal MUI para crear un recurso.
-4. Acción view abre `ResourcesView` como Modal MUI.
-5. Acción update abre el mismo `ResourcesForm` con datos precargados.
-6. Acción delete llama `DELETE services/resources/:id`.
-7. Toggle activo/inactivo: `PUT services/resources/:id` con `{action:'updateStatus', status: 0|1}`.
+### Flows
+1. On entry it validates that `app.locationId` exists. If not, it shows an alert and does not load data.
+2. Loads `GET services/resources?location=<id>` and shows the table.
+3. The "+" button or menu opens `ResourcesForm` as a MUI Modal to create a resource.
+4. The view action opens `ResourcesView` as a MUI Modal.
+5. The update action opens the same `ResourcesForm` with preloaded data.
+6. The delete action calls `DELETE services/resources/:id`.
+7. Active/inactive toggle: `PUT services/resources/:id` with `{action:'updateStatus', status: 0|1}`.
 
-**Flujos alternativos / edge cases**
-- Búsqueda por nombre o id.
-- Sin sucursal: alerta y datos vacíos.
-- Los subnavs del `NavLink` se generan desde `app.menus['Services']`.
+**Alternative flows / edge cases**
+- Search by name or id.
+- No location: alert and empty data.
+- The `NavLink` subnavs are generated from `app.menus['Services']`.
 
-### Roles con acceso
-- Requiere permisos en `app.permissions["services/resources"]` (view/create/update/delete/active).
+### Roles with access
+- Requires permissions in `app.permissions["services/resources"]` (view/create/update/delete/active).
 
-### Sub-funcionalidades / acciones
-- Crear recurso (modal).
-- Ver recurso (modal).
-- Editar recurso (modal).
-- Activar/desactivar.
-- Eliminar.
+### Sub-features / actions
+- Create resource (modal).
+- View resource (modal).
+- Edit resource (modal).
+- Activate/deactivate.
+- Delete.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Resources/Resources.jsx` — listado + integración de modales.
-- `src/components/pages/Resources/ResourcesForm.jsx` — formulario en Modal MUI.
-- `src/components/pages/Resources/ResourcesView.jsx` — detalle en Modal MUI.
-- `react-data-table-component` para la tabla.
+### Components
+- `src/components/pages/Resources/Resources.jsx` — listing + modal integration.
+- `src/components/pages/Resources/ResourcesForm.jsx` — form in a MUI Modal.
+- `src/components/pages/Resources/ResourcesView.jsx` — detail in a MUI Modal.
+- `react-data-table-component` for the table.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `data`, `permissions`, `menus`, `filters`, `open`, `openView`, `levelId`, `levelIdView`, `filterText`, `resetPaginationToggle`, `formData`, `title`.
 - `useContext(AppContext)` — `app.permissions`, `app.menus`, `app.locationId`, `app.location`.
 - Hooks: `useFetch`, `HandlerApp`.
-- `react-hook-form` dentro del form.
+- `react-hook-form` inside the form.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
 | GET | `services/resources?location=` | On mount / refresh | — |
-| GET | `services/resources/:id` | Abrir view o edit | — |
-| POST | `services/resources` | Crear | — |
-| PUT | `services/resources/:id` | Editar / activar / desactivar | Body diferente según acción. |
+| GET | `services/resources/:id` | Open view or edit | — |
+| POST | `services/resources` | Create | — |
+| PUT | `services/resources/:id` | Edit / activate / deactivate | Body differs per action. |
 | DELETE | `services/resources/:id` | Delete | — |
 
-### Dependencias externas
+### External dependencies
 - MUI (`Modal`, `TextField`, `IconButton`, `Box`, `Typography`), `react-hook-form`, `react-i18next`.
 
-### Notas de implementación
-- Aunque el router expone las rutas `create/edit/view`, la UI actual abre los formularios como modales desde el listado. Las rutas siguen accesibles.
-- Filtros por tipo/ubicación están comentados en el markup (deuda técnica).
-- Enlaces cruzados: [[Services List]], [[Service Form]] (tab Advanced consume estos recursos).
+### Implementation notes
+- Although the router exposes the `create/edit/view` routes, the current UI opens the forms as modals from the listing. The routes remain accessible.
+- Type/location filters are commented out in the markup (technical debt).
+- Cross-links: [[Services List]], [[Service Form]] (the Advanced tab consumes these resources).

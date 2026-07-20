@@ -1,56 +1,62 @@
+---
+title: Sales Pricing
+tags: [barberlytics, frontend, settings, feature]
+updated: 2026-07-20
+type: feature
+---
 # Sales Pricing
 
-## Ruta
+## Route
 
 `/sales-pricing`
 
-## Funcional
+## Functional
 
-### Descripción
-Configuración de la moneda operativa de la sucursal y del criterio de precios con o sin impuesto incluido. Los productos y servicios usan estos valores para calcular totales en checkout.
+### Description
+Configuration of the location's operating currency and the pricing criterion with or without tax included. Products and services use these values to calculate totals at checkout.
 
-### Flujos
-1. Usuario entra a `/sales-pricing`.
-2. `GET settings/pricing/params` devuelve el catálogo de currencies.
-3. `GET settings/pricing` devuelve la configuración actual.
-4. Selecciona currency y elige entre "Precio sin impuesto" (0) o "Precio con impuesto incluido" (1).
-5. Guardar → `PUT settings/pricing`.
+### Flows
+1. The user goes to `/sales-pricing`.
+2. `GET settings/pricing/params` returns the currencies catalog.
+3. `GET settings/pricing` returns the current configuration.
+4. Selects a currency and chooses between "Price without tax" (0) or "Price with tax included" (1).
+5. Save → `PUT settings/pricing`.
 
-**Flujos alternativos / edge cases**
-- Si no hay data previa, `price_tax_included = 0` por defecto.
-- El toggle es visual custom (dos radios con `.checkbox-pricing-active`).
+**Alternative flows / edge cases**
+- If there is no prior data, `price_tax_included = 0` by default.
+- The toggle is a custom visual (two radios with `.checkbox-pricing-active`).
 
-### Roles con acceso
-- **Owner / Admin / Manager / Receptionist** — según permisos (visible en `SettingsScreen`).
+### Roles with access
+- **Owner / Admin / Manager / Receptionist** — per permissions (visible in `SettingsScreen`).
 - **Barbers** — no.
 
-### Sub-funcionalidades / acciones
-- Cambiar moneda.
+### Sub-features / actions
+- Change currency.
 - Toggle "Include tax in price".
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
+### Components
 - `src/components/Migrar/screens/Settings/SettingsPricingScreen.jsx`.
 - `InputSelect`, `HeaderViewScreen`.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `app.locationId`.
 - `useForm` (react-hook-form).
-- Estado local: `selected`, `currencies`, `form`.
+- Local state: `selected`, `currencies`, `form`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET   | `settings/pricing/params` | On mount y al cambiar `locationId` | Devuelve `currencies`. |
-| GET   | `settings/pricing` | Después de params | Config actual. |
-| PUT   | `settings/pricing` | Al guardar | Envía `currency` y `price_tax_included`. |
+| GET   | `settings/pricing/params` | On mount and when `locationId` changes | Returns `currencies`. |
+| GET   | `settings/pricing` | After params | Current config. |
+| PUT   | `settings/pricing` | On save | Sends `currency` and `price_tax_included`. |
 
-### Dependencias externas
+### External dependencies
 - `react-i18next`.
 
-### Notas de implementación
-- El estado `selected` (0 | 1) es el valor real; los radios visuales dependen de este entero.
-- Enlaces cruzados: [[Settings Root]], [[Sales Taxes]], [[Service Charges]].
+### Implementation notes
+- The `selected` state (0 | 1) is the real value; the visual radios depend on this integer.
+- Cross-links: [[Settings Root]], [[Sales Taxes]], [[Service Charges]].

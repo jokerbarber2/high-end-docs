@@ -1,46 +1,52 @@
+---
+title: Dashboard — Customers Tab
+tags: [barberlytics, frontend, dashboard, feature]
+updated: 2026-07-20
+type: feature
+---
 # Dashboard — Customers Tab
 
-## Ruta
+## Route
 
 `/` (tab 1) — `<Home dashboardType="customers" />`.
 
-## Funcional
+## Functional
 
-### Descripción
-Vista centrada en el comportamiento de los clientes: retención, ingreso promedio por cliente, canal preferido de reserva, distribución por tipo de cliente y por frecuencia de visita (FOV), y preferencia por barbero.
+### Description
+View focused on customer behavior: retention, average income per customer, preferred booking channel, distribution by customer type and by frequency of visit (FOV), and barber preference.
 
-### Flujos
-Igual que [[Business Tab]]: filtros globales de `date`, `period`, `location`, `barber` reejecutan `/dashboard/day`.
+### Flows
+Same as [[Business Tab]]: the global `date`, `period`, `location`, `barber` filters re-run `/dashboard/day`.
 
-### Roles con acceso
-- Todos los perfiles (1-6). Barberos ven sólo su propia data (`barber_id` forzado).
+### Roles with access
+- All profiles (1-6). Barbers only see their own data (`barber_id` forced).
 
-### Cards visibles
+### Visible cards
 
-**KPIs derivados (frontend)** — `Home.jsx:654-677`:
+**Derived KPIs (frontend)** — `Home.jsx:654-677`:
 - **kpiRetentionRate** → `REPEAT / (NEW + REPEAT) * 100`.
 - **kpiAvgIncomePerClient** → `total_income / total_bookings`.
 - **kpiOnlineBookingRate** → `ONLINE / total_methods * 100`.
 - **kpiWalkinRate** → `WALKIN / total_methods * 100`.
 
-**Cards con data del backend**:
-- **appointmentsByTypeOfClient** — DonutChart con 4 categorías desde `data.appointmentsByTypeOFClient[]` (nota: typo en `TypeOF` con F mayúscula):
+**Cards with backend data**:
+- **appointmentsByTypeOfClient** — DonutChart with 4 categories from `data.appointmentsByTypeOFClient[]` (note: typo in `TypeOF` with capital F):
   - NEW — `newClients`
   - RETENTION — `retentionClients`
   - REPEAT — `repeatClients`
   - RECOVERED — `recoveredClients`
-- **newVsReturning** — StackedSegmentBar (`data.newVsReturning.groups[]`, entradas con `client_group: 'new'` o `'returning'`).
-- **fovDistribution** — RankingBar con rangos de Frequency Of Visit (`data.fovDistribution.ranges[]`, keys: `weekly`, `biweekly`, `monthly`, `bimonthly`, `infrequent`).
-- **barberPreference** — StackedSegmentBar mostrando `withPreference` vs `noPreference` (`data.bookingPreference[0]`).
+- **newVsReturning** — StackedSegmentBar (`data.newVsReturning.groups[]`, entries with `client_group: 'new'` or `'returning'`).
+- **fovDistribution** — RankingBar with Frequency Of Visit ranges (`data.fovDistribution.ranges[]`, keys: `weekly`, `biweekly`, `monthly`, `bimonthly`, `infrequent`).
+- **barberPreference** — StackedSegmentBar showing `withPreference` vs `noPreference` (`data.bookingPreference[0]`).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Dashboard/Home.jsx` — cards renderizadas en la columna 3 (`col-4 w-colunm-dashboard`).
+### Components
+- `src/components/Migrar/screens/Dashboard/Home.jsx` — cards rendered in column 3 (`col-4 w-colunm-dashboard`).
 
-### Estructura de la respuesta esperada
+### Expected response structure
 ```
 data = {
   appointmentsByTypeOFClient: [{billdetail_customer_type: "NEW"|"RETENTION"|"REPEAT"|"RECOVERED"|"TOTAL", total_bookings, booking_percentage}],
@@ -51,12 +57,12 @@ data = {
 }
 ```
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo |
+### Endpoints consumed
+| Verb | Route | When |
 |-------|------|--------|
-| GET | `/dashboard/day` | Al cambiar filtros. Mismo endpoint que [[Business Tab]]. |
+| GET | `/dashboard/day` | On filter change. Same endpoint as [[Business Tab]]. |
 
-### Notas de implementación
-- Los KPIs derivados calculan valores basados en la misma respuesta de `/dashboard/day` — no se hacen requests adicionales.
-- La key `percentage_appointmnet` viene con typo desde backend (falta la `e`).
-- Enlaces cruzados: [[Overview]], [[Widgets]], [[Business Tab]], [[Marketing Tab]].
+### Implementation notes
+- The derived KPIs compute values from the same `/dashboard/day` response — no additional requests are made.
+- The `percentage_appointmnet` key comes with a typo from the backend (missing the `e`).
+- Cross-links: [[Overview]], [[Widgets]], [[Business Tab]], [[Marketing Tab]].

@@ -1,61 +1,67 @@
+---
+title: Customer Notifications
+tags: [barberlytics, frontend, customers, feature]
+updated: 2026-07-20
+type: feature
+---
 # Customer Notifications
 
-## Rutas
+## Route
 
-- `/notificaciones/customer/:id` — edición de preferencias de notificaciones de un cliente.
-- `/notificaciones/customer/create` — creación (usa mismo componente `NotificacionesCustomer`).
-- `/notificaciones/customer/view/:id` — vista de solo lectura.
+- `/notificaciones/customer/:id` — editing a customer's notification preferences.
+- `/notificaciones/customer/create` — creation (uses the same `NotificacionesCustomer` component).
+- `/notificaciones/customer/view/:id` — read-only view.
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de configuración de preferencias de notificaciones para un cliente. Permite habilitar/deshabilitar notificaciones por SMS y Email para: reprogramaciones, cancelaciones, sugerencias de disponibilidad, recordatorio para el barbero, primer recordatorio al cliente, segundo recordatorio, llegada tarde, cita perdida y "ready barber".
+### Description
+Screen for configuring notification preferences for a customer. It allows enabling/disabling SMS and Email notifications for: reschedules, cancellations, availability suggestions, barber reminder, first customer reminder, second reminder, late arrival, missed appointment, and "ready barber".
 
-### Flujos
-1. Al entrar (form) se llama `GET /customer/show/notification/:id` y se rellenan los checkboxes.
-2. Usuario toggle-a checkboxes por SMS/Email y ajusta minutos para recordatorios.
-3. Submit — `POST /customers/add/notification` con `formData` que incluye `customer_id`. Al éxito recarga `/notificaciones/customer/:id` con `window.location.href`.
-4. En la vista de solo lectura (`NotificacionesCustomerView`) todos los checkboxes están deshabilitados; muestra `createdBy`, `createdAt`, `modifiedBy`, `modifiedAt`.
+### Flows
+1. On entry (form), `GET /customer/show/notification/:id` is called and the checkboxes are filled in.
+2. The user toggles checkboxes for SMS/Email and adjusts the minutes for reminders.
+3. Submit — `POST /customers/add/notification` with `formData` that includes `customer_id`. On success, it reloads `/notificaciones/customer/:id` with `window.location.href`.
+4. In the read-only view (`NotificacionesCustomerView`), all checkboxes are disabled; it shows `createdBy`, `createdAt`, `modifiedBy`, `modifiedAt`.
 
-**Flujos alternativos / edge cases**
-- El formulario tiene ~17 flags booleanos (`customernotification_*`) + campos numéricos para offsets.
-- Algunos handlers (ready barber) están vacíos / hardcoded.
-- Usa `window.location.href` en vez de `useNavigate` — recarga completa.
+**Alternative flows / edge cases**
+- The form has ~17 boolean flags (`customernotification_*`) + numeric fields for offsets.
+- Some handlers (ready barber) are empty / hardcoded.
+- Uses `window.location.href` instead of `useNavigate` — a full page reload.
 
-### Roles con acceso
-- Depende de permisos configurados; no hay filtro explícito en el componente.
+### Roles with access
+- Depends on configured permissions; there is no explicit filter in the component.
 
-### Sub-funcionalidades / acciones
-- Editar preferencias por canal (email/sms).
-- Configurar tiempos de recordatorio (horas y minutos).
+### Sub-features / actions
+- Edit preferences per channel (email/sms).
+- Configure reminder times (hours and minutes).
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Customers/CustomerNotification/NotificacionesCustomer.jsx` — form (crear/editar).
-- `src/components/pages/Customers/CustomerNotification/NotificacionesCustomerView.jsx` — vista.
-- `src/components/pages/Customers/NavbarEdit.jsx`, `Navbar.jsx` — navegación secundaria del cliente.
+### Components
+- `src/components/pages/Customers/CustomerNotification/NotificacionesCustomer.jsx` — form (create/edit).
+- `src/components/pages/Customers/CustomerNotification/NotificacionesCustomerView.jsx` — view.
+- `src/components/pages/Customers/NavbarEdit.jsx`, `Navbar.jsx` — secondary customer navigation.
 - `@mui/material` `Checkbox`, `TextField`.
 
-### Estado y contextos
-- `useState`: `data`, `title`, `filters`, `formData` (17+ campos booleanos).
+### State & contexts
+- `useState`: `data`, `title`, `filters`, `formData` (17+ boolean fields).
 - `useFetch`, `HandlerApp`.
-- `useParams` para `id`.
-- No usa `react-hook-form`.
+- `useParams` for `id`.
+- Does not use `react-hook-form`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `/customer/show/notification/:id` | On mount | Devuelve la preferencia actual. |
-| POST | `/customers/add/notification` | Submit create/update | Envía todo el `formData`. El backend detecta si crea o actualiza. |
+| GET | `/customer/show/notification/:id` | On mount | Returns the current preference. |
+| POST | `/customers/add/notification` | Create/update submit | Sends the entire `formData`. The backend detects whether to create or update. |
 
-### Dependencias externas
+### External dependencies
 - `@mui/material` `Checkbox`, `TextField`.
 
-### Notas de implementación
-- Los handlers `handleCreate` y `handleUpdate` son casi idénticos (ambos `POST` al mismo endpoint) — deuda técnica.
-- Redirect con `window.location.href` en vez de `nav()` — deuda técnica.
-- Los inputs de horas/minutos comparten la misma clave (`usernotification_barber_reminder`) — bug: sobreescriben.
-- Enlaces cruzados: [[Customer View (Tabs)]].
+### Implementation notes
+- The `handleCreate` and `handleUpdate` handlers are nearly identical (both `POST` to the same endpoint) — technical debt.
+- Redirect with `window.location.href` instead of `nav()` — technical debt.
+- The hours/minutes inputs share the same key (`usernotification_barber_reminder`) — bug: they overwrite each other.
+- Cross-links: [[Customer View (Tabs)]].

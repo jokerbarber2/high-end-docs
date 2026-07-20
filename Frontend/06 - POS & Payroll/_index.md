@@ -1,17 +1,23 @@
+---
+title: POS & Payroll
+tags: [barberlytics, frontend, pos-payroll, index]
+updated: 2026-07-20
+type: index
+---
 # POS & Payroll
 
-Gestión de puntos de venta, transacciones, nómina y comisiones del equipo.
+Management of points of sale, transactions, payroll, and team commissions.
 
-## Contenido
+## Index
 
-- [[Sales Tips]] — configuración de porcentajes/montos de propina.
-- [[Payroll]] — reporte y descarga de nómina por tipo (Commission, Rent, Salary).
-- [[Transactions]] — listado y detalle de transacciones brutas del negocio.
-- [[Team Commission]] — configuración de reglas de deducción de comisión.
+- [[Sales Tips]] — configuration of tip percentages/amounts.
+- [[Payroll]] — payroll report and download by type (Commission, Rent, Salary).
+- [[Transactions]] — listing and detail of the business's raw transactions.
+- [[Team Commission]] — configuration of commission deduction rules.
 
-## Rutas
+## Routes
 
-| Ruta | Componente |
+| Route | Component |
 |------|-----------|
 | `/sales-tips` | `TipsScreen` |
 | `/payroll` | `PayrollTabs` |
@@ -19,13 +25,13 @@ Gestión de puntos de venta, transacciones, nómina y comisiones del equipo.
 | `/transactions/view/:id` | `TransactionsView` |
 | `/team-commission` | `CommissionsScreen` |
 
-## Endpoints principales
+## Main endpoints
 
-| Verbo | Ruta | Uso |
+| Verb | Route | Use |
 |-------|------|-----|
 | GET / POST / PUT | `settings/tips` | Tips config (get, create, default). |
-| GET | `payroll?type=COMMISSION|RENT|SALARY&locationId=&startDate=&endDate=` | Data de nómina. |
-| GET | `payroll/export?mode=csv|excel|pdf&locationId=&startDate=&endDate=` | Descarga. |
-| GET | `transactions` | Listado. |
-| GET / PUT | `transactions/:id` | Detalle, update status. |
-| GET / POST | `commissions` | Config de reglas de comisión. |
+| GET | `payroll?type=COMMISSION|RENT|SALARY&locationId=&startDate=&endDate=` | Payroll data. |
+| GET | `payroll/export?mode=csv|excel|pdf&locationId=&startDate=&endDate=` | Download. |
+| GET | `transactions` | Listing. |
+| GET / PUT | `transactions/:id` | Detail, update status. |
+| GET / POST | `commissions` | Commission rules config. |

@@ -1,86 +1,92 @@
+---
+title: Barber View
+tags: [barberlytics, frontend, team, feature]
+updated: 2026-07-20
+type: feature
+---
 # Barber View
 
-## Rutas
+## Route
 
-- `/team/barbers/view/:type/:id` — detalle barbero commission/rent.
-- `/team/managers/view/:id` — usa el mismo componente para managers/owner/receptionist.
+- `/team/barbers/view/:type/:id` — commission/rent barber detail.
+- `/team/managers/view/:id` — uses the same component for managers/owner/receptionist.
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla de detalle con navegación por pestañas para cualquier miembro del equipo. Ajusta tabs y acciones según `profile` (owner 3, admin 4, barber commission 5, barber rent 6, receptionist 7) y `app.locationId`. Header con acciones: editar, bloquear/desbloquear, eliminar (solo si `user_principal !== 1`).
+### Description
+Detail screen with tab navigation for any team member. It adjusts tabs and actions based on `profile` (owner 3, admin 4, barber commission 5, barber rent 6, receptionist 7) and `app.locationId`. Header with actions: edit, block/unblock, delete (only if `user_principal !== 1`).
 
 ### Sub-tabs
-Se calculan dinámicamente:
+Computed dynamically:
 
-**Con `locationId`:**
+**With `locationId`:**
 - Profile 5 (barber commission): Profile, Services, Compensation, Schedule, Permissions, Options.
 - Profile 6 (barber rent): Profile, Services, Payments, Schedule, Permissions, Options.
 - Profile 3 / 4 / 7: Profile, Permissions.
 
-**Sin `locationId`:**
+**Without `locationId`:**
 - Profile 5: Profile, Locations, Compensation, Schedule, Permissions, Options.
 - Profile 6: Profile, Locations, Payments, Schedule, Permissions, Options.
 - Profile 3: Profile, Permissions (Owner).
 - Profile 4/7: Profile, Locations, Permissions.
 
-### Flujos
-1. Se lee `profile` desde `location.state`.
-2. Tab inicial por `?tab=` en query string.
-3. Acciones del header según permisos y profile:
-   - Edit → navega a `/team/barbers/edit/:type/:id` o `/team/managers/edit/business/:id`.
-   - Block/Unlock → `PUT team/barbers/:id/{inactive|active}` o `team/managers/*` con `{profile_id, userbarber_active|user_active}`.
-   - Delete → `PUT team/barbers/delele-users/:id` o `team/managers/delete-users/:id` con `{profile_id}`.
-4. Textos del header (block/edit/delete) se traducen según profile via `useEffect` que setea `blockTitle`, `editTitle`, `deleteTitle`.
+### Flows
+1. `profile` is read from `location.state`.
+2. Initial tab from `?tab=` in the query string.
+3. Header actions based on permissions and profile:
+   - Edit → navigates to `/team/barbers/edit/:type/:id` or `/team/managers/edit/business/:id`.
+   - Block/Unlock → `PUT team/barbers/:id/{inactive|active}` or `team/managers/*` with `{profile_id, userbarber_active|user_active}`.
+   - Delete → `PUT team/barbers/delele-users/:id` or `team/managers/delete-users/:id` with `{profile_id}`.
+4. Header texts (block/edit/delete) are translated by profile via a `useEffect` that sets `blockTitle`, `editTitle`, `deleteTitle`.
 
-**Flujos alternativos / edge cases**
-- `user_principal === 1` oculta la acción de eliminar.
-- Cambiar estado (block/unlock) mantiene la misma pantalla y solo refresca `isActive`.
+**Alternative flows / edge cases**
+- `user_principal === 1` hides the delete action.
+- Changing state (block/unlock) keeps the same screen and only refreshes `isActive`.
 
-### Roles con acceso
-Requiere permisos según profile:
+### Roles with access
+Requires permissions based on profile:
 - barber (5/6): `team/barbers` `update`/`delete`.
 - manager (3/4/7): `team/managers` `update`/`delete`.
 
-### Sub-funcionalidades / acciones
-- Cambiar tab.
-- Editar.
-- Bloquear/desbloquear.
-- Eliminar.
+### Sub-features / actions
+- Switch tab.
+- Edit.
+- Block/unblock.
+- Delete.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/Migrar/screens/Team/TeamViewTabs.jsx` — orquestador.
+### Components
+- `src/components/Migrar/screens/Team/TeamViewTabs.jsx` — orchestrator.
 - `Barbers/View/BarberProfileViewScreen.jsx`, `BarberServicesViewScreen.jsx`, `BarberCommissionCompensationView.jsx`, `BarberPaymentsViewScreen.jsx`, `BarberOptionsViewScreen.jsx`, `BarberRentPermissionsViewScreen.jsx`, `BarberCommissionPermissionsViewScreen.jsx`.
 - `Users/View/UsersLocationViewScreen.jsx`, `UsersScheduleViewScreen.jsx`.
 - `Managers/View/ManagersViewProfileScreen.jsx`, `OwnerPermissionViewScreen.jsx`, `ManagerPermissionViewScreen.jsx`, `FrontDeskPermissionViewScreen.jsx`.
 - `Migrar/HeaderScreen/HeaderViewScreen`, `atoms/Tabs/TabsNavigationsList`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `blockTitle`, `editTitle`, `deleteTitle`, `actions`, `options`, `isActive`, `activeTab`, `userPrincipal`.
-- `useContext(AppContext)` — permisos, profile, locationId.
+- `useContext(AppContext)` — permissions, profile, locationId.
 - `useParams`: `id`, `type`, `screen`.
 - `useLocation`: `state.profile`, `state.isActive`.
 - `useSearchParams`: `tab`.
 - `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
 | PUT | `team/barbers/:id/inactive` / `team/managers/:id/inactive` | Block | Body `{profile_id, [field]:0}`. |
 | PUT | `team/barbers/:id/active` / `team/managers/:id/active` | Unlock | Body `{profile_id, [field]:1}`. |
-| PUT | `team/barbers/delele-users/:id` / `team/managers/delete-users/:id` | Delete | Body `{profile_id}`. Endpoint tiene typo "delele" en la ruta. |
+| PUT | `team/barbers/delele-users/:id` / `team/managers/delete-users/:id` | Delete | Body `{profile_id}`. The route has the typo "delele". |
 
-Cada sub-tab llama sus propios `GET team/usersbarber/:id` u homólogos.
+Each sub-tab makes its own `GET team/usersbarber/:id` or equivalents.
 
-### Dependencias externas
+### External dependencies
 - `react-router-dom`.
 
-### Notas de implementación
-- Autor: Johan Reyes, 2024-12-30.
-- El endpoint de delete tiene typo `delele-users` — respetar para no romper.
-- `userPrincipalData` es un callback que un tab hijo (`BarberProfileViewScreen`, `ManagersViewProfileScreen`) invoca para reportar si el usuario es principal (`user_principal`), lo que altera visibilidad de "eliminar".
-- Enlaces cruzados: [[Barbers List]], [[Barber Commission Form]], [[Barber Rent Form]], [[Managers & Receptionists]].
+### Implementation notes
+- Author: Johan Reyes, 2024-12-30.
+- The delete endpoint has the typo `delele-users` — keep it to avoid breaking.
+- `userPrincipalData` is a callback that a child tab (`BarberProfileViewScreen`, `ManagersViewProfileScreen`) invokes to report whether the user is principal (`user_principal`), which changes the visibility of "delete".
+- Cross-links: [[Barbers List]], [[Barber Commission Form]], [[Barber Rent Form]], [[Managers & Receptionists]].

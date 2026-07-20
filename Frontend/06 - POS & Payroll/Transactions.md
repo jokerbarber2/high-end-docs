@@ -1,67 +1,73 @@
+---
+title: Transactions
+tags: [barberlytics, frontend, pos-payroll, feature]
+updated: 2026-07-20
+type: feature
+---
 # Transactions
 
-## Rutas
+## Route
 
-- `/transactions` — listado.
-- `/transactions/view/:id` — detalle read-only.
+- `/transactions` — listing.
+- `/transactions/view/:id` — read-only detail.
 
-## Funcional
+## Functional
 
-### Descripción
-Módulo genérico de listado y visualización de transacciones (pagos capturados por el POS). Es una pantalla técnica-administrativa, no expuesta como reporte de negocio (para reportes, ver [[Business Tab]] / [[Payroll]]).
+### Description
+Generic module for listing and viewing transactions (payments captured by the POS). It is a technical/administrative screen, not exposed as a business report (for reports, see [[Business Tab]] / [[Payroll]]).
 
-### Flujos
-#### Listado (`/transactions`)
-1. `sendRequest` → `GET transactions` → tabla con `tx_id`, `tx_code`, `tx_amount`.
-2. Filtro de texto por `tx_id | tx_code | tx_amount`.
-3. Acciones por row: `view`, `update`, `inactive`/`active` (según `permissions`).
-4. Botones: `create` (no navegable, ruta no definida), `refresh`.
+### Flows
+#### Listing (`/transactions`)
+1. `sendRequest` → `GET transactions` → table with `tx_id`, `tx_code`, `tx_amount`.
+2. Text filter by `tx_id | tx_code | tx_amount`.
+3. Per-row actions: `view`, `update`, `inactive`/`active` (based on `permissions`).
+4. Buttons: `create` (not navigable, route not defined), `refresh`.
 
-#### Detalle (`/transactions/view/:id`)
-1. `GET transactions/:id` → muestra `tx_id`, `tx_code` y footer con `createdBy`, `createdAt`, `modifiedBy`, `modifiedAt`.
+#### Detail (`/transactions/view/:id`)
+1. `GET transactions/:id` → shows `tx_id`, `tx_code`, and a footer with `createdBy`, `createdAt`, `modifiedBy`, `modifiedAt`.
 
-**Flujos alternativos / edge cases**
-- El botón "create" navega a `/transactions/create` — pero esa ruta NO está declarada en `Router.jsx`. Feature muerta o pendiente.
-- El botón `delete` está en el switch pero sin implementación (case vacío).
-- `optionRequest` intenta `PUT transactions/:id` con `action: 'updateStatus', status: 0|1` para inactive/active — necesita soporte backend.
+**Alternative flows / edge cases**
+- The "create" button navigates to `/transactions/create` — but that route is NOT declared in `Router.jsx`. Dead or pending feature.
+- The `delete` button is in the switch but has no implementation (empty case).
+- `optionRequest` attempts `PUT transactions/:id` with `action: 'updateStatus', status: 0|1` for inactive/active — requires backend support.
 
-### Roles con acceso
-- Depende del permission `transactions` en `app.permissions`. Acciones filtradas por `permissions.indexOf(action)`.
+### Roles with access
+- Depends on the `transactions` permission in `app.permissions`. Actions are filtered by `permissions.indexOf(action)`.
 
-### Sub-funcionalidades / acciones
-- Filtrar por texto.
-- Ver detalle.
-- Update / delete / inactive / active (via `handlerApp.actions()` con el prefijo `tx`).
-- Selectable rows (checkbox column) — sin handler bulk.
+### Sub-features / actions
+- Filter by text.
+- View detail.
+- Update / delete / inactive / active (via `handlerApp.actions()` with the `tx` prefix).
+- Selectable rows (checkbox column) — no bulk handler.
 - Pagination.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Transactions/Transactions.jsx` (173 líneas) — listado.
-- `src/components/pages/Transactions/TransactionsView.jsx` (78 líneas) — detalle.
+### Components
+- `src/components/pages/Transactions/Transactions.jsx` (173 lines) — listing.
+- `src/components/pages/Transactions/TransactionsView.jsx` (78 lines) — detail.
 
-### Estado y contextos
+### State & contexts
 - `AppContext` — `permissions`.
-- Estado local (`Transactions`): `data`, `filterText`, `resetPaginationToggle`, `permissions`.
-- Estado local (`TransactionsView`): `data`, `title`.
+- Local state (`Transactions`): `data`, `filterText`, `resetPaginationToggle`, `permissions`.
+- Local state (`TransactionsView`): `data`, `title`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Route | When | Notes |
 |-------|------|--------|-------|
-| GET | `transactions` | On mount + refresh | Lista completa. |
-| GET | `transactions/:id` | On mount de TransactionsView | Detalle. |
-| PUT | `transactions/:id` | Al `active`/`inactive` | Body `{action: 'updateStatus', status: 0|1}`. |
+| GET | `transactions` | On mount + refresh | Full list. |
+| GET | `transactions/:id` | On mount of TransactionsView | Detail. |
+| PUT | `transactions/:id` | On `active`/`inactive` | Body `{action: 'updateStatus', status: 0|1}`. |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`.
 - `react-i18next`, `react-router-dom`.
 
-### Notas de implementación
-- La ruta `/transactions/create` referenciada por el handler `create` NO existe → botón que no lleva a ninguna parte.
-- `TransactionsView` muestra sólo ID y Code — información muy pobre para una vista de detalle. Deuda técnica: enriquecer con monto, tipo, cliente, bill relacionado, etc.
-- `console.log(error)` en `Transactions.jsx:41` — debug dejado en producción.
-- No hay traducción del título "Transaction:" en `TransactionsView.jsx:25` (hardcoded en inglés).
-- Enlaces cruzados: [[Checkout Appointment]], [[Payroll]].
+### Implementation notes
+- The `/transactions/create` route referenced by the `create` handler does NOT exist → a button that leads nowhere.
+- `TransactionsView` shows only ID and Code — very poor information for a detail view. Technical debt: enrich it with amount, type, customer, related bill, etc.
+- `console.log(error)` in `Transactions.jsx:41` — debug code left in production.
+- No translation for the "Transaction:" title in `TransactionsView.jsx:25` (hardcoded in English).
+- Cross-links: [[Checkout Appointment]], [[Payroll]].

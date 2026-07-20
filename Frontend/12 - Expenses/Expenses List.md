@@ -1,70 +1,76 @@
+---
+title: Expenses List
+tags: [barberlytics, frontend, expenses, feature]
+updated: 2026-07-20
+type: feature
+---
 # Expenses List
 
-## Ruta
+## Route
 
 `/expenses/`
 
-## Funcional
+## Functional
 
-### Descripción
-Pantalla principal del módulo de gastos con dos tabs: **Fixed** (recurrentes) y **Variable** (puntuales). Cada tab carga su propia lista.
+### Description
+Main screen of the expenses module with two tabs: **Fixed** (recurring) and **Variable** (one-off). Each tab loads its own list.
 
-### Flujos
-1. Al entrar carga la tab inicial (por defecto Fixed, según `location.state.screen`).
-2. `HeaderScreen` con acciones Create Fixed y Create Variable (según permisos).
-3. Tab Fixed (`FixedExpensesScreen`):
-   - `GET expenses/fixed` → tabla con nombre, frecuencia, valor y acciones.
-   - Búsqueda por nombre/frecuencia/valor.
-   - Acciones: view (`/expenses/fixed/view/:id`), update (`/expenses/fixed/edit/:id`), delete (modal + `DELETE expenses/fixed/:id`).
-4. Tab Variable (`VariableExpensesScreen`):
-   - `GET expenses/variable` → tabla con nombre, valor y acciones.
-   - Acciones análogas: view/edit/delete (`/expenses/variable/*`, `DELETE expenses/variable/:id`).
+### Flows
+1. On entry it loads the initial tab (Fixed by default, based on `location.state.screen`).
+2. `HeaderScreen` with Create Fixed and Create Variable actions (per permissions).
+3. Fixed tab (`FixedExpensesScreen`):
+   - `GET expenses/fixed` → table with name, frequency, value, and actions.
+   - Search by name/frequency/value.
+   - Actions: view (`/expenses/fixed/view/:id`), update (`/expenses/fixed/edit/:id`), delete (modal + `DELETE expenses/fixed/:id`).
+4. Variable tab (`VariableExpensesScreen`):
+   - `GET expenses/variable` → table with name, value, and actions.
+   - Analogous actions: view/edit/delete (`/expenses/variable/*`, `DELETE expenses/variable/:id`).
 
-**Flujos alternativos / edge cases**
-- Empty state con CTA para crear el primer gasto (si hay `create`).
-- Los formularios se abren en rutas dedicadas (no modales).
-- Cambio de sucursal recarga ambos tabs.
+**Alternative flows / edge cases**
+- Empty state with a CTA to create the first expense (if there is `create`).
+- The forms open in dedicated routes (not modals).
+- Changing location reloads both tabs.
 
-### Roles con acceso
-- `expenses` en `app.permissions` (view/create/update/delete).
+### Roles with access
+- `expenses` in `app.permissions` (view/create/update/delete).
 - **Owner/Admin/Manager** — CRUD.
-- **Barber** — normalmente sin acceso.
+- **Barber** — normally no access.
 
-### Sub-funcionalidades / acciones
-- Tab Fixed: listado + acciones.
-- Tab Variable: listado + acciones.
-- Crear fixed / Crear variable.
+### Sub-features / actions
+- Fixed tab: listing + actions.
+- Variable tab: listing + actions.
+- Create fixed / Create variable.
 
 ---
 
-## Técnico
+## Technical
 
-### Componentes
-- `src/components/pages/Expenses/ExpensesList/ExpensesTabs.jsx` — contenedor.
-- `src/components/pages/Expenses/ExpensesList/FixedExpensesScreen.jsx` — tab Fixed.
-- `src/components/pages/Expenses/ExpensesList/VariableExpensesScreen.jsx` — tab Variable.
+### Components
+- `src/components/pages/Expenses/ExpensesList/ExpensesTabs.jsx` — container.
+- `src/components/pages/Expenses/ExpensesList/FixedExpensesScreen.jsx` — Fixed tab.
+- `src/components/pages/Expenses/ExpensesList/VariableExpensesScreen.jsx` — Variable tab.
 - `src/components/atoms/Tabs/TabsNavigationsList.jsx`.
 - `src/components/Migrar/HeaderScreen/HeaderScreen.jsx`.
-- `src/components/atoms/CentralModal/CentralModal.jsx` — confirm delete.
+- `src/components/atoms/CentralModal/CentralModal.jsx` — delete confirmation.
 - `react-data-table-component`.
 
-### Estado y contextos
+### State & contexts
 - `useState`: `actions`, `data`, `filterText`, `permissions`, `filteredData`, `modalVisible`, `idExpense`, `showResult`.
 - `useContext(AppContext)` — `app.permissions`, `app.profile`, `app.locationId`.
 - Hooks: `useFetch`, `HandlerApp`.
 
-### Endpoints consumidos
-| Verbo | Ruta | Cuándo | Notas |
+### Endpoints consumed
+| Verb | Path | When | Notes |
 |-------|------|--------|-------|
-| GET | `expenses/fixed` | Tab Fixed on mount | — |
+| GET | `expenses/fixed` | Fixed tab on mount | — |
 | DELETE | `expenses/fixed/:id` | Delete fixed | — |
-| GET | `expenses/variable` | Tab Variable on mount | — |
+| GET | `expenses/variable` | Variable tab on mount | — |
 | DELETE | `expenses/variable/:id` | Delete variable | — |
 
-### Dependencias externas
+### External dependencies
 - `react-data-table-component`, `react-i18next`.
 
-### Notas de implementación
-- Ambas listas usan la misma key de permisos (`expenses`); comentarios en el código muestran que se planeó separar (`expenses/fixed` / `expenses/variables`) pero no se hizo.
-- Estilo con customStyles inline en la tabla (padding, min-height) — consistente entre las dos tabs.
-- Enlaces cruzados: [[Expenses Fixed]], [[Expenses Variable]].
+### Implementation notes
+- Both lists use the same permissions key (`expenses`); comments in the code show that a split was planned (`expenses/fixed` / `expenses/variables`) but not carried out.
+- Styling with inline customStyles in the table (padding, min-height) — consistent between the two tabs.
+- Cross-links: [[Expenses Fixed]], [[Expenses Variable]].
