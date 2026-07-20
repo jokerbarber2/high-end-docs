@@ -57,7 +57,7 @@ Past/cancelled appointments are read-only.
 
 ### Roles with access
 
-End customer (identified by phone + OTP). No staff / business role — the customer only sees their own bookings.
+**End customer**, identified by phone + OTP: `/my-appointments` (`src/routes/my-appointments.tsx`) runs a `phone → company → otp → logged` flow via `customerFindCompanies`, `customerSendOTP`, `customerVerifyOTP` (`src/lib/barberlytics.ts`). No staff / business role — the customer only sees their own bookings.
 
 ### Sub-features / actions
 

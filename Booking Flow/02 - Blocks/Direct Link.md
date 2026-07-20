@@ -40,7 +40,7 @@ The `{code}` is the business `company_script` encoded in base64url, so the link 
 
 ### Roles with access
 
-Public / anonymous — anyone with the link books as an end customer. No staff authentication.
+No end-user login. The `/book/{code}` route builds `config = { uuid, profile: "8" }` from the decoded link and calls `authenticate(config)` — i.e. it authenticates **as the business**, not the customer. Anyone with the link can book; there is no customer or staff authentication step. (Source: `src/routes/book.$code.tsx`.)
 
 ### Sub-features / actions
 

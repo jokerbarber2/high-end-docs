@@ -58,7 +58,7 @@ Depending on the result:
 
 ### Roles with access
 
-Staff authenticated by phone + OTP (`staffVerifyOTP` validates membership in the company). Front Desk / reception staff operate the kiosk; the end customer is looked up, not authenticated.
+**Staff** authenticated by phone + OTP: the kiosk (`src/routes/index.tsx`) starts on a `staff-login` / `staff-otp` step, calling `staffSendOTP` then `staffVerifyOTP` (`src/lib/barberlytics.ts`) to obtain a `StaffSession` persisted via `saveKioskSession`. Check-in (`kioskCheckin`) and customer lookup run staff-authenticated — the end **customer is looked up, not authenticated** (no customer OTP). The surface also authenticates as the business via `authenticate({ uuid, profile: "8" })`.
 
 ### Sub-features / actions
 

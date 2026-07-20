@@ -52,7 +52,7 @@ It ships **two products** in the same bundle:
 
 ### Roles with access
 
-Public / anonymous — the widget is used by end customers of the business on its public website. No staff authentication for the booking product.
+No end-user login. The widget authenticates **as the business** via `authenticate(config)`, using the business `company_script` uuid and `profile "8"` (see [[Architecture]] §4). Any visitor on the business's website can book; there is no customer or staff authentication step. (Source: `widget-embed/src/components/booking-flow.tsx` + `useWidgetConfig`.)
 
 ### Sub-features / actions
 
